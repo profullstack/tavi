@@ -1,0 +1,3 @@
+import { cube } from "math"
+
+print("Result", cube(24))

@@ -1,0 +1,4 @@
+import { words } from "text"
+
+const s = await readText()
+print("Result", words(s) / 4)

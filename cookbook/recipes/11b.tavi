@@ -1,0 +1,3 @@
+const s = await readText()
+print("Bytes", s.bytes().length)
+print("Rocket bytes", s.bytes().length - 4)

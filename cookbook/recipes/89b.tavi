@@ -1,0 +1,4 @@
+const b = await readBytes()
+const alerts = b.count("!")
+const lines = b.count(10)
+print("Alert percent", 100 * alerts / lines)

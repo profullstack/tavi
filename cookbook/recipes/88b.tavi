@@ -1,0 +1,3 @@
+const parse = 20 / 2
+const count = 80 / 10
+print("Overall ratio", 100 / (parse + count))

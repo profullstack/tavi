@@ -1,0 +1,4 @@
+const b = await readBytes()
+const zeros = b.count(0)
+print("Nonzero", b.length - zeros)
+print("Total", b.length)

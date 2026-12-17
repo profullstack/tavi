@@ -213,11 +213,17 @@ The c0mpute.toml file defines test and benchmark jobs. Use c0mpute ci list and c
 
 ## Cookbook, website and remote MCP
 
-The owner kit contains the complete out/site tree, the private PDF in private/Tavi-Cookbook.pdf and the server. From the kit root, run node server.mjs with Node 24 and visit http://localhost:8080. In a source-only clone, first run ./release.sh and supply the book separately. The public ZIP and Git history deliberately exclude the book and subscriber database. Never upload the owner kit or serve its root as static files.
+The [Tavi Cookbook](cookbook/Tavi-Cookbook.md) includes 104 recipes and 104 worked exercises. Read the [PDF](cookbook/Tavi-Cookbook.pdf), [EPUB](cookbook/Tavi-Cookbook.epub) or [HTML](cookbook/Tavi-Cookbook.html), or get [all formats and code](cookbook/Tavi-Cookbook.zip). Chapter 13 covers native HQTUI dashboards. To try an example from the repository root, run:
 
-POST /api/cookbook expects JSON with an email property and optional format (pdf, epub, html, md or zip). Keep editions together in the private book directory as Tavi-Cookbook followed by the format extension. The server checks format, stores one lowercase email per requestor in SQLite, and returns the selected edition directly. This does not verify inbox ownership. The default retention is 90 days, with a daily purge. DATA_DIR selects private storage. The opt-in newsletter checkbox is separate and calls the Profullstack subscription service. The optional newsletter request needs a live delivery test.
+~~~sh
+tavi run cookbook/recipes/99a.tavi
+~~~
 
-The Dockerfile expects out/site and starts the same server. Mount writable private storage at /data for the node user, and provision /data/Tavi-Cookbook.pdf there separately. For c0mpute Apps the example settings are in deploy.toml. Use c0mpute apps deploy . --name tavi --port 8080 --state /data --health /healthz on an authorized Docker host with a c0mpute owner identity. Limit hosts to trusted operators when handling personal data. Keep secrets and the PDF out of the public image. Check the running app and configure the authorized pit.world alias before promoting it.
+From a source clone on Linux x86-64, run ./release.sh and then node server.mjs with Node 24. Visit http://localhost:8080. The website asks for email on download. The repository contains the full book without sign-up. Subscriber data stays outside Git. Never publish the owner kit or the private data directory.
+
+POST /api/cookbook expects JSON with an email property and optional format (pdf, epub, html, md or zip). Keep editions together in the cookbook directory as Tavi-Cookbook followed by the format extension. The server checks format, stores one lowercase email per requestor in SQLite, and returns the selected edition directly. This does not verify inbox ownership. The default retention is 90 days, with a daily purge. DATA_DIR selects private storage. The opt-in newsletter checkbox is separate and calls the Profullstack subscription service. The optional newsletter request needs a live delivery test.
+
+The Dockerfile expects out/site and starts the same server. Mount writable private storage at /data for the node user. The image includes the book. For c0mpute Apps the example settings are in deploy.toml. Use c0mpute apps deploy . --name tavi --port 8080 --state /data --health /healthz on an authorized Docker host with a c0mpute owner identity. Limit hosts to trusted operators when handling personal data. Keep secrets and the PDF out of the public image. Check the running app and configure the authorized pit.world alias before promoting it.
 
 If serving the frontend separately, set TAVI_STATIC_ORIGIN on the backend to the exact HTTPS origin. Set TAVI_COOKBOOK_URL to the backend HTTPS endpoint ending in /api/cookbook and C0MPUTE_API_KEY privately, then run python3 publish.py to use the MCP cloud node. The publisher will not replace an existing name without --update. Use a dedicated domain for the web app and its service worker. Avoid placing secrets on shared gateway origins.
 

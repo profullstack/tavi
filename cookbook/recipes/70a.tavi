@@ -1,0 +1,3 @@
+import { lerp } from "math"
+
+print("Result", lerp(20, 220, 0.4))

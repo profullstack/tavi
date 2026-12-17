@@ -1,0 +1,4 @@
+import { discount } from "percent"
+
+print("Recovered", 125 / 1.25)
+print("Discounted", discount(125, 25))

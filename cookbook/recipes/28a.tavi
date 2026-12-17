@@ -1,0 +1,5 @@
+import { words, characters } from "text"
+
+const s = await readText()
+const letters = characters(s) - s.bytes().count(32)
+print("Mean", letters / words(s))

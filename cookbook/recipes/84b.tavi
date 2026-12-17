@@ -1,0 +1,4 @@
+const slope = (55 - 35) / (20 - 10)
+const fixed = 35 - 10 * slope
+print("Fixed", fixed)
+print("Fifty scans", fixed + 50 * slope)

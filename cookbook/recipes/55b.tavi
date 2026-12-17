@@ -1,0 +1,4 @@
+import { percentChange } from "percent"
+
+print("Saved percent", -percentChange(80, 20))
+print("Sent MiB", 5 * 20)

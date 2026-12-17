@@ -1,0 +1,3 @@
+import { mean } from "stats"
+
+print("Result", mean(465, 5))

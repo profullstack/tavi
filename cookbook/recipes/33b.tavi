@@ -1,0 +1,4 @@
+import { minutes, seconds, toSeconds } from "time"
+
+const budget = minutes(2) + seconds(30)
+print("Work seconds", toSeconds(budget - seconds(5)))

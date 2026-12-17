@@ -1,0 +1,5 @@
+import { fahrenheit } from "units"
+
+const change = 30 - 20
+print("Delta F", change * 9 / 5)
+print("Reading F", fahrenheit(change))

@@ -1,0 +1,3 @@
+import { meter } from "hqtui"
+const elapsed = 260
+print("Latency budget", meter(elapsed, 200))

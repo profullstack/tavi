@@ -1,0 +1,3 @@
+import { percentChange } from "percent"
+
+print("Recovery percent", percentChange(175, 250))

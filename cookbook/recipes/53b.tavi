@@ -1,0 +1,4 @@
+import { percentOf } from "percent"
+
+const useful = percentOf(40, 80)
+print("Seconds", 250 * 8 / useful)

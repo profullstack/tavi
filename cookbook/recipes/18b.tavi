@@ -1,0 +1,4 @@
+const b = await readBytes()
+const cr = b.count(13)
+const lf = b.count(10)
+print("Unmatched balance", lf - cr)

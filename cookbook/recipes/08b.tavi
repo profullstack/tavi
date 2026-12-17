@@ -1,0 +1,3 @@
+const total = 92
+const accounted = 65 + 26
+print("Unaccounted", total - accounted)

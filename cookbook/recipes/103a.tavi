@@ -1,0 +1,5 @@
+import { meter } from "hqtui"
+import { passCents } from "x402-gateway"
+const cents = passCents(100, 5)
+print("Cost in cents", cents)
+print("Budget", meter(cents, 800))

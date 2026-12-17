@@ -1,0 +1,4 @@
+import { weightedMean } from "stats"
+
+const result = weightedMean(8, 100, 5, 900)
+print("Combined percent", result)

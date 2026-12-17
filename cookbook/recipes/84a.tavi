@@ -1,0 +1,3 @@
+const ten = 35
+const twenty = 55
+print("Per scan ms", (twenty - ten) / 10)

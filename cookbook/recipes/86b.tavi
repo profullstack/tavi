@@ -1,0 +1,3 @@
+const fixed = 100 - 10
+print("Floor ms", fixed)
+print("Max ratio", 100 / fixed)

@@ -1,0 +1,5 @@
+import { utf8Size } from "bytes"
+
+const s = await readText()
+const record = utf8Size(s) + 4
+print("Batch bytes", 500 * record)

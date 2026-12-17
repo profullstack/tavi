@@ -1,0 +1,5 @@
+import { percentOf } from "percent"
+
+const allowed = percentOf(12000, 0.5)
+print("Used percent", 100 * 42 / allowed)
+print("Left", allowed - 42)

@@ -1,0 +1,6 @@
+import { words, characters } from "text"
+
+const s = await readText()
+const d = s.bytes()
+const gaps = d.count(9) + d.count(10)
+print("Mean", (characters(s) - gaps) / words(s))

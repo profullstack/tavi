@@ -1,0 +1,5 @@
+import { progress } from "hqtui"
+const draft = await readText("Draft: ")
+const count = draft.words()
+print("Words", count)
+print("Draft", progress(count, 10))

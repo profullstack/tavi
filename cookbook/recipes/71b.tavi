@@ -1,0 +1,3 @@
+import { cube } from "math"
+
+print("Storage factor", cube(48) / cube(24))

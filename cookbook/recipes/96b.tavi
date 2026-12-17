@@ -1,0 +1,9 @@
+import { utf8Size } from "bytes"
+import { lineBreaks } from "text"
+
+const s = await readText()
+function copies(n) { return n * 3 }
+const bytes = utf8Size(s)
+print("Records", lineBreaks(s))
+print("Input", bytes)
+print("Replicated", copies(bytes))

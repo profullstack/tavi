@@ -1,0 +1,4 @@
+import { seconds } from "time"
+
+const elapsed = 18450 - 12900
+print("Active ms", elapsed - seconds(1.25))

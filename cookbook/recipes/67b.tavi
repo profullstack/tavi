@@ -1,0 +1,5 @@
+import { rectangleArea, triangleArea } from "geometry"
+
+const tri = triangleArea(16, 12)
+const box = rectangleArea(16, 12)
+print("Fill percent", 100 * tri / box)

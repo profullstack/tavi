@@ -1,0 +1,5 @@
+import { progress } from "hqtui"
+const pages = 28
+const accepted = 21 - 3
+print("Left", pages - accepted)
+print("Accepted", progress(accepted, pages))

@@ -1,0 +1,3638 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Tavi" />
+  <title>The Tavi Cookbook</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>body{margin:0 auto;padding:1.4em;font-family:system-ui,sans-serif;color:#14261f;background:#fbfcf6;max-width:47em;line-height:1.6;font-size:1.1rem}
+h1,h2,h3{letter-spacing:-.042em;line-height:1.12;break-after:avoid}
+h1{font-size:2.6em}h2{margin:2em 0 1em;padding-top:.8em;border-top:3px solid #9cbc48;font-size:2em}
+h3{font-size:1.6em;margin:2em 0 .5em}
+h4{margin:1.4em 0 .4em;color:#2e6244;break-after:avoid}
+a{color:#226644}pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:.6em;font-size:.87em;padding:1em;background:#14261f;color:#e4fa9f;break-inside:avoid;line-height:1.5}
+pre.sh{background:#e3eee4;color:#14261f}pre.text{background:#e1f6b0;color:#14261f}
+nav ul{padding-left:1.25em}#TOC>ul{padding:1em 1.8em;border:1px solid #bdd3b9;border-radius:1em}
+#TOC li{margin:.25em auto}header{text-align:left;padding:1em 0}
+@media print{body{font-size:11pt}h2{page-break-before:always}}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">The Tavi Cookbook</h1>
+<p class="author">Tavi</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#getting-started" id="toc-getting-started">Getting
+started</a>
+<ul>
+<li><a href="#a-first-run" id="toc-a-first-run">A first run</a></li>
+<li><a href="#how-to-read-tavi" id="toc-how-to-read-tavi">How to read
+Tavi</a></li>
+<li><a href="#control-the-input" id="toc-control-the-input">Control the
+input</a></li>
+<li><a href="#use-a-module" id="toc-use-a-module">Use a module</a></li>
+<li><a href="#build-and-serve-an-app"
+id="toc-build-and-serve-an-app">Build and serve an app</a></li>
+<li><a href="#check-your-results" id="toc-check-your-results">Check your
+results</a></li>
+</ul></li>
+<li><a href="#first-programs" id="toc-first-programs">01. First
+programs</a>
+<ul>
+<li><a href="#read-an-expression" id="toc-read-an-expression">01. Read
+an expression</a></li>
+<li><a href="#name-a-quantity" id="toc-name-a-quantity">02. Name a
+quantity</a></li>
+<li><a href="#put-units-in-names" id="toc-put-units-in-names">03. Put
+units in names</a></li>
+<li><a href="#return-a-value" id="toc-return-a-value">04. Return a
+value</a></li>
+<li><a href="#compose-two-functions" id="toc-compose-two-functions">05.
+Compose two functions</a></li>
+<li><a href="#track-a-signed-change" id="toc-track-a-signed-change">06.
+Track a signed change</a></li>
+<li><a href="#divide-a-batch" id="toc-divide-a-batch">07. Divide a
+batch</a></li>
+<li><a href="#check-a-result-twice" id="toc-check-a-result-twice">08.
+Check a result twice</a></li>
+</ul></li>
+<li><a href="#text-and-unicode" id="toc-text-and-unicode">02. Text and
+Unicode</a>
+<ul>
+<li><a href="#count-a-short-note" id="toc-count-a-short-note">09. Count
+a short note</a></li>
+<li><a href="#compare-bytes-and-letters"
+id="toc-compare-bytes-and-letters">10. Compare bytes and
+letters</a></li>
+<li><a href="#spot-an-emoji" id="toc-spot-an-emoji">11. Spot an
+emoji</a></li>
+<li><a href="#compare-accent-forms" id="toc-compare-accent-forms">12.
+Compare accent forms</a></li>
+<li><a href="#count-space-separated-words"
+id="toc-count-space-separated-words">13. Count space-separated
+words</a></li>
+<li><a href="#read-mixed-whitespace" id="toc-read-mixed-whitespace">14.
+Read mixed whitespace</a></li>
+<li><a href="#preserve-punctuation" id="toc-preserve-punctuation">15.
+Preserve punctuation</a></li>
+<li><a href="#test-a-blank-document" id="toc-test-a-blank-document">16.
+Test a blank document</a></li>
+</ul></li>
+<li><a href="#byte-inspection" id="toc-byte-inspection">03. Byte
+inspection</a>
+<ul>
+<li><a href="#count-line-feeds" id="toc-count-line-feeds">17. Count line
+feeds</a></li>
+<li><a href="#audit-windows-endings" id="toc-audit-windows-endings">18.
+Audit Windows endings</a></li>
+<li><a href="#find-zero-bytes" id="toc-find-zero-bytes">19. Find zero
+bytes</a></li>
+<li><a href="#inspect-a-byte-mask" id="toc-inspect-a-byte-mask">20.
+Inspect a byte mask</a></li>
+<li><a href="#estimate-csv-width" id="toc-estimate-csv-width">21.
+Estimate CSV width</a></li>
+<li><a href="#check-fixed-width-records"
+id="toc-check-fixed-width-records">22. Check fixed-width
+records</a></li>
+<li><a href="#count-json-braces" id="toc-count-json-braces">23. Count
+JSON braces</a></li>
+<li><a href="#measure-padding" id="toc-measure-padding">24. Measure
+padding</a></li>
+</ul></li>
+<li><a href="#the-text-toolkit" id="toc-the-text-toolkit">04. The text
+toolkit</a>
+<ul>
+<li><a href="#estimate-reading-time" id="toc-estimate-reading-time">25.
+Estimate reading time</a></li>
+<li><a href="#budget-a-utf-8-field" id="toc-budget-a-utf-8-field">26.
+Budget a UTF-8 field</a></li>
+<li><a href="#measure-a-title" id="toc-measure-a-title">27. Measure a
+title</a></li>
+<li><a href="#estimate-mean-word-size"
+id="toc-estimate-mean-word-size">28. Estimate mean word size</a></li>
+<li><a href="#size-a-newline-conversion"
+id="toc-size-a-newline-conversion">29. Size a newline
+conversion</a></li>
+<li><a href="#profile-a-text-payload"
+id="toc-profile-a-text-payload">30. Profile a text payload</a></li>
+<li><a href="#compare-character-density"
+id="toc-compare-character-density">31. Compare character
+density</a></li>
+<li><a href="#build-a-document-summary"
+id="toc-build-a-document-summary">32. Build a document summary</a></li>
+</ul></li>
+<li><a href="#time-and-scheduling" id="toc-time-and-scheduling">05. Time
+and scheduling</a>
+<ul>
+<li><a href="#compose-a-timeout" id="toc-compose-a-timeout">33. Compose
+a timeout</a></li>
+<li><a href="#price-a-retry-schedule"
+id="toc-price-a-retry-schedule">34. Price a retry schedule</a></li>
+<li><a href="#plan-a-heartbeat" id="toc-plan-a-heartbeat">35. Plan a
+heartbeat</a></li>
+<li><a href="#budget-animation-frames"
+id="toc-budget-animation-frames">36. Budget animation frames</a></li>
+<li><a href="#locate-a-video-cut" id="toc-locate-a-video-cut">37. Locate
+a video cut</a></li>
+<li><a href="#schedule-a-batch" id="toc-schedule-a-batch">38. Schedule a
+batch</a></li>
+<li><a href="#compare-two-timers" id="toc-compare-two-timers">39.
+Compare two timers</a></li>
+<li><a href="#allow-for-drift" id="toc-allow-for-drift">40. Allow for
+drift</a></li>
+</ul></li>
+<li><a href="#percentages-and-rates" id="toc-percentages-and-rates">06.
+Percentages and rates</a>
+<ul>
+<li><a href="#calculate-a-tip" id="toc-calculate-a-tip">41. Calculate a
+tip</a></li>
+<li><a href="#apply-a-discount" id="toc-apply-a-discount">42. Apply a
+discount</a></li>
+<li><a href="#stack-two-offers" id="toc-stack-two-offers">43. Stack two
+offers</a></li>
+<li><a href="#reverse-a-markup" id="toc-reverse-a-markup">44. Reverse a
+markup</a></li>
+<li><a href="#report-conversion" id="toc-report-conversion">45. Report
+conversion</a></li>
+<li><a href="#watch-a-shrinking-backlog"
+id="toc-watch-a-shrinking-backlog">46. Watch a shrinking
+backlog</a></li>
+<li><a href="#set-an-error-budget" id="toc-set-an-error-budget">47. Set
+an error budget</a></li>
+<li><a href="#combine-regional-rates"
+id="toc-combine-regional-rates">48. Combine regional rates</a></li>
+</ul></li>
+<li><a href="#storage-and-bandwidth" id="toc-storage-and-bandwidth">07.
+Storage and bandwidth</a>
+<ul>
+<li><a href="#convert-bytes-to-kib" id="toc-convert-bytes-to-kib">49.
+Convert bytes to KiB</a></li>
+<li><a href="#plan-image-memory" id="toc-plan-image-memory">50. Plan
+image memory</a></li>
+<li><a href="#count-audio-samples" id="toc-count-audio-samples">51.
+Count audio samples</a></li>
+<li><a href="#size-a-video-segment" id="toc-size-a-video-segment">52.
+Size a video segment</a></li>
+<li><a href="#estimate-upload-time" id="toc-estimate-upload-time">53.
+Estimate upload time</a></li>
+<li><a href="#reserve-replica-storage"
+id="toc-reserve-replica-storage">54. Reserve replica storage</a></li>
+<li><a href="#track-compression" id="toc-track-compression">55. Track
+compression</a></li>
+<li><a href="#budget-request-headers"
+id="toc-budget-request-headers">56. Budget request headers</a></li>
+</ul></li>
+<li><a href="#statistics-in-small-steps"
+id="toc-statistics-in-small-steps">08. Statistics in small steps</a>
+<ul>
+<li><a href="#average-a-known-total" id="toc-average-a-known-total">57.
+Average a known total</a></li>
+<li><a href="#update-a-running-mean" id="toc-update-a-running-mean">58.
+Update a running mean</a></li>
+<li><a href="#merge-two-batches" id="toc-merge-two-batches">59. Merge
+two batches</a></li>
+<li><a href="#smooth-a-sensor-value" id="toc-smooth-a-sensor-value">60.
+Smooth a sensor value</a></li>
+<li><a href="#measure-squared-error" id="toc-measure-squared-error">61.
+Measure squared error</a></li>
+<li><a href="#calculate-a-population-variance"
+id="toc-calculate-a-population-variance">62. Calculate a population
+variance</a></li>
+<li><a href="#average-equal-distances"
+id="toc-average-equal-distances">63. Average equal distances</a></li>
+<li><a href="#expose-a-slow-outlier" id="toc-expose-a-slow-outlier">64.
+Expose a slow outlier</a></li>
+</ul></li>
+<li><a href="#geometry-and-screens" id="toc-geometry-and-screens">09.
+Geometry and screens</a>
+<ul>
+<li><a href="#fit-a-rectangular-panel"
+id="toc-fit-a-rectangular-panel">65. Fit a rectangular panel</a></li>
+<li><a href="#draw-a-round-badge" id="toc-draw-a-round-badge">66. Draw a
+round badge</a></li>
+<li><a href="#size-a-triangle" id="toc-size-a-triangle">67. Size a
+triangle</a></li>
+<li><a href="#keep-an-aspect-ratio" id="toc-keep-an-aspect-ratio">68.
+Keep an aspect ratio</a></li>
+<li><a href="#space-a-grid" id="toc-space-a-grid">69. Space a
+grid</a></li>
+<li><a href="#interpolate-a-position"
+id="toc-interpolate-a-position">70. Interpolate a position</a></li>
+<li><a href="#compare-two-volumes" id="toc-compare-two-volumes">71.
+Compare two volumes</a></li>
+<li><a href="#test-a-circular-hit-area"
+id="toc-test-a-circular-hit-area">72. Test a circular hit area</a></li>
+</ul></li>
+<li><a href="#conversions-and-calibration"
+id="toc-conversions-and-calibration">10. Conversions and calibration</a>
+<ul>
+<li><a href="#convert-a-temperature" id="toc-convert-a-temperature">73.
+Convert a temperature</a></li>
+<li><a href="#convert-a-temperature-span"
+id="toc-convert-a-temperature-span">74. Convert a temperature
+span</a></li>
+<li><a href="#translate-a-route-distance"
+id="toc-translate-a-route-distance">75. Translate a route
+distance</a></li>
+<li><a href="#check-a-round-trip" id="toc-check-a-round-trip">76. Check
+a round trip</a></li>
+<li><a href="#compute-a-pace" id="toc-compute-a-pace">77. Compute a
+pace</a></li>
+<li><a href="#calibrate-a-linear-scale"
+id="toc-calibrate-a-linear-scale">78. Calibrate a linear scale</a></li>
+<li><a href="#convert-area-units" id="toc-convert-area-units">79.
+Convert area units</a></li>
+<li><a href="#read-a-scale-drawing" id="toc-read-a-scale-drawing">80.
+Read a scale drawing</a></li>
+</ul></li>
+<li><a href="#benchmarks-that-travel"
+id="toc-benchmarks-that-travel">11. Benchmarks that travel</a>
+<ul>
+<li><a href="#calculate-speedup" id="toc-calculate-speedup">81.
+Calculate speedup</a></li>
+<li><a href="#test-a-performance-target"
+id="toc-test-a-performance-target">82. Test a performance
+target</a></li>
+<li><a href="#normalize-throughput" id="toc-normalize-throughput">83.
+Normalize throughput</a></li>
+<li><a href="#remove-a-fixed-cost" id="toc-remove-a-fixed-cost">84.
+Remove a fixed cost</a></li>
+<li><a href="#compare-tuned-code" id="toc-compare-tuned-code">85.
+Compare tuned code</a></li>
+<li><a href="#separate-end-to-end-costs"
+id="toc-separate-end-to-end-costs">86. Separate end-to-end
+costs</a></li>
+<li><a href="#audit-sample-spread" id="toc-audit-sample-spread">87.
+Audit sample spread</a></li>
+<li><a href="#combine-uneven-workloads"
+id="toc-combine-uneven-workloads">88. Combine uneven workloads</a></li>
+</ul></li>
+<li><a href="#tools-you-can-ship" id="toc-tools-you-can-ship">12. Tools
+you can ship</a>
+<ul>
+<li><a href="#build-a-log-filter-metric"
+id="toc-build-a-log-filter-metric">89. Build a log filter
+metric</a></li>
+<li><a href="#create-a-subtitle-check"
+id="toc-create-a-subtitle-check">90. Create a subtitle check</a></li>
+<li><a href="#estimate-a-message-batch"
+id="toc-estimate-a-message-batch">91. Estimate a message batch</a></li>
+<li><a href="#design-a-cli-report" id="toc-design-a-cli-report">92.
+Design a CLI report</a></li>
+<li><a href="#export-a-web-calculator"
+id="toc-export-a-web-calculator">93. Export a web calculator</a></li>
+<li><a href="#prepare-desktop-fields"
+id="toc-prepare-desktop-fields">94. Prepare desktop fields</a></li>
+<li><a href="#check-mobile-parity" id="toc-check-mobile-parity">95.
+Check mobile parity</a></li>
+<li><a href="#ship-a-portable-counter"
+id="toc-ship-a-portable-counter">96. Ship a portable counter</a></li>
+</ul></li>
+<li><a href="#terminal-apps-with-hqtui"
+id="toc-terminal-apps-with-hqtui">13. Terminal apps with HQTUI</a>
+<ul>
+<li><a href="#your-first-terminal-panel"
+id="toc-your-first-terminal-panel">97. Your first terminal
+panel</a></li>
+<li><a href="#show-work-in-progress" id="toc-show-work-in-progress">98.
+Show work in progress</a></li>
+<li><a href="#ask-for-a-headline" id="toc-ask-for-a-headline">99. Ask
+for a headline</a></li>
+<li><a href="#compare-bytes-and-characters"
+id="toc-compare-bytes-and-characters">100. Compare bytes and
+characters</a></li>
+<li><a href="#spot-an-overrun" id="toc-spot-an-overrun">101. Spot an
+overrun</a></li>
+<li><a href="#count-test-results" id="toc-count-test-results">102. Count
+test results</a></li>
+<li><a href="#track-a-crawl-pass" id="toc-track-a-crawl-pass">103. Track
+a crawl pass</a></li>
+<li><a href="#ship-a-terminal-binary"
+id="toc-ship-a-terminal-binary">104. Ship a terminal binary</a></li>
+</ul></li>
+</ul>
+</nav>
+<p><strong>Tavi 0.2.2 · Third edition · 104 recipes and 104 worked
+exercises</strong></p>
+<p><a href="https://tavi.pit.world/playground">Open the Playground</a> ·
+<a href="https://tavi.pit.world/lib">Browse modules</a></p>
+<h2 id="getting-started">Getting started</h2>
+<h3 id="a-first-run">A first run</h3>
+<p>Install the current CLI from https://tavi.pit.world/#start. The
+installer uses curl and tar. The CLI runs on Node.js 22.18 or newer.
+Native runs also need a C11 compiler. Check your setup from any
+folder.</p>
+<pre class="sh"><code>tavi demo</code></pre>
+<p>You should see Answer: 42. For future updates, run tavi upgrade.</p>
+<h4 id="make-one-small-program">Make one small program</h4>
+<p>Save these two lines as hello.tavi. The first line reads input. The
+second displays a word count.</p>
+<pre class="tavi"><code>const text = await readText()
+print(&quot;Words&quot;, text.words())</code></pre>
+<h4 id="check-then-run">Check, then run</h4>
+<pre class="sh"><code>tavi check hello.tavi
+tavi run hello.tavi
+tavi run hello.tavi --input &#39;hello world&#39;</code></pre>
+<p>At the Input prompt, type hello world and press Enter. Expect Words:
+2. The last command supplies the same text without a prompt. Files and
+pipes keep every line ending.</p>
+<p>To echo your input, add print(text). In the Playground, type into the
+Input box. For the recipes, run each command from the recipes folder in
+the ZIP.</p>
+<h3 id="how-to-read-tavi">How to read Tavi</h3>
+<p>A Tavi program is a sequence of definitions and outputs. The compiler
+infers the type of a constant from its value. Use an annotation where an
+interface needs an explicit check.</p>
+<h4 id="trace-the-values">Trace the values</h4>
+<pre class="tavi"><code>function total(n: number, unit: number) {
+  return n * unit
+}
+const items = 3
+print(&quot;Cost&quot;, total(items, 4))</code></pre>
+<p>The variables n and unit exist inside the function. The caller
+supplies 3 and 4. Multiplication returns 12, and the outer print adds
+the label. Functions in this preview have one return expression. Pass
+every needed value as an argument.</p>
+<h4 id="know-the-boundaries">Know the boundaries</h4>
+<p>The three value types are number, string and bytes. Arithmetic uses
+64-bit floating point. A decimal point is allowed in a number, while
+exponent notation and numeric separators are outside the grammar.</p>
+<p>There are no user-defined loops or branches in 0.2. The compiler
+expands calls and emits the loops behind the built-in counters.
+Recursive functions are rejected. Use up to 64 print statements with
+text or numbers.</p>
+<h3 id="control-the-input">Control the input</h3>
+<p>Choose one top-level input binding, then reuse that value. Await is
+supported for readText() and readBytes(). It marks the input operation
+and does not create a general promise scheduler.</p>
+<h4 id="text-or-binary">Text or binary</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Bytes&quot;, s.bytes().length)</code></pre>
+<p>Use readText for valid UTF-8. The character counter counts
+non-continuation bytes. It cannot validate a byte stream or tell how
+many symbols a font draws. Use readBytes when a file may contain
+arbitrary values.</p>
+<h4 id="reproduce-an-exact-sample">Reproduce an exact sample</h4>
+<pre class="tavi"><code>const data = await readBytes()
+print(&quot;Bytes&quot;, data.length)</code></pre>
+<p>Save this second program as size.tavi. Each pair of hex digits
+represents one byte. Here 41 is A, 00 is a zero byte, 42 is B and 0a is
+a line feed. The result is Bytes: 4.</p>
+<pre class="sh"><code>tavi run size.tavi --hex 4100420a</code></pre>
+<p>Use --input for literal text without an added newline. Use
+--input-file for longer samples or arbitrary bytes. In the recipes
+folder, try the original input for recipe 19.</p>
+<pre class="sh"><code>tavi run 19a.tavi --input-file 19a.in</code></pre>
+<h3 id="use-a-module">Use a module</h3>
+<p>Tavi ships with a local directory of typed functions. Search by name,
+inspect the example and pin a version in your project.</p>
+<pre class="sh"><code>tavi search x402
+tavi info x402-gateway
+tavi install @profullstack/x402-gateway
+tavi list</code></pre>
+<p>The short name x402-gateway works too. Keep tavi.json with the
+source. The compiler uses the closest manifest above each file.</p>
+<h4 id="quote-a-week-of-access">Quote a week of access</h4>
+<pre class="tavi"><code>import { passCents, usdcUnits } from &quot;x402-gateway&quot;
+
+const cents = passCents(100, 7)
+print(&quot;USDC units&quot;, usdcUnits(cents))</code></pre>
+<p>Save as quote.tavi. At 100 cents per day, seven days cost 700 cents.
+One USDC has one million base units, so expect 7000000. Use positive
+whole cents and whole days. This example only calculates a quote.</p>
+<pre class="sh"><code>tavi run quote.tavi</code></pre>
+<h4 id="draw-a-terminal-dashboard">Draw a terminal dashboard</h4>
+<pre class="sh"><code>tavi install hqtui
+tavi -m hqtui</code></pre>
+<p>Type a headline and press Enter. The native HQTUI demo shows your
+word count and two bars. Try this shorter version as a new Tavi
+program.</p>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+const text = await readText(&quot;Headline: &quot;)
+print(&quot;Budget&quot;, meter(text.length, 40))</code></pre>
+<h3 id="build-and-serve-an-app">Build and serve an app</h3>
+<p>Use hello.tavi from page 3. The first command creates a native
+executable in out. The next builds the browser app with WebAssembly. The
+server listens on both loopback addresses when available.</p>
+<pre class="sh"><code>tavi build hello.tavi
+tavi web hello.tavi
+tavi -m http-server 8080 --directory out/web</code></pre>
+<p>Open http://localhost:8080/ and enter two words. Stop the server with
+Ctrl+C before each new command. The service worker can cache the app
+after the first visit.</p>
+<h4 id="try-ipv6-or-add-a-reverse-proxy">Try IPv6 or add a reverse
+proxy</h4>
+<pre class="sh"><code>tavi -m http-server -d out/web --bind ::1
+tavi -m http-server -d out/web --proxy /api=http://127.0.0.1:3000</code></pre>
+<p>The first command serves only http://[::1]:8080/. The second forwards
+/api and its children to a service you run on port 3000. It preserves
+the path and query. Add --strip-prefix to drop /api.</p>
+<h4 id="generate-platform-projects">Generate platform projects</h4>
+<pre class="sh"><code>tavi export hello.tavi</code></pre>
+<p>Export can overwrite generated files. Keep your edits separately. Use
+GTK3 for Linux, Xcode for macOS and iOS, and Android Studio for Android.
+Distribution may require signing.</p>
+<h3 id="check-your-results">Check your results</h3>
+<p>All 208 listings ran as native programs and in WebAssembly with
+identical input bytes. Compare the numbers first. The CLI prints a colon
+after a label. The Playground uses spaces.</p>
+<pre class="sh"><code>tavi test
+tavi bench</code></pre>
+<p>The test suite checks native code, WebAssembly, packages, MCP and
+HTTP. The benchmark needs Linux, GCC and Python 3. It measures specific
+scanning tasks. Record toolchain versions, processor and input size with
+timings.</p>
+<h4 id="preview-a-crawler-offer">Preview a crawler offer</h4>
+<pre class="sh"><code>tavi -m http-server -d out/web --x402-preview</code></pre>
+<p>Open http://localhost:8080/crawl?days=7 to inspect a seven-day offer.
+The gateway answers with HTTP 402. The preview uses a dummy destination
+and rejects payments. It runs on loopback only. Stop with Ctrl+C.</p>
+<h4 id="keep-credentials-on-the-server">Keep credentials on the
+server</h4>
+<p>The optional --x402 mode runs the bundled Profullstack gateway before
+static files and proxy routes. It charges selected crawlers and allows
+ordinary readers. A crawler policy cannot authenticate every
+visitor.</p>
+<p>Live use requires an HTTPS origin in X402_SITE_URL, an EVM address in
+CRAWL_PAY_TO and a scoped COINPAY_X402_KEY in the server environment.
+Never put secrets in a web folder or a browser program.</p>
+<h2 id="first-programs">01. First programs</h2>
+<p>Get a number out of a program. Check how precedence, naming and the
+place you put a type affect what the next reader can see.</p>
+<h3 id="read-an-expression">01. Read an expression</h3>
+<p>A print shop charges a setup fee once and a unit price for each copy.
+Multiplication binds more tightly than addition, so the fee sits outside
+the product.</p>
+<h4 id="a.tavi">01a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Total&quot;, 12 + 3 * 20)</code></pre>
+<h4 id="run-in-the-terminal">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 01a.tavi</code></pre>
+<h4 id="expected-output">Expected output</h4>
+<pre class="text"><code>Total: 72</code></pre>
+<h4 id="try-it-before-turning-the-page">Try it before turning the
+page</h4>
+<p>How would you charge the same setup fee for each of three separate
+orders of twenty copies?</p>
+<h4 id="worked-exercise-01">Worked exercise 01</h4>
+<h4 id="b.tavi">01b.tavi</h4>
+<pre class="tavi"><code>const order = 12 + 3 * 20
+print(&quot;Three orders&quot;, 3 * order)</code></pre>
+<h4 id="run-in-the-terminal-1">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 01b.tavi</code></pre>
+<h4 id="expected-output-1">Expected output</h4>
+<pre class="text"><code>Three orders: 216</code></pre>
+<h4 id="what-to-notice">What to notice</h4>
+<p>Multiplying just the copy count leaves two setup fees out of the
+quote. Name the amount for one whole order before scaling it.</p>
+<h3 id="name-a-quantity">02. Name a quantity</h3>
+<p>A release ships in six boxes. Give the contents of one box a stable
+name so a reviewer can distinguish a box count from an item count.</p>
+<h4 id="a.tavi-1">02a.tavi</h4>
+<pre class="tavi"><code>const perBox = 24
+const boxes = 6
+print(&quot;Items&quot;, boxes * perBox)</code></pre>
+<h4 id="run-in-the-terminal-2">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 02a.tavi</code></pre>
+<h4 id="expected-output-2">Expected output</h4>
+<pre class="text"><code>Items: 144</code></pre>
+<h4 id="try-it-before-turning-the-page-1">Try it before turning the
+page</h4>
+<p>Keep one box aside and reserve four individual items for inspection.
+How many can ship?</p>
+<h4 id="worked-exercise-02">Worked exercise 02</h4>
+<h4 id="b.tavi-1">02b.tavi</h4>
+<pre class="tavi"><code>const perBox = 24
+const ready = (6 - 1) * perBox
+print(&quot;Shipped&quot;, ready - 4)</code></pre>
+<h4 id="run-in-the-terminal-3">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 02b.tavi</code></pre>
+<h4 id="expected-output-3">Expected output</h4>
+<pre class="text"><code>Shipped: 116</code></pre>
+<h4 id="what-to-notice-1">What to notice</h4>
+<p>Subtract quantities in matching units. A box belongs inside the
+parentheses and a loose item belongs outside them.</p>
+<h3 id="put-units-in-names">03. Put units in names</h3>
+<p>A log gives a duration in milliseconds. The explicit number
+annotation checks the type, while the suffix on the variable tells a
+reader what the number measures.</p>
+<h4 id="a.tavi-2">03a.tavi</h4>
+<pre class="tavi"><code>const elapsedMs: number = 3750
+print(&quot;Seconds&quot;, elapsedMs / 1000)</code></pre>
+<h4 id="run-in-the-terminal-4">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 03a.tavi</code></pre>
+<h4 id="expected-output-4">Expected output</h4>
+<pre class="text"><code>Seconds: 3.75</code></pre>
+<h4 id="try-it-before-turning-the-page-2">Try it before turning the
+page</h4>
+<p>A second stage takes 1.25 seconds. What is the combined duration in
+milliseconds?</p>
+<h4 id="worked-exercise-03">Worked exercise 03</h4>
+<h4 id="b.tavi-2">03b.tavi</h4>
+<pre class="tavi"><code>const stageMs = 3750
+const nextSec = 1.25
+print(&quot;Total ms&quot;, stageMs + nextSec * 1000)</code></pre>
+<h4 id="run-in-the-terminal-5">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 03b.tavi</code></pre>
+<h4 id="expected-output-5">Expected output</h4>
+<pre class="text"><code>Total ms: 5000</code></pre>
+<h4 id="what-to-notice-2">What to notice</h4>
+<p>Tavi accepts both quantities as numbers. It cannot warn you about
+adding seconds to milliseconds, so normalize at the boundary.</p>
+<h3 id="return-a-value">04. Return a value</h3>
+<p>A contractor quotes hours at a flat hourly rate. Put the
+multiplication in a typed function so both the parameter order and the
+return value are visible.</p>
+<h4 id="a.tavi-3">04a.tavi</h4>
+<pre class="tavi"><code>function fee(hours: number, rate: number): number {
+  return hours * rate
+}
+print(&quot;Quote&quot;, fee(12, 150))</code></pre>
+<h4 id="run-in-the-terminal-6">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 04a.tavi</code></pre>
+<h4 id="expected-output-6">Expected output</h4>
+<pre class="text"><code>Quote: 1800</code></pre>
+<h4 id="try-it-before-turning-the-page-3">Try it before turning the
+page</h4>
+<p>Combine a design block and a review block billed at different
+rates.</p>
+<h4 id="worked-exercise-04">Worked exercise 04</h4>
+<h4 id="b.tavi-3">04b.tavi</h4>
+<pre class="tavi"><code>function fee(hours: number, rate: number) {
+  return hours * rate
+}
+const design = fee(8, 150)
+const review = fee(4, 120)
+print(&quot;Quote&quot;, design + review)</code></pre>
+<h4 id="run-in-the-terminal-7">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 04b.tavi</code></pre>
+<h4 id="expected-output-7">Expected output</h4>
+<pre class="text"><code>Quote: 1680</code></pre>
+<h4 id="what-to-notice-3">What to notice</h4>
+<p>Parameter names stay local. Each call receives its own values, so a
+second rate needs no change to the function.</p>
+<h3 id="compose-two-functions">05. Compose two functions</h3>
+<p>A resolution setting scales both dimensions of an image. Passing an
+expression to another function keeps the scale calculation next to the
+pixel count.</p>
+<h4 id="a.tavi-4">05a.tavi</h4>
+<pre class="tavi"><code>function scale(n) { return n * 2 }
+function pixels(w, h) { return w * h }
+print(&quot;Pixels&quot;, pixels(scale(320), scale(180)))</code></pre>
+<h4 id="run-in-the-terminal-8">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 05a.tavi</code></pre>
+<h4 id="expected-output-8">Expected output</h4>
+<pre class="text"><code>Pixels: 230400</code></pre>
+<h4 id="try-it-before-turning-the-page-4">Try it before turning the
+page</h4>
+<p>Compare the high resolution pixel count with the original. Can you
+predict the factor before running it?</p>
+<h4 id="worked-exercise-05">Worked exercise 05</h4>
+<h4 id="b.tavi-4">05b.tavi</h4>
+<pre class="tavi"><code>function pixels(w, h) { return w * h }
+const original = pixels(320, 180)
+const large = pixels(640, 360)
+print(&quot;Factor&quot;, large / original)</code></pre>
+<h4 id="run-in-the-terminal-9">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 05b.tavi</code></pre>
+<h4 id="expected-output-9">Expected output</h4>
+<pre class="text"><code>Factor: 4</code></pre>
+<h4 id="what-to-notice-4">What to notice</h4>
+<p>Doubling width and height multiplies the pixel count by four. Image
+memory often grows faster than the control labelled scale suggests.</p>
+<h3 id="track-a-signed-change">06. Track a signed change</h3>
+<p>A queue is draining when more tasks leave than arrive. Keep the
+difference signed so that the result preserves direction.</p>
+<h4 id="a.tavi-5">06a.tavi</h4>
+<pre class="tavi"><code>const arrived = 19
+const finished = 26
+print(&quot;Change&quot;, arrived - finished)</code></pre>
+<h4 id="run-in-the-terminal-10">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 06a.tavi</code></pre>
+<h4 id="expected-output-10">Expected output</h4>
+<pre class="text"><code>Change: -7</code></pre>
+<h4 id="try-it-before-turning-the-page-5">Try it before turning the
+page</h4>
+<p>Begin with a backlog of 40. Report both the change and the remaining
+tasks.</p>
+<h4 id="worked-exercise-06">Worked exercise 06</h4>
+<h4 id="b.tavi-5">06b.tavi</h4>
+<pre class="tavi"><code>const delta = 19 - 26
+print(&quot;Change&quot;, delta)
+print(&quot;Remaining&quot;, 40 + delta)</code></pre>
+<h4 id="run-in-the-terminal-11">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 06b.tavi</code></pre>
+<h4 id="expected-output-11">Expected output</h4>
+<pre class="text"><code>Change: -7
+Remaining: 33</code></pre>
+<h4 id="what-to-notice-5">What to notice</h4>
+<p>A negative change reduces the starting level. Subtracting that change
+again would make a shrinking queue appear to grow.</p>
+<h3 id="divide-a-batch">07. Divide a batch</h3>
+<p>A worker takes 17 seconds to process four files. Division keeps
+fractional results, which makes a mean useful even for a very small
+batch.</p>
+<h4 id="a.tavi-6">07a.tavi</h4>
+<pre class="tavi"><code>const secondsTotal = 17
+print(&quot;Seconds per file&quot;, secondsTotal / 4)</code></pre>
+<h4 id="run-in-the-terminal-12">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 07a.tavi</code></pre>
+<h4 id="expected-output-12">Expected output</h4>
+<pre class="text"><code>Seconds per file: 4.25</code></pre>
+<h4 id="try-it-before-turning-the-page-6">Try it before turning the
+page</h4>
+<p>Estimate time for twelve files at the measured mean and report the
+inverse rate as files per minute.</p>
+<h4 id="worked-exercise-07">Worked exercise 07</h4>
+<h4 id="b.tavi-6">07b.tavi</h4>
+<pre class="tavi"><code>const each = 17 / 4
+print(&quot;Seconds&quot;, 12 * each)
+print(&quot;Files per minute&quot;, 60 / each)</code></pre>
+<h4 id="run-in-the-terminal-13">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 07b.tavi</code></pre>
+<h4 id="expected-output-13">Expected output</h4>
+<pre class="text"><code>Seconds: 51
+Files per minute: 14.1176470588235</code></pre>
+<h4 id="what-to-notice-6">What to notice</h4>
+<p>The projections assume sequential work and similar file sizes. A
+batch with zero files has no useful per-file mean.</p>
+<h3 id="check-a-result-twice">08. Check a result twice</h3>
+<p>A task board reports completed and outstanding work. Print a
+difference that should be zero so an automated check can catch
+inconsistent totals.</p>
+<h4 id="a.tavi-7">08a.tavi</h4>
+<pre class="tavi"><code>const total = 92
+const done = 65
+const pending = total - done
+print(&quot;Pending&quot;, pending)</code></pre>
+<h4 id="run-in-the-terminal-14">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 08a.tavi</code></pre>
+<h4 id="expected-output-14">Expected output</h4>
+<pre class="text"><code>Pending: 27</code></pre>
+<h4 id="try-it-before-turning-the-page-7">Try it before turning the
+page</h4>
+<p>A second system reports 26 pending. How many tasks are missing from
+its breakdown?</p>
+<h4 id="worked-exercise-08">Worked exercise 08</h4>
+<h4 id="b.tavi-7">08b.tavi</h4>
+<pre class="tavi"><code>const total = 92
+const accounted = 65 + 26
+print(&quot;Unaccounted&quot;, total - accounted)</code></pre>
+<h4 id="run-in-the-terminal-15">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 08b.tavi</code></pre>
+<h4 id="expected-output-15">Expected output</h4>
+<pre class="text"><code>Unaccounted: 1</code></pre>
+<h4 id="what-to-notice-7">What to notice</h4>
+<p>The two inputs must come from independent observations. Recomputing
+pending from total and done would make the check pass by
+construction.</p>
+<h2 id="text-and-unicode">02. Text and Unicode</h2>
+<p>Explore what a text tool actually counts. The same input can have
+different counts of UTF-8 bytes, Unicode code points, words and visible
+symbols.</p>
+<h3 id="count-a-short-note">09. Count a short note</h3>
+<p>A notification editor shows a character counter. Read the input once
+into a string and use its length for a code point count.</p>
+<h4 id="a.tavi-8">09a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Result&quot;, s.length)</code></pre>
+<h4 id="run-in-the-terminal-16">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 09a.tavi --input &#39;Hello Tavi&#39;</code></pre>
+<h4 id="expected-output-16">Expected output</h4>
+<pre class="text"><code>Result: 10</code></pre>
+<h4 id="try-it-before-turning-the-page-8">Try it before turning the
+page</h4>
+<p>Show both the number of characters used and the space left in a
+20-code-point budget.</p>
+<h4 id="worked-exercise-09">Worked exercise 09</h4>
+<h4 id="b.tavi-8">09b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+const used = s.length
+print(&quot;Used&quot;, used)
+print(&quot;Remaining&quot;, 20 - used)</code></pre>
+<h4 id="run-in-the-terminal-17">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 09b.tavi --input &#39;Hello Tavi&#39;</code></pre>
+<h4 id="expected-output-17">Expected output</h4>
+<pre class="text"><code>Used: 10
+Remaining: 10</code></pre>
+<h4 id="what-to-notice-8">What to notice</h4>
+<p>A negative remainder signals an overrun. It does not truncate the
+text or decide whether a character can be split.</p>
+<h3 id="compare-bytes-and-letters">10. Compare bytes and letters</h3>
+<p>A short accented word fits a character limit but may occupy more
+space on disk. The bytes method exposes its UTF-8 encoding without
+reading the file again.</p>
+<h4 id="a.tavi-9">10a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Result&quot;, s.bytes().length)</code></pre>
+<h4 id="run-in-the-terminal-18">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 10a.tavi --input &#39;café&#39;</code></pre>
+<h4 id="expected-output-18">Expected output</h4>
+<pre class="text"><code>Result: 5</code></pre>
+<h4 id="try-it-before-turning-the-page-9">Try it before turning the
+page</h4>
+<p>Compute the extra bytes beyond one byte per code point.</p>
+<h4 id="worked-exercise-10">Worked exercise 10</h4>
+<h4 id="b.tavi-9">10b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+const encoded = s.bytes().length
+print(&quot;Code points&quot;, s.length)
+print(&quot;Extra bytes&quot;, encoded - s.length)</code></pre>
+<h4 id="run-in-the-terminal-19">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 10b.tavi --input &#39;café&#39;</code></pre>
+<h4 id="expected-output-19">Expected output</h4>
+<pre class="text"><code>Code points: 4
+Extra bytes: 1</code></pre>
+<h4 id="what-to-notice-9">What to notice</h4>
+<p>The precomposed accented letter uses two UTF-8 bytes. This difference
+measures extra bytes, not the number of accented letters.</p>
+<h3 id="spot-an-emoji">11. Spot an emoji</h3>
+<p>A message includes a single rocket. An emoji outside the basic
+multilingual plane uses four UTF-8 bytes, while length still counts one
+code point for that rocket.</p>
+<h4 id="a.tavi-10">11a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Result&quot;, s.length)</code></pre>
+<h4 id="run-in-the-terminal-20">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 11a.tavi --input &#39;Fly 🚀&#39;</code></pre>
+<h4 id="expected-output-20">Expected output</h4>
+<pre class="text"><code>Result: 5</code></pre>
+<h4 id="try-it-before-turning-the-page-10">Try it before turning the
+page</h4>
+<p>Measure the same message in bytes. How much of the total belongs to
+the three ASCII letters and the space?</p>
+<h4 id="worked-exercise-11">Worked exercise 11</h4>
+<h4 id="b.tavi-10">11b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Bytes&quot;, s.bytes().length)
+print(&quot;Rocket bytes&quot;, s.bytes().length - 4)</code></pre>
+<h4 id="run-in-the-terminal-21">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 11b.tavi --input &#39;Fly 🚀&#39;</code></pre>
+<h4 id="expected-output-21">Expected output</h4>
+<pre class="text"><code>Bytes: 8
+Rocket bytes: 4</code></pre>
+<h4 id="what-to-notice-10">What to notice</h4>
+<p>Subtracting four is specific to this prefix. A general text tool
+would need a way to isolate a substring before measuring it.</p>
+<h3 id="compare-accent-forms">12. Compare accent forms</h3>
+<p>Two strings can look identical while containing a different number of
+code points. The first input uses a precomposed e with an acute
+accent.</p>
+<h4 id="a.tavi-11">12a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Points&quot;, s.length)
+print(&quot;Bytes&quot;, s.bytes().length)</code></pre>
+<h4 id="run-in-the-terminal-22">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 12a.tavi --input &#39;é&#39;</code></pre>
+<h4 id="expected-output-22">Expected output</h4>
+<pre class="text"><code>Points: 1
+Bytes: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-11">Try it before turning the
+page</h4>
+<p>Try the visually similar form made of e followed by a combining acute
+accent. Why do the counts change?</p>
+<h4 id="worked-exercise-12">Worked exercise 12</h4>
+<h4 id="b.tavi-11">12b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Points&quot;, s.length)
+print(&quot;Bytes&quot;, s.bytes().length)</code></pre>
+<h4 id="run-in-the-terminal-23">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 12b.tavi --hex 65cc81</code></pre>
+<h4 id="expected-output-23">Expected output</h4>
+<pre class="text"><code>Points: 2
+Bytes: 3</code></pre>
+<h4 id="what-to-notice-11">What to notice</h4>
+<p>The compiler counts UTF-8 leading bytes and does no Unicode
+normalization. Normalize in the calling application if equivalent
+spellings must match.</p>
+<h3 id="count-space-separated-words">13. Count space-separated
+words</h3>
+<p>A simple word counter recognizes transitions from whitespace into
+text. Several spaces in a row create only one boundary.</p>
+<h4 id="a.tavi-12">13a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Result&quot;, s.words())</code></pre>
+<h4 id="run-in-the-terminal-24">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 13a.tavi --input &#39;one   two  three&#39;</code></pre>
+<h4 id="expected-output-24">Expected output</h4>
+<pre class="text"><code>Result: 3</code></pre>
+<h4 id="try-it-before-turning-the-page-12">Try it before turning the
+page</h4>
+<p>Compare the actual count with the shortcut of adding one to the
+number of spaces.</p>
+<h4 id="worked-exercise-13">Worked exercise 13</h4>
+<h4 id="b.tavi-12">13b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+const gaps = s.bytes().count(&quot; &quot;)
+print(&quot;Shortcut&quot;, gaps + 1)
+print(&quot;Words&quot;, s.words())</code></pre>
+<h4 id="run-in-the-terminal-25">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 13b.tavi --input &#39;one   two  three&#39;</code></pre>
+<h4 id="expected-output-25">Expected output</h4>
+<pre class="text"><code>Shortcut: 6
+Words: 3</code></pre>
+<h4 id="what-to-notice-12">What to notice</h4>
+<p>The shortcut fails on repeated spaces and at either end of the input.
+The transition counter ignores all empty runs.</p>
+<h3 id="read-mixed-whitespace">14. Read mixed whitespace</h3>
+<p>An exported table contains tabs between columns and a newline between
+rows. Both count as word separators in this preview.</p>
+<h4 id="a.tavi-13">14a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Result&quot;, s.words())</code></pre>
+<h4 id="run-in-the-terminal-26">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 14a.tavi --hex 69640970726963650a41370938300a</code></pre>
+<h4 id="expected-output-26">Expected output</h4>
+<pre class="text"><code>Result: 4</code></pre>
+<h4 id="try-it-before-turning-the-page-13">Try it before turning the
+page</h4>
+<p>Measure horizontal and vertical separators separately without reading
+a second input.</p>
+<h4 id="worked-exercise-14">Worked exercise 14</h4>
+<h4 id="b.tavi-13">14b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+const data = s.bytes()
+print(&quot;Tabs&quot;, data.count(&quot;\t&quot;))
+print(&quot;Feeds&quot;, data.count(&quot;\n&quot;))</code></pre>
+<h4 id="run-in-the-terminal-27">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 14b.tavi --hex 69640970726963650a41370938300a</code></pre>
+<h4 id="expected-output-27">Expected output</h4>
+<pre class="text"><code>Tabs: 2
+Feeds: 2</code></pre>
+<h4 id="what-to-notice-13">What to notice</h4>
+<p>A tab counts once regardless of its displayed width. A final newline
+affects the feed count but adds no word.</p>
+<h3 id="preserve-punctuation">15. Preserve punctuation</h3>
+<p>A tokenizer for rough reading estimates can keep contractions and
+hyphenated terms together. Here the counter treats every non-whitespace
+run as a word.</p>
+<h4 id="a.tavi-14">15a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Result&quot;, s.words())</code></pre>
+<h4 id="run-in-the-terminal-28">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 15a.tavi --input &#39;well-read don&#39;&quot;&#39;&quot;&#39;t re-enter&#39;</code></pre>
+<h4 id="expected-output-28">Expected output</h4>
+<pre class="text"><code>Result: 3</code></pre>
+<h4 id="try-it-before-turning-the-page-14">Try it before turning the
+page</h4>
+<p>Count the hyphens separately and estimate pieces if every hyphen
+splits a compound.</p>
+<h4 id="worked-exercise-15">Worked exercise 15</h4>
+<h4 id="b.tavi-14">15b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+const links = s.bytes().count(&quot;-&quot;)
+print(&quot;Runs&quot;, s.words())
+print(&quot;Pieces&quot;, s.words() + links)</code></pre>
+<h4 id="run-in-the-terminal-29">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 15b.tavi --input &#39;well-read don&#39;&quot;&#39;&quot;&#39;t re-enter&#39;</code></pre>
+<h4 id="expected-output-29">Expected output</h4>
+<pre class="text"><code>Runs: 3
+Pieces: 5</code></pre>
+<h4 id="what-to-notice-14">What to notice</h4>
+<p>The estimate assumes a letter on either side of each hyphen. Repeated
+dashes and minus signs break that assumption.</p>
+<h3 id="test-a-blank-document">16. Test a blank document</h3>
+<p>An empty text stream is a useful test. Its length, byte count and
+word count all have well-defined answers without any division.</p>
+<h4 id="a.tavi-15">16a.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Words&quot;, s.words())
+print(&quot;Length&quot;, s.length)</code></pre>
+<h4 id="run-in-the-terminal-30">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 16a.tavi --input &#39;&#39;</code></pre>
+<h4 id="expected-output-30">Expected output</h4>
+<pre class="text"><code>Words: 0
+Length: 0</code></pre>
+<h4 id="try-it-before-turning-the-page-15">Try it before turning the
+page</h4>
+<p>Compare an empty document with a document containing a space, a tab
+and a line feed.</p>
+<h4 id="worked-exercise-16">Worked exercise 16</h4>
+<h4 id="b.tavi-15">16b.tavi</h4>
+<pre class="tavi"><code>const s = await readText()
+print(&quot;Words&quot;, s.words())
+print(&quot;Bytes&quot;, s.bytes().length)</code></pre>
+<h4 id="run-in-the-terminal-31">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 16b.tavi --hex 20090a</code></pre>
+<h4 id="expected-output-31">Expected output</h4>
+<pre class="text"><code>Words: 0
+Bytes: 3</code></pre>
+<h4 id="what-to-notice-15">What to notice</h4>
+<p>Whitespace takes space on disk even when it contributes no words. A
+zero word count alone cannot identify an empty file.</p>
+<h2 id="byte-inspection">03. Byte inspection</h2>
+<p>Use readBytes for exact byte counts, including data that would make a
+poor text string. These measurements are useful probes before a real
+parser runs.</p>
+<h3 id="count-line-feeds">17. Count line feeds</h3>
+<p>A log collector wants to know how many record terminators arrived.
+The escape sequence inside count represents a single byte with decimal
+value ten.</p>
+<h4 id="a.tavi-16">17a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.count(&quot;\n&quot;))</code></pre>
+<h4 id="run-in-the-terminal-32">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 17a.tavi --hex 6f6e650a74776f0a</code></pre>
+<h4 id="expected-output-32">Expected output</h4>
+<pre class="text"><code>Result: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-16">Try it before turning the
+page</h4>
+<p>Compare the same bytes using the decimal spelling of the delimiter.
+Include an unterminated final record.</p>
+<h4 id="worked-exercise-17">Worked exercise 17</h4>
+<h4 id="b.tavi-16">17b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Feeds&quot;, b.count(10))
+print(&quot;Bytes&quot;, b.length)</code></pre>
+<h4 id="run-in-the-terminal-33">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 17b.tavi --hex 6f6e650a74776f</code></pre>
+<h4 id="expected-output-33">Expected output</h4>
+<pre class="text"><code>Feeds: 1
+Bytes: 7</code></pre>
+<h4 id="what-to-notice-16">What to notice</h4>
+<p>The last record has no terminator. Counting line feeds is a precise
+operation, but treating that count as the number of records needs an
+input contract.</p>
+<h3 id="audit-windows-endings">18. Audit Windows endings</h3>
+<p>A file exported from a Windows editor may contain a carriage return
+before each line feed. Count both bytes independently.</p>
+<h4 id="a.tavi-17">18a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;CR&quot;, b.count(13))
+print(&quot;LF&quot;, b.count(10))</code></pre>
+<h4 id="run-in-the-terminal-34">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 18a.tavi --hex 610d0a620d0a</code></pre>
+<h4 id="expected-output-34">Expected output</h4>
+<pre class="text"><code>CR: 2
+LF: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-17">Try it before turning the
+page</h4>
+<p>Mix one CRLF pair with a lone LF. Report the difference between the
+delimiter counts.</p>
+<h4 id="worked-exercise-18">Worked exercise 18</h4>
+<h4 id="b.tavi-17">18b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+const cr = b.count(13)
+const lf = b.count(10)
+print(&quot;Unmatched balance&quot;, lf - cr)</code></pre>
+<h4 id="run-in-the-terminal-35">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 18b.tavi --hex 610d0a620a</code></pre>
+<h4 id="expected-output-35">Expected output</h4>
+<pre class="text"><code>Unmatched balance: 1</code></pre>
+<h4 id="what-to-notice-17">What to notice</h4>
+<p>A positive balance proves there are more feeds than returns. Equal
+totals alone cannot prove that the bytes are adjacent or in order.</p>
+<h3 id="find-zero-bytes">19. Find zero bytes</h3>
+<p>A binary export may contain embedded zeros that stop some string
+tools early. Tavi passes a buffer and an explicit length to the
+generated code.</p>
+<h4 id="a.tavi-18">19a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.count(0))</code></pre>
+<h4 id="run-in-the-terminal-36">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 19a.tavi --hex 4100420043</code></pre>
+<h4 id="expected-output-36">Expected output</h4>
+<pre class="text"><code>Result: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-18">Try it before turning the
+page</h4>
+<p>Report the number of nonzero bytes and check the two counts against
+the file size.</p>
+<h4 id="worked-exercise-19">Worked exercise 19</h4>
+<h4 id="b.tavi-18">19b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+const zeros = b.count(0)
+print(&quot;Nonzero&quot;, b.length - zeros)
+print(&quot;Total&quot;, b.length)</code></pre>
+<h4 id="run-in-the-terminal-37">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 19b.tavi --hex 4100420043</code></pre>
+<h4 id="expected-output-37">Expected output</h4>
+<pre class="text"><code>Nonzero: 3
+Total: 5</code></pre>
+<h4 id="what-to-notice-18">What to notice</h4>
+<p>The byte after the first zero is still counted. Use --hex to preserve
+control bytes that a text field may strip.</p>
+<h3 id="inspect-a-byte-mask">20. Inspect a byte mask</h3>
+<p>A device writes 255 for an unset sample and zero for a known minimum.
+Read the raw values so invalid UTF-8 cannot change the stream.</p>
+<h4 id="a.tavi-19">20a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.count(255))</code></pre>
+<h4 id="run-in-the-terminal-38">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 20a.tavi --hex ff007fff11</code></pre>
+<h4 id="expected-output-38">Expected output</h4>
+<pre class="text"><code>Result: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-19">Try it before turning the
+page</h4>
+<p>Count both sentinel values, then report how many samples remain if
+both are excluded.</p>
+<h4 id="worked-exercise-20">Worked exercise 20</h4>
+<h4 id="b.tavi-19">20b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+const ends = b.count(0) + b.count(255)
+print(&quot;Interior&quot;, b.length - ends)</code></pre>
+<h4 id="run-in-the-terminal-39">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 20b.tavi --hex ff007fff11</code></pre>
+<h4 id="expected-output-39">Expected output</h4>
+<pre class="text"><code>Interior: 2</code></pre>
+<h4 id="what-to-notice-19">What to notice</h4>
+<p>This only makes sense for one-byte samples. In a multibyte format the
+same byte may form part of an ordinary value.</p>
+<h3 id="estimate-csv-width">21. Estimate CSV width</h3>
+<p>A single unquoted comma-separated row has one more field than commas,
+including an empty field between consecutive delimiters.</p>
+<h4 id="a.tavi-20">21a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.count(&quot;,&quot;) + 1)</code></pre>
+<h4 id="run-in-the-terminal-40">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 21a.tavi --input Ada,,42</code></pre>
+<h4 id="expected-output-40">Expected output</h4>
+<pre class="text"><code>Result: 3</code></pre>
+<h4 id="try-it-before-turning-the-page-20">Try it before turning the
+page</h4>
+<p>Add a quoted field containing a comma. Measure the naive width and
+count quote marks to flag a row for parsing.</p>
+<h4 id="worked-exercise-21">Worked exercise 21</h4>
+<h4 id="b.tavi-20">21b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Width guess&quot;, b.count(&quot;,&quot;) + 1)
+print(&quot;Quotes&quot;, b.count(34))</code></pre>
+<h4 id="run-in-the-terminal-41">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 21b.tavi --input &#39;Ada,&quot;San Jose, CA&quot;,42&#39;</code></pre>
+<h4 id="expected-output-41">Expected output</h4>
+<pre class="text"><code>Width guess: 4
+Quotes: 2</code></pre>
+<h4 id="what-to-notice-20">What to notice</h4>
+<p>The quoted sample has three fields despite its extra comma. A quote
+count can warn a caller, but only a CSV parser can decide which commas
+separate fields.</p>
+<h3 id="check-fixed-width-records">22. Check fixed-width records</h3>
+<p>An import spec says each binary record occupies four bytes. Dividing
+the exact buffer length gives a quick diagnostic for a partial
+record.</p>
+<h4 id="a.tavi-21">22a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.length / 4)</code></pre>
+<h4 id="run-in-the-terminal-42">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 22a.tavi --input ABCDwxyz</code></pre>
+<h4 id="expected-output-42">Expected output</h4>
+<pre class="text"><code>Result: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-21">Try it before turning the
+page</h4>
+<p>A supplier promised three records. Calculate the missing byte count
+after a short transfer.</p>
+<h4 id="worked-exercise-22">Worked exercise 22</h4>
+<h4 id="b.tavi-21">22b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+const expected = 3 * 4
+print(&quot;Missing&quot;, expected - b.length)</code></pre>
+<h4 id="run-in-the-terminal-43">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 22b.tavi --input ABCDwxyz12</code></pre>
+<h4 id="expected-output-43">Expected output</h4>
+<pre class="text"><code>Missing: 2</code></pre>
+<h4 id="what-to-notice-21">What to notice</h4>
+<p>A multiple of four proves alignment only. It says nothing about the
+order or content of the records you received.</p>
+<h3 id="count-json-braces">23. Count JSON braces</h3>
+<p>An incomplete diagnostic dump often ends mid-object. Start with a
+balance of opening and closing braces for a quick clue.</p>
+<h4 id="a.tavi-22">23a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.count(&quot;{&quot;) - b.count(&quot;}&quot;))</code></pre>
+<h4 id="run-in-the-terminal-44">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 23a.tavi --input &#39;{&quot;a&quot;:{&quot;b&quot;:2}&#39;</code></pre>
+<h4 id="expected-output-44">Expected output</h4>
+<pre class="text"><code>Result: 1</code></pre>
+<h4 id="try-it-before-turning-the-page-22">Try it before turning the
+page</h4>
+<p>Feed a valid object containing a literal opening brace inside its
+string. Does the same test still identify a broken file?</p>
+<h4 id="worked-exercise-23">Worked exercise 23</h4>
+<h4 id="b.tavi-22">23b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Open&quot;, b.count(123))
+print(&quot;Close&quot;, b.count(125))</code></pre>
+<h4 id="run-in-the-terminal-45">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 23b.tavi --input &#39;{&quot;message&quot;:&quot;{&quot;}&#39;</code></pre>
+<h4 id="expected-output-45">Expected output</h4>
+<pre class="text"><code>Open: 2
+Close: 1</code></pre>
+<h4 id="what-to-notice-22">What to notice</h4>
+<p>The second input is valid JSON. A byte counter sees a brace inside a
+string, while a parser would keep track of its quoting context.</p>
+<h3 id="measure-padding">24. Measure padding</h3>
+<p>A fixed-width ASCII field uses spaces for padding. A count of space
+bytes gives the potential saving from a variable-width
+representation.</p>
+<h4 id="a.tavi-23">24a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.count(32))</code></pre>
+<h4 id="run-in-the-terminal-46">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 24a.tavi --hex 534b552d343220202020</code></pre>
+<h4 id="expected-output-46">Expected output</h4>
+<pre class="text"><code>Result: 4</code></pre>
+<h4 id="try-it-before-turning-the-page-23">Try it before turning the
+page</h4>
+<p>Calculate the percentage of the original field occupied by spaces.
+Keep the sample nonempty.</p>
+<h4 id="worked-exercise-24">Worked exercise 24</h4>
+<h4 id="b.tavi-23">24b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+const spaces = b.count(32)
+print(&quot;Space percent&quot;, 100 * spaces / b.length)</code></pre>
+<h4 id="run-in-the-terminal-47">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 24b.tavi --hex 4e657720596f726b2020</code></pre>
+<h4 id="expected-output-47">Expected output</h4>
+<pre class="text"><code>Space percent: 30</code></pre>
+<h4 id="what-to-notice-23">What to notice</h4>
+<p>The counter includes internal spaces. Trimming a field named New York
+would remove fewer bytes than this estimate suggests.</p>
+<h2 id="the-text-toolkit">04. The text toolkit</h2>
+<p>Build small measurements from the text and bytes packages. Use named
+imports to make the counting rule part of the program.</p>
+<h3 id="estimate-reading-time">25. Estimate reading time</h3>
+<p>A script editor needs an approximate voiceover duration. Choose a
+trial speaking rate in words per minute, then time a real speaker to
+calibrate it.</p>
+<h4 id="a.tavi-24">25a.tavi</h4>
+<pre class="tavi"><code>import { readingMinutes } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, readingMinutes(s, 150))</code></pre>
+<h4 id="run-in-the-terminal-48">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 25a.tavi --input-file 25a.in</code></pre>
+<h4 id="expected-output-48">Expected output</h4>
+<pre class="text"><code>Result: 0.06</code></pre>
+<h4 id="try-it-before-turning-the-page-24">Try it before turning the
+page</h4>
+<p>Convert that duration to seconds and include a two-second title
+pause.</p>
+<h4 id="worked-exercise-25">Worked exercise 25</h4>
+<h4 id="b.tavi-24">25b.tavi</h4>
+<pre class="tavi"><code>import { readingMinutes } from &quot;text&quot;
+
+const s = await readText()
+const spoken = readingMinutes(s, 150) * 60
+print(&quot;Seconds&quot;, spoken + 2)</code></pre>
+<h4 id="run-in-the-terminal-49">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 25b.tavi --input-file 25b.in</code></pre>
+<h4 id="expected-output-49">Expected output</h4>
+<pre class="text"><code>Seconds: 5.6</code></pre>
+<h4 id="what-to-notice-24">What to notice</h4>
+<p>Pauses are fixed costs. Folding a title pause into a rate measured
+from a short script would exaggerate the cost for longer recordings.</p>
+<h3 id="budget-a-utf-8-field">26. Budget a UTF-8 field</h3>
+<p>A storage limit specifies encoded bytes. Measure the value in its
+transport encoding, including spaces and punctuation.</p>
+<h4 id="a.tavi-25">26a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, utf8Size(s))</code></pre>
+<h4 id="run-in-the-terminal-50">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 26a.tavi --input &#39;Montréal&#39;</code></pre>
+<h4 id="expected-output-50">Expected output</h4>
+<pre class="text"><code>Result: 9</code></pre>
+<h4 id="try-it-before-turning-the-page-25">Try it before turning the
+page</h4>
+<p>How many bytes remain under a 32-byte limit after adding a line
+feed?</p>
+<h4 id="worked-exercise-26">Worked exercise 26</h4>
+<h4 id="b.tavi-25">26b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+
+const s = await readText()
+const occupied = utf8Size(s) + 1
+print(&quot;Left&quot;, 32 - occupied)</code></pre>
+<h4 id="run-in-the-terminal-51">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 26b.tavi --input &#39;Montréal&#39;</code></pre>
+<h4 id="expected-output-51">Expected output</h4>
+<pre class="text"><code>Left: 22</code></pre>
+<h4 id="what-to-notice-25">What to notice</h4>
+<p>The line feed is part of the record even though the user did not type
+it. Two-byte line endings consume another byte.</p>
+<h3 id="measure-a-title">27. Measure a title</h3>
+<p>An editor recommends a maximum title length in Unicode code points.
+Call a named function rather than reimplementing the counting
+convention.</p>
+<h4 id="a.tavi-26">27a.tavi</h4>
+<pre class="tavi"><code>import { characters } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, characters(s))</code></pre>
+<h4 id="run-in-the-terminal-52">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 27a.tavi --input &#39;Small tools&#39;</code></pre>
+<h4 id="expected-output-52">Expected output</h4>
+<pre class="text"><code>Result: 11</code></pre>
+<h4 id="try-it-before-turning-the-page-26">Try it before turning the
+page</h4>
+<p>Print the word count too. Which measure changes when an extra space
+is inserted between the same two words?</p>
+<h4 id="worked-exercise-27">Worked exercise 27</h4>
+<h4 id="b.tavi-26">27b.tavi</h4>
+<pre class="tavi"><code>import { words, characters } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Words&quot;, words(s))
+print(&quot;Points&quot;, characters(s))</code></pre>
+<h4 id="run-in-the-terminal-53">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 27b.tavi --input &#39;Small  tools&#39;</code></pre>
+<h4 id="expected-output-53">Expected output</h4>
+<pre class="text"><code>Words: 2
+Points: 12</code></pre>
+<h4 id="what-to-notice-26">What to notice</h4>
+<p>Run both versions through the same function when testing a UI. A
+word-based limit alone would accept a very long string of spaces.</p>
+<h3 id="estimate-mean-word-size">28. Estimate mean word size</h3>
+<p>For a controlled corpus with one ASCII space between words, subtract
+the separators before dividing by the word count.</p>
+<h4 id="a.tavi-27">28a.tavi</h4>
+<pre class="tavi"><code>import { words, characters } from &quot;text&quot;
+
+const s = await readText()
+const letters = characters(s) - s.bytes().count(32)
+print(&quot;Mean&quot;, letters / words(s))</code></pre>
+<h4 id="run-in-the-terminal-54">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 28a.tavi --input &#39;red blue green&#39;</code></pre>
+<h4 id="expected-output-54">Expected output</h4>
+<pre class="text"><code>Mean: 4</code></pre>
+<h4 id="try-it-before-turning-the-page-27">Try it before turning the
+page</h4>
+<p>Extend the calculation to a tab-separated sample with one final line
+feed.</p>
+<h4 id="worked-exercise-28">Worked exercise 28</h4>
+<h4 id="b.tavi-27">28b.tavi</h4>
+<pre class="tavi"><code>import { words, characters } from &quot;text&quot;
+
+const s = await readText()
+const d = s.bytes()
+const gaps = d.count(9) + d.count(10)
+print(&quot;Mean&quot;, (characters(s) - gaps) / words(s))</code></pre>
+<h4 id="run-in-the-terminal-55">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 28b.tavi --hex 72656409626c756509677265656e0a</code></pre>
+<h4 id="expected-output-55">Expected output</h4>
+<pre class="text"><code>Mean: 4</code></pre>
+<h4 id="what-to-notice-27">What to notice</h4>
+<p>This counts punctuation as part of each word. Keep the accepted set
+of delimiters explicit and exclude empty samples.</p>
+<h3 id="size-a-newline-conversion">29. Size a newline conversion</h3>
+<p>Changing Unix LF endings to CRLF adds one byte for every feed in a
+clean Unix file. Predict the output size before converting it.</p>
+<h4 id="a.tavi-28">29a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { lineBreaks } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, utf8Size(s) + lineBreaks(s))</code></pre>
+<h4 id="run-in-the-terminal-56">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 29a.tavi --hex 610a62620a</code></pre>
+<h4 id="expected-output-56">Expected output</h4>
+<pre class="text"><code>Result: 7</code></pre>
+<h4 id="try-it-before-turning-the-page-28">Try it before turning the
+page</h4>
+<p>Reverse the estimate for a file known to contain only CRLF
+endings.</p>
+<h4 id="worked-exercise-29">Worked exercise 29</h4>
+<h4 id="b.tavi-28">29b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+
+const s = await readText()
+const removed = s.bytes().count(13)
+print(&quot;Unix bytes&quot;, utf8Size(s) - removed)</code></pre>
+<h4 id="run-in-the-terminal-57">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 29b.tavi --hex 610d0a62620d0a</code></pre>
+<h4 id="expected-output-57">Expected output</h4>
+<pre class="text"><code>Unix bytes: 5</code></pre>
+<h4 id="what-to-notice-28">What to notice</h4>
+<p>The reverse calculation assumes every carriage return belongs to an
+ending. A standalone return may instead control how terminal text is
+drawn.</p>
+<h3 id="profile-a-text-payload">30. Profile a text payload</h3>
+<p>A monitoring panel can report both how much text arrived and how much
+storage it uses. Two named imports share the same immutable input.</p>
+<h4 id="a.tavi-29">30a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { words } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Words&quot;, words(s))
+print(&quot;Bytes&quot;, utf8Size(s))</code></pre>
+<h4 id="run-in-the-terminal-58">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 30a.tavi --input &#39;ping 世界&#39;</code></pre>
+<h4 id="expected-output-58">Expected output</h4>
+<pre class="text"><code>Words: 2
+Bytes: 11</code></pre>
+<h4 id="try-it-before-turning-the-page-29">Try it before turning the
+page</h4>
+<p>Estimate the encoded payload of 500 identical messages, each with a
+four-byte length field.</p>
+<h4 id="worked-exercise-30">Worked exercise 30</h4>
+<h4 id="b.tavi-29">30b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+
+const s = await readText()
+const record = utf8Size(s) + 4
+print(&quot;Batch bytes&quot;, 500 * record)</code></pre>
+<h4 id="run-in-the-terminal-59">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 30b.tavi --input &#39;ping 世界&#39;</code></pre>
+<h4 id="expected-output-59">Expected output</h4>
+<pre class="text"><code>Batch bytes: 7500</code></pre>
+<h4 id="what-to-notice-29">What to notice</h4>
+<p>The four bytes belong to each message. A single header for the entire
+batch would instead be added after multiplication.</p>
+<h3 id="compare-character-density">31. Compare character density</h3>
+<p>A sample containing only ASCII averages one encoded byte per code
+point. Use a ratio to compare a multilingual sample of a different
+length.</p>
+<h4 id="a.tavi-30">31a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { characters } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, utf8Size(s) / characters(s))</code></pre>
+<h4 id="run-in-the-terminal-60">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 31a.tavi --input network</code></pre>
+<h4 id="expected-output-60">Expected output</h4>
+<pre class="text"><code>Result: 1</code></pre>
+<h4 id="try-it-before-turning-the-page-30">Try it before turning the
+page</h4>
+<p>Measure the count of UTF-8 continuation bytes in the second sample
+using only the two package functions.</p>
+<h4 id="worked-exercise-31">Worked exercise 31</h4>
+<h4 id="b.tavi-30">31b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { characters } from &quot;text&quot;
+
+const s = await readText()
+const extra = utf8Size(s) - characters(s)
+print(&quot;Continuation bytes&quot;, extra)</code></pre>
+<h4 id="run-in-the-terminal-61">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 31b.tavi --input &#39;東京 🐈&#39;</code></pre>
+<h4 id="expected-output-61">Expected output</h4>
+<pre class="text"><code>Continuation bytes: 7</code></pre>
+<h4 id="what-to-notice-30">What to notice</h4>
+<p>The identity holds for valid UTF-8 because each code point has
+exactly one leading byte. Arbitrary binary data does not satisfy that
+premise.</p>
+<h3 id="build-a-document-summary">32. Build a document summary</h3>
+<p>A compact shell report can show lines, words and encoded size
+together. Choose explicit labels so consumers know that the first number
+counts terminators.</p>
+<h4 id="a.tavi-31">32a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { words, lineBreaks } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;LF&quot;, lineBreaks(s))
+print(&quot;Words&quot;, words(s))
+print(&quot;Bytes&quot;, utf8Size(s))</code></pre>
+<h4 id="run-in-the-terminal-62">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 32a.tavi --hex 6f6e652074776f0a74687265650a</code></pre>
+<h4 id="expected-output-62">Expected output</h4>
+<pre class="text"><code>LF: 2
+Words: 3
+Bytes: 14</code></pre>
+<h4 id="try-it-before-turning-the-page-31">Try it before turning the
+page</h4>
+<p>Estimate words per complete line for an input guaranteed to end with
+an LF and to contain at least one line.</p>
+<h4 id="worked-exercise-32">Worked exercise 32</h4>
+<h4 id="b.tavi-31">32b.tavi</h4>
+<pre class="tavi"><code>import { words, lineBreaks } from &quot;text&quot;
+
+const s = await readText()
+const rows = lineBreaks(s)
+print(&quot;Words per line&quot;, words(s) / rows)</code></pre>
+<h4 id="run-in-the-terminal-63">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 32b.tavi --hex 6f6e652074776f0a0a74687265650a</code></pre>
+<h4 id="expected-output-63">Expected output</h4>
+<pre class="text"><code>Words per line: 1</code></pre>
+<h4 id="what-to-notice-31">What to notice</h4>
+<p>An empty line contributes to the denominator and has no words. Decide
+whether empty lines belong in a readability metric.</p>
+<h2 id="time-and-scheduling">05. Time and scheduling</h2>
+<p>Keep a common unit inside each formula. Convert at input and output,
+then distinguish elapsed time from accumulated worker time.</p>
+<h3 id="compose-a-timeout">33. Compose a timeout</h3>
+<p>The time package converts components to milliseconds. A two-minute
+budget plus thirty seconds is easier to audit than a long numeric
+literal.</p>
+<h4 id="a.tavi-32">33a.tavi</h4>
+<pre class="tavi"><code>import { minutes, seconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, minutes(2) + seconds(30))</code></pre>
+<h4 id="run-in-the-terminal-64">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 33a.tavi</code></pre>
+<h4 id="expected-output-64">Expected output</h4>
+<pre class="text"><code>Result: 150000</code></pre>
+<h4 id="try-it-before-turning-the-page-32">Try it before turning the
+page</h4>
+<p>Reserve five seconds of the deadline for cleanup and display the
+remaining execution allowance in seconds.</p>
+<h4 id="worked-exercise-33">Worked exercise 33</h4>
+<h4 id="b.tavi-32">33b.tavi</h4>
+<pre class="tavi"><code>import { minutes, seconds, toSeconds } from &quot;time&quot;
+
+const budget = minutes(2) + seconds(30)
+print(&quot;Work seconds&quot;, toSeconds(budget - seconds(5)))</code></pre>
+<h4 id="run-in-the-terminal-65">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 33b.tavi</code></pre>
+<h4 id="expected-output-65">Expected output</h4>
+<pre class="text"><code>Work seconds: 145</code></pre>
+<h4 id="what-to-notice-32">What to notice</h4>
+<p>A cleanup reserve reduces the usable deadline. A timer set for the
+full budget might leave no time to finish writing results.</p>
+<h3 id="price-a-retry-schedule">34. Price a retry schedule</h3>
+<p>Three waits double in duration after each failed attempt. Add the
+intervals to get the total waiting time before the fourth attempt.</p>
+<h4 id="a.tavi-33">34a.tavi</h4>
+<pre class="tavi"><code>import { seconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, seconds(1) + seconds(2) + seconds(4))</code></pre>
+<h4 id="run-in-the-terminal-66">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 34a.tavi</code></pre>
+<h4 id="expected-output-66">Expected output</h4>
+<pre class="text"><code>Result: 7000</code></pre>
+<h4 id="try-it-before-turning-the-page-33">Try it before turning the
+page</h4>
+<p>Each of four attempts runs for 750 ms. Include the actual work and
+return total elapsed seconds.</p>
+<h4 id="worked-exercise-34">Worked exercise 34</h4>
+<h4 id="b.tavi-33">34b.tavi</h4>
+<pre class="tavi"><code>import { seconds, toSeconds } from &quot;time&quot;
+
+const waits = seconds(1 + 2 + 4)
+const work = 4 * 750
+print(&quot;Elapsed&quot;, toSeconds(waits + work))</code></pre>
+<h4 id="run-in-the-terminal-67">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 34b.tavi</code></pre>
+<h4 id="expected-output-67">Expected output</h4>
+<pre class="text"><code>Elapsed: 10</code></pre>
+<h4 id="what-to-notice-33">What to notice</h4>
+<p>Four attempts have three gaps. Counting another wait after the final
+attempt overstates the end-to-end deadline.</p>
+<h3 id="plan-a-heartbeat">35. Plan a heartbeat</h3>
+<p>A status monitor samples every 15 seconds for an hour. Dividing
+durations expressed in the same unit gives a dimensionless interval
+count.</p>
+<h4 id="a.tavi-34">35a.tavi</h4>
+<pre class="tavi"><code>import { hours, seconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, hours(1) / seconds(15))</code></pre>
+<h4 id="run-in-the-terminal-68">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 35a.tavi</code></pre>
+<h4 id="expected-output-68">Expected output</h4>
+<pre class="text"><code>Result: 240</code></pre>
+<h4 id="try-it-before-turning-the-page-34">Try it before turning the
+page</h4>
+<p>Count observations when the monitor emits one immediately and another
+at the exact end of the hour.</p>
+<h4 id="worked-exercise-35">Worked exercise 35</h4>
+<h4 id="b.tavi-34">35b.tavi</h4>
+<pre class="tavi"><code>import { hours, seconds } from &quot;time&quot;
+
+const intervals = hours(1) / seconds(15)
+print(&quot;Samples&quot;, intervals + 1)</code></pre>
+<h4 id="run-in-the-terminal-69">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 35b.tavi</code></pre>
+<h4 id="expected-output-69">Expected output</h4>
+<pre class="text"><code>Samples: 241</code></pre>
+<h4 id="what-to-notice-34">What to notice</h4>
+<p>The extra sample belongs at time zero. With a half-open reporting
+window the last sample moves to the next window.</p>
+<h3 id="budget-animation-frames">36. Budget animation frames</h3>
+<p>A display that refreshes 60 times a second leaves a small time window
+for each update. Write the frame duration in milliseconds.</p>
+<h4 id="a.tavi-35">36a.tavi</h4>
+<pre class="tavi"><code>import { seconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, seconds(1) / 60)</code></pre>
+<h4 id="run-in-the-terminal-70">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 36a.tavi</code></pre>
+<h4 id="expected-output-70">Expected output</h4>
+<pre class="text"><code>Result: 16.6666666666667</code></pre>
+<h4 id="try-it-before-turning-the-page-35">Try it before turning the
+page</h4>
+<p>If layout consumes 5 ms and drawing consumes 8 ms, what remains for
+input processing at 60 Hz?</p>
+<h4 id="worked-exercise-36">Worked exercise 36</h4>
+<h4 id="b.tavi-35">36b.tavi</h4>
+<pre class="tavi"><code>import { seconds } from &quot;time&quot;
+
+const frame = seconds(1) / 60
+print(&quot;Free ms&quot;, frame - 5 - 8)</code></pre>
+<h4 id="run-in-the-terminal-71">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 36b.tavi</code></pre>
+<h4 id="expected-output-71">Expected output</h4>
+<pre class="text"><code>Free ms: 3.66666666666667</code></pre>
+<h4 id="what-to-notice-35">What to notice</h4>
+<p>The remainder assumes the stages run in sequence. Repeat at 120 Hz
+and look for the negative value that signals a missed frame budget.</p>
+<h3 id="locate-a-video-cut">37. Locate a video cut</h3>
+<p>A whole-number frame rate gives a simple mapping from a time offset
+to a frame index. A two-minute clip runs at 24 frames per second.</p>
+<h4 id="a.tavi-36">37a.tavi</h4>
+<pre class="tavi"><code>import { minutes, toSeconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, toSeconds(minutes(2)) * 24)</code></pre>
+<h4 id="run-in-the-terminal-72">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 37a.tavi</code></pre>
+<h4 id="expected-output-72">Expected output</h4>
+<pre class="text"><code>Result: 2880</code></pre>
+<h4 id="try-it-before-turning-the-page-36">Try it before turning the
+page</h4>
+<p>Find the last included frame when numbering starts at zero and the
+end time is excluded.</p>
+<h4 id="worked-exercise-37">Worked exercise 37</h4>
+<h4 id="b.tavi-36">37b.tavi</h4>
+<pre class="tavi"><code>import { minutes, toSeconds } from &quot;time&quot;
+
+const frames = toSeconds(minutes(2)) * 24
+print(&quot;Last index&quot;, frames - 1)</code></pre>
+<h4 id="run-in-the-terminal-73">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 37b.tavi</code></pre>
+<h4 id="expected-output-73">Expected output</h4>
+<pre class="text"><code>Last index: 2879</code></pre>
+<h4 id="what-to-notice-36">What to notice</h4>
+<p>An index and a count differ by one. Fractional broadcast rates and
+drop-frame timecode require more careful rules.</p>
+<h3 id="schedule-a-batch">38. Schedule a batch</h3>
+<p>One renderer needs 45 seconds per clip. Multiply by the clip count
+before converting the batch duration into minutes.</p>
+<h4 id="a.tavi-37">38a.tavi</h4>
+<pre class="tavi"><code>import { minutes, seconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, seconds(45) * 16 / minutes(1))</code></pre>
+<h4 id="run-in-the-terminal-74">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 38a.tavi</code></pre>
+<h4 id="expected-output-74">Expected output</h4>
+<pre class="text"><code>Result: 12</code></pre>
+<h4 id="try-it-before-turning-the-page-37">Try it before turning the
+page</h4>
+<p>Split the clips evenly across four renderers and include one
+12-second startup delay per renderer. All start together.</p>
+<h4 id="worked-exercise-38">Worked exercise 38</h4>
+<h4 id="b.tavi-37">38b.tavi</h4>
+<pre class="tavi"><code>const perWorker = 16 / 4
+print(&quot;Wall seconds&quot;, perWorker * 45 + 12)</code></pre>
+<h4 id="run-in-the-terminal-75">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 38b.tavi</code></pre>
+<h4 id="expected-output-75">Expected output</h4>
+<pre class="text"><code>Wall seconds: 192</code></pre>
+<h4 id="what-to-notice-37">What to notice</h4>
+<p>Each worker pays its startup delay at the same time. Summing those
+delays would measure accumulated worker time.</p>
+<h3 id="compare-two-timers">39. Compare two timers</h3>
+<p>A monotonic clock records a start and end tick in milliseconds.
+Subtract before converting to preserve the intended interval.</p>
+<h4 id="a.tavi-38">39a.tavi</h4>
+<pre class="tavi"><code>import { toSeconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, toSeconds(18450 - 12900))</code></pre>
+<h4 id="run-in-the-terminal-76">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 39a.tavi</code></pre>
+<h4 id="expected-output-76">Expected output</h4>
+<pre class="text"><code>Result: 5.55</code></pre>
+<h4 id="try-it-before-turning-the-page-38">Try it before turning the
+page</h4>
+<p>A known 1.25-second pause lies entirely inside the interval. What was
+the active duration?</p>
+<h4 id="worked-exercise-39">Worked exercise 39</h4>
+<h4 id="b.tavi-38">39b.tavi</h4>
+<pre class="tavi"><code>import { seconds } from &quot;time&quot;
+
+const elapsed = 18450 - 12900
+print(&quot;Active ms&quot;, elapsed - seconds(1.25))</code></pre>
+<h4 id="run-in-the-terminal-77">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 39b.tavi</code></pre>
+<h4 id="expected-output-77">Expected output</h4>
+<pre class="text"><code>Active ms: 4300</code></pre>
+<h4 id="what-to-notice-38">What to notice</h4>
+<p>Clock corrections can make wall-clock timestamps move backward. For a
+duration test, collect both readings from the same monotonic source.</p>
+<h3 id="allow-for-drift">40. Allow for drift</h3>
+<p>A periodic job runs 40 ms late on every cycle when its next delay
+starts after completion. Work out the lag after 300 cycles.</p>
+<h4 id="a.tavi-39">40a.tavi</h4>
+<pre class="tavi"><code>import { toSeconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, toSeconds(40 * 300))</code></pre>
+<h4 id="run-in-the-terminal-78">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 40a.tavi</code></pre>
+<h4 id="expected-output-78">Expected output</h4>
+<pre class="text"><code>Result: 12</code></pre>
+<h4 id="try-it-before-turning-the-page-39">Try it before turning the
+page</h4>
+<p>Compare scheduling from completion with an ideal fixed 2-second
+cadence. How long does each series take?</p>
+<h4 id="worked-exercise-40">Worked exercise 40</h4>
+<h4 id="b.tavi-39">40b.tavi</h4>
+<pre class="tavi"><code>import { seconds, toSeconds } from &quot;time&quot;
+
+const ideal = 300 * seconds(2)
+print(&quot;Ideal seconds&quot;, toSeconds(ideal))
+print(&quot;Actual seconds&quot;, toSeconds(ideal + 300 * 40))</code></pre>
+<h4 id="run-in-the-terminal-79">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 40b.tavi</code></pre>
+<h4 id="expected-output-79">Expected output</h4>
+<pre class="text"><code>Ideal seconds: 600
+Actual seconds: 612</code></pre>
+<h4 id="what-to-notice-39">What to notice</h4>
+<p>A deadline anchored to the original start can prevent cumulative
+drift. That approach still needs a policy for work that overruns its
+interval.</p>
+<h2 id="percentages-and-rates">06. Percentages and rates</h2>
+<p>State the denominator before you calculate a percentage. Distinguish
+a share of a total from a change relative to an earlier value.</p>
+<h3 id="calculate-a-tip">41. Calculate a tip</h3>
+<p>An order system suggests a tip on a subtotal. Pass the whole
+percentage to percentOf, which handles the division by one hundred.</p>
+<h4 id="a.tavi-40">41a.tavi</h4>
+<pre class="tavi"><code>import { percentOf } from &quot;percent&quot;
+
+print(&quot;Result&quot;, percentOf(80, 20))</code></pre>
+<h4 id="run-in-the-terminal-80">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 41a.tavi</code></pre>
+<h4 id="expected-output-80">Expected output</h4>
+<pre class="text"><code>Result: 16</code></pre>
+<h4 id="try-it-before-turning-the-page-40">Try it before turning the
+page</h4>
+<p>Divide the subtotal and tip evenly among four diners. Keep the tip
+calculation visible.</p>
+<h4 id="worked-exercise-41">Worked exercise 41</h4>
+<h4 id="b.tavi-40">41b.tavi</h4>
+<pre class="tavi"><code>import { percentOf } from &quot;percent&quot;
+
+const subtotal = 80
+const tip = percentOf(subtotal, 20)
+print(&quot;Per diner&quot;, (subtotal + tip) / 4)</code></pre>
+<h4 id="run-in-the-terminal-81">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 41b.tavi</code></pre>
+<h4 id="expected-output-81">Expected output</h4>
+<pre class="text"><code>Per diner: 24</code></pre>
+<h4 id="what-to-notice-40">What to notice</h4>
+<p>This example divides evenly. When cents do not divide evenly, an
+application needs a rule for assigning the leftover cents.</p>
+<h3 id="apply-a-discount">42. Apply a discount</h3>
+<p>The discount function returns the amount left after the reduction.
+Label the result as the sale price so it cannot be mistaken for the
+saving.</p>
+<h4 id="a.tavi-41">42a.tavi</h4>
+<pre class="tavi"><code>import { discount } from &quot;percent&quot;
+
+print(&quot;Result&quot;, discount(160, 25))</code></pre>
+<h4 id="run-in-the-terminal-82">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 42a.tavi</code></pre>
+<h4 id="expected-output-82">Expected output</h4>
+<pre class="text"><code>Result: 120</code></pre>
+<h4 id="try-it-before-turning-the-page-41">Try it before turning the
+page</h4>
+<p>Display the amount saved and check that the two parts add to the list
+price.</p>
+<h4 id="worked-exercise-42">Worked exercise 42</h4>
+<h4 id="b.tavi-41">42b.tavi</h4>
+<pre class="tavi"><code>import { discount } from &quot;percent&quot;
+
+const sale = discount(160, 25)
+const saved = 160 - sale
+print(&quot;Saved&quot;, saved)
+print(&quot;Check&quot;, sale + saved)</code></pre>
+<h4 id="run-in-the-terminal-83">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 42b.tavi</code></pre>
+<h4 id="expected-output-83">Expected output</h4>
+<pre class="text"><code>Saved: 40
+Check: 160</code></pre>
+<h4 id="what-to-notice-41">What to notice</h4>
+<p>Adding the saving back is an inverse check. A reduction of zero
+should leave the original amount unchanged.</p>
+<h3 id="stack-two-offers">43. Stack two offers</h3>
+<p>A second promotion applies to the reduced price. Feeding the first
+result into the second call keeps that order explicit.</p>
+<h4 id="a.tavi-42">43a.tavi</h4>
+<pre class="tavi"><code>import { discount } from &quot;percent&quot;
+
+print(&quot;Result&quot;, discount(discount(100, 20), 10))</code></pre>
+<h4 id="run-in-the-terminal-84">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 43a.tavi</code></pre>
+<h4 id="expected-output-84">Expected output</h4>
+<pre class="text"><code>Result: 72</code></pre>
+<h4 id="try-it-before-turning-the-page-42">Try it before turning the
+page</h4>
+<p>Find the effective percentage reduction relative to the original
+price.</p>
+<h4 id="worked-exercise-43">Worked exercise 43</h4>
+<h4 id="b.tavi-42">43b.tavi</h4>
+<pre class="tavi"><code>import { discount, percentChange } from &quot;percent&quot;
+
+const final = discount(discount(100, 20), 10)
+print(&quot;Reduction&quot;, -percentChange(100, final))</code></pre>
+<h4 id="run-in-the-terminal-85">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 43b.tavi</code></pre>
+<h4 id="expected-output-85">Expected output</h4>
+<pre class="text"><code>Reduction: 28</code></pre>
+<h4 id="what-to-notice-42">What to notice</h4>
+<p>Adding both percentages uses the original base twice. The second
+offer acts on a smaller base.</p>
+<h3 id="reverse-a-markup">44. Reverse a markup</h3>
+<p>A list price already includes a 25 percent markup. Divide by the
+growth factor to recover the amount before the markup.</p>
+<h4 id="a.tavi-43">44a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 125 / 1.25)</code></pre>
+<h4 id="run-in-the-terminal-86">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 44a.tavi</code></pre>
+<h4 id="expected-output-86">Expected output</h4>
+<pre class="text"><code>Result: 100</code></pre>
+<h4 id="try-it-before-turning-the-page-43">Try it before turning the
+page</h4>
+<p>Prove that applying a 25 percent discount to the marked-up price does
+something different.</p>
+<h4 id="worked-exercise-44">Worked exercise 44</h4>
+<h4 id="b.tavi-43">44b.tavi</h4>
+<pre class="tavi"><code>import { discount } from &quot;percent&quot;
+
+print(&quot;Recovered&quot;, 125 / 1.25)
+print(&quot;Discounted&quot;, discount(125, 25))</code></pre>
+<h4 id="run-in-the-terminal-87">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 44b.tavi</code></pre>
+<h4 id="expected-output-87">Expected output</h4>
+<pre class="text"><code>Recovered: 100
+Discounted: 93.75</code></pre>
+<h4 id="what-to-notice-43">What to notice</h4>
+<p>The markup was calculated from a smaller base. The inverse of
+multiplication by 1.25 is division by the same factor.</p>
+<h3 id="report-conversion">45. Report conversion</h3>
+<p>An experiment sees 45 signups from 900 visits. Express the fraction
+as a rate per hundred visits.</p>
+<h4 id="a.tavi-44">45a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 100 * 45 / 900)</code></pre>
+<h4 id="run-in-the-terminal-88">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 45a.tavi</code></pre>
+<h4 id="expected-output-88">Expected output</h4>
+<pre class="text"><code>Result: 5</code></pre>
+<h4 id="try-it-before-turning-the-page-44">Try it before turning the
+page</h4>
+<p>The next period brings 60 signups from 1,000 visits. Report both the
+percentage-point change and the relative improvement.</p>
+<h4 id="worked-exercise-45">Worked exercise 45</h4>
+<h4 id="b.tavi-44">45b.tavi</h4>
+<pre class="tavi"><code>import { percentChange } from &quot;percent&quot;
+
+const old = 100 * 45 / 900
+const next = 100 * 60 / 1000
+print(&quot;Points&quot;, next - old)
+print(&quot;Relative percent&quot;, percentChange(old, next))</code></pre>
+<h4 id="run-in-the-terminal-89">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 45b.tavi</code></pre>
+<h4 id="expected-output-89">Expected output</h4>
+<pre class="text"><code>Points: 1
+Relative percent: 20</code></pre>
+<h4 id="what-to-notice-44">What to notice</h4>
+<p>Percentage points compare the displayed rates directly. Relative
+change divides their difference by the starting rate.</p>
+<h3 id="watch-a-shrinking-backlog">46. Watch a shrinking backlog</h3>
+<p>A queue drops from 250 entries to 175. Preserve the sign of the
+change so a chart can distinguish growth from decline.</p>
+<h4 id="a.tavi-45">46a.tavi</h4>
+<pre class="tavi"><code>import { percentChange } from &quot;percent&quot;
+
+print(&quot;Result&quot;, percentChange(250, 175))</code></pre>
+<h4 id="run-in-the-terminal-90">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 46a.tavi</code></pre>
+<h4 id="expected-output-90">Expected output</h4>
+<pre class="text"><code>Result: -30</code></pre>
+<h4 id="try-it-before-turning-the-page-45">Try it before turning the
+page</h4>
+<p>What increase would restore the original level when the new starting
+point is 175?</p>
+<h4 id="worked-exercise-46">Worked exercise 46</h4>
+<h4 id="b.tavi-45">46b.tavi</h4>
+<pre class="tavi"><code>import { percentChange } from &quot;percent&quot;
+
+print(&quot;Recovery percent&quot;, percentChange(175, 250))</code></pre>
+<h4 id="run-in-the-terminal-91">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 46b.tavi</code></pre>
+<h4 id="expected-output-91">Expected output</h4>
+<pre class="text"><code>Recovery percent: 42.8571428571429</code></pre>
+<h4 id="what-to-notice-45">What to notice</h4>
+<p>The absolute change is 75 in both directions. Reversing the
+comparison also changes the denominator, so the magnitudes differ.</p>
+<h3 id="set-an-error-budget">47. Set an error budget</h3>
+<p>A test plan permits a failure share of 0.5 percent. Calculate how
+many failures the target permits in a batch of 12,000 checks.</p>
+<h4 id="a.tavi-46">47a.tavi</h4>
+<pre class="tavi"><code>import { percentOf } from &quot;percent&quot;
+
+print(&quot;Result&quot;, percentOf(12000, 0.5))</code></pre>
+<h4 id="run-in-the-terminal-92">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 47a.tavi</code></pre>
+<h4 id="expected-output-92">Expected output</h4>
+<pre class="text"><code>Result: 60</code></pre>
+<h4 id="try-it-before-turning-the-page-46">Try it before turning the
+page</h4>
+<p>If 42 checks have already failed, what share of the allowance has
+been consumed?</p>
+<h4 id="worked-exercise-47">Worked exercise 47</h4>
+<h4 id="b.tavi-46">47b.tavi</h4>
+<pre class="tavi"><code>import { percentOf } from &quot;percent&quot;
+
+const allowed = percentOf(12000, 0.5)
+print(&quot;Used percent&quot;, 100 * 42 / allowed)
+print(&quot;Left&quot;, allowed - 42)</code></pre>
+<h4 id="run-in-the-terminal-93">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 47b.tavi</code></pre>
+<h4 id="expected-output-93">Expected output</h4>
+<pre class="text"><code>Used percent: 70
+Left: 18</code></pre>
+<h4 id="what-to-notice-46">What to notice</h4>
+<p>Budget consumption and failure rate answer different questions. The
+first divides by the allowance and the second by total checks.</p>
+<h3 id="combine-regional-rates">48. Combine regional rates</h3>
+<p>A region with a high rate and few visits should contribute fewer
+observations than a much larger region. Start with the raw counts.</p>
+<h4 id="a.tavi-47">48a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 100 * (8 + 45) / (100 + 900))</code></pre>
+<h4 id="run-in-the-terminal-94">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 48a.tavi</code></pre>
+<h4 id="expected-output-94">Expected output</h4>
+<pre class="text"><code>Result: 5.3</code></pre>
+<h4 id="try-it-before-turning-the-page-47">Try it before turning the
+page</h4>
+<p>Use the stats package to reproduce the combined rate from the two
+percentages and their visit counts.</p>
+<h4 id="worked-exercise-48">Worked exercise 48</h4>
+<h4 id="b.tavi-47">48b.tavi</h4>
+<pre class="tavi"><code>import { weightedMean } from &quot;stats&quot;
+
+const result = weightedMean(8, 100, 5, 900)
+print(&quot;Combined percent&quot;, result)</code></pre>
+<h4 id="run-in-the-terminal-95">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 48b.tavi</code></pre>
+<h4 id="expected-output-95">Expected output</h4>
+<pre class="text"><code>Combined percent: 5.3</code></pre>
+<h4 id="what-to-notice-47">What to notice</h4>
+<p>An ordinary average would give both regions equal influence. Visit
+counts supply the weights when the question concerns all visitors.</p>
+<h2 id="storage-and-bandwidth">07. Storage and bandwidth</h2>
+<p>Size transfers and working sets. Use binary multiples for memory,
+decimal units for link rates, and make overhead visible.</p>
+<h3 id="convert-bytes-to-kib">49. Convert bytes to KiB</h3>
+<p>A trace logs an exact byte count. Report the corresponding binary
+kilobytes using the bytes package.</p>
+<h4 id="a.tavi-48">49a.tavi</h4>
+<pre class="tavi"><code>import { kibibytes } from &quot;bytes&quot;
+
+print(&quot;Result&quot;, kibibytes(15360))</code></pre>
+<h4 id="run-in-the-terminal-96">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 49a.tavi</code></pre>
+<h4 id="expected-output-96">Expected output</h4>
+<pre class="text"><code>Result: 15</code></pre>
+<h4 id="try-it-before-turning-the-page-48">Try it before turning the
+page</h4>
+<p>Compare the same file against a display that uses 1,000 bytes per
+kB.</p>
+<h4 id="worked-exercise-49">Worked exercise 49</h4>
+<h4 id="b.tavi-48">49b.tavi</h4>
+<pre class="tavi"><code>import { kibibytes } from &quot;bytes&quot;
+
+print(&quot;KiB&quot;, kibibytes(15360))
+print(&quot;kB&quot;, 15360 / 1000)</code></pre>
+<h4 id="run-in-the-terminal-97">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 49b.tavi</code></pre>
+<h4 id="expected-output-97">Expected output</h4>
+<pre class="text"><code>KiB: 15
+kB: 15.36</code></pre>
+<h4 id="what-to-notice-48">What to notice</h4>
+<p>Both labels can describe identical content. The unit choice explains
+why the two displays disagree.</p>
+<h3 id="plan-image-memory">50. Plan image memory</h3>
+<p>A decoded RGBA image requires four bytes per pixel. Multiplying by
+dimensions gives the raw footprint before row padding.</p>
+<h4 id="a.tavi-49">50a.tavi</h4>
+<pre class="tavi"><code>import { mebibytes } from &quot;bytes&quot;
+
+print(&quot;Result&quot;, mebibytes(1920 * 1080 * 4))</code></pre>
+<h4 id="run-in-the-terminal-98">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 50a.tavi</code></pre>
+<h4 id="expected-output-98">Expected output</h4>
+<pre class="text"><code>Result: 7.91015625</code></pre>
+<h4 id="try-it-before-turning-the-page-49">Try it before turning the
+page</h4>
+<p>Allow for a front buffer and a back buffer at twice the width and
+height.</p>
+<h4 id="worked-exercise-50">Worked exercise 50</h4>
+<h4 id="b.tavi-49">50b.tavi</h4>
+<pre class="tavi"><code>import { mebibytes } from &quot;bytes&quot;
+
+const frame = 3840 * 2160 * 4
+print(&quot;Two buffers MiB&quot;, mebibytes(frame * 2))</code></pre>
+<h4 id="run-in-the-terminal-99">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 50b.tavi</code></pre>
+<h4 id="expected-output-99">Expected output</h4>
+<pre class="text"><code>Two buffers MiB: 63.28125</code></pre>
+<h4 id="what-to-notice-49">What to notice</h4>
+<p>The decoded buffers consume memory even if the downloaded image was
+compressed to a tiny file.</p>
+<h3 id="count-audio-samples">51. Count audio samples</h3>
+<p>A stereo recorder samples two channels 48,000 times per second. At
+two bytes per channel sample, the product is the raw byte rate.</p>
+<h4 id="a.tavi-50">51a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 48000 * 2 * 2)</code></pre>
+<h4 id="run-in-the-terminal-100">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 51a.tavi</code></pre>
+<h4 id="expected-output-100">Expected output</h4>
+<pre class="text"><code>Result: 192000</code></pre>
+<h4 id="try-it-before-turning-the-page-50">Try it before turning the
+page</h4>
+<p>Estimate the size of a 90-second recording in MiB.</p>
+<h4 id="worked-exercise-51">Worked exercise 51</h4>
+<h4 id="b.tavi-50">51b.tavi</h4>
+<pre class="tavi"><code>import { mebibytes } from &quot;bytes&quot;
+
+const rate = 48000 * 2 * 2
+print(&quot;PCM MiB&quot;, mebibytes(rate * 90))</code></pre>
+<h4 id="run-in-the-terminal-101">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 51b.tavi</code></pre>
+<h4 id="expected-output-101">Expected output</h4>
+<pre class="text"><code>PCM MiB: 16.4794921875</code></pre>
+<h4 id="what-to-notice-50">What to notice</h4>
+<p>This is a PCM payload estimate. File headers, metadata and codec
+compression belong in a separate calculation.</p>
+<h3 id="size-a-video-segment">52. Size a video segment</h3>
+<p>A six-second segment uses a nominal rate in megabits per second.
+Divide by eight to convert bits into bytes.</p>
+<h4 id="a.tavi-51">52a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 4 * 6 / 8)</code></pre>
+<h4 id="run-in-the-terminal-102">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 52a.tavi</code></pre>
+<h4 id="expected-output-102">Expected output</h4>
+<pre class="text"><code>Result: 3</code></pre>
+<h4 id="try-it-before-turning-the-page-51">Try it before turning the
+page</h4>
+<p>Add a 128 kilobit-per-second audio track and report decimal
+megabytes.</p>
+<h4 id="worked-exercise-52">Worked exercise 52</h4>
+<h4 id="b.tavi-51">52b.tavi</h4>
+<pre class="tavi"><code>const mbps = 4 + 128 / 1000
+print(&quot;Segment MB&quot;, mbps * 6 / 8)</code></pre>
+<h4 id="run-in-the-terminal-103">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 52b.tavi</code></pre>
+<h4 id="expected-output-103">Expected output</h4>
+<pre class="text"><code>Segment MB: 3.096</code></pre>
+<h4 id="what-to-notice-51">What to notice</h4>
+<p>A variable-rate encoder can exceed the nominal rate in complex
+scenes. Inspect actual segment sizes when choosing a buffer.</p>
+<h3 id="estimate-upload-time">53. Estimate upload time</h3>
+<p>A 250 MB file crosses a link rated at 40 megabits per second. Convert
+the payload to megabits before dividing.</p>
+<h4 id="a.tavi-52">53a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 250 * 8 / 40)</code></pre>
+<h4 id="run-in-the-terminal-104">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 53a.tavi</code></pre>
+<h4 id="expected-output-104">Expected output</h4>
+<pre class="text"><code>Result: 50</code></pre>
+<h4 id="try-it-before-turning-the-page-52">Try it before turning the
+page</h4>
+<p>Only 80 percent of the nominal capacity reaches the application.
+Adjust the denominator.</p>
+<h4 id="worked-exercise-53">Worked exercise 53</h4>
+<h4 id="b.tavi-52">53b.tavi</h4>
+<pre class="tavi"><code>import { percentOf } from &quot;percent&quot;
+
+const useful = percentOf(40, 80)
+print(&quot;Seconds&quot;, 250 * 8 / useful)</code></pre>
+<h4 id="run-in-the-terminal-105">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 53b.tavi</code></pre>
+<h4 id="expected-output-105">Expected output</h4>
+<pre class="text"><code>Seconds: 62.5</code></pre>
+<h4 id="what-to-notice-52">What to notice</h4>
+<p>A loss of one fifth of the rate increases the time by one quarter.
+The relationship is reciprocal.</p>
+<h3 id="reserve-replica-storage">54. Reserve replica storage</h3>
+<p>A distributed system keeps three copies of each 64 MiB object.
+Express the physical footprint of 200 objects in GiB.</p>
+<h4 id="a.tavi-53">54a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 64 * 200 * 3 / 1024)</code></pre>
+<h4 id="run-in-the-terminal-106">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 54a.tavi</code></pre>
+<h4 id="expected-output-106">Expected output</h4>
+<pre class="text"><code>Result: 37.5</code></pre>
+<h4 id="try-it-before-turning-the-page-53">Try it before turning the
+page</h4>
+<p>One replica is missing for 18 objects. How much data must the repair
+process transfer?</p>
+<h4 id="worked-exercise-54">Worked exercise 54</h4>
+<h4 id="b.tavi-53">54b.tavi</h4>
+<pre class="tavi"><code>const repairMiB = 18 * 64
+print(&quot;Repair GiB&quot;, repairMiB / 1024)</code></pre>
+<h4 id="run-in-the-terminal-107">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 54b.tavi</code></pre>
+<h4 id="expected-output-107">Expected output</h4>
+<pre class="text"><code>Repair GiB: 1.125</code></pre>
+<h4 id="what-to-notice-53">What to notice</h4>
+<p>Total capacity and repair traffic are separate quantities. A repair
+job only needs to replace missing copies.</p>
+<h3 id="track-compression">55. Track compression</h3>
+<p>A release archive shrinks from 80 MiB to 20 MiB. Report original size
+divided by stored size as a compression factor.</p>
+<h4 id="a.tavi-54">55a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 80 / 20)</code></pre>
+<h4 id="run-in-the-terminal-108">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 55a.tavi</code></pre>
+<h4 id="expected-output-108">Expected output</h4>
+<pre class="text"><code>Result: 4</code></pre>
+<h4 id="try-it-before-turning-the-page-54">Try it before turning the
+page</h4>
+<p>Show the percentage saved and the amount still transmitted for five
+downloads.</p>
+<h4 id="worked-exercise-55">Worked exercise 55</h4>
+<h4 id="b.tavi-54">55b.tavi</h4>
+<pre class="tavi"><code>import { percentChange } from &quot;percent&quot;
+
+print(&quot;Saved percent&quot;, -percentChange(80, 20))
+print(&quot;Sent MiB&quot;, 5 * 20)</code></pre>
+<h4 id="run-in-the-terminal-109">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 55b.tavi</code></pre>
+<h4 id="expected-output-109">Expected output</h4>
+<pre class="text"><code>Saved percent: 75
+Sent MiB: 100</code></pre>
+<h4 id="what-to-notice-54">What to notice</h4>
+<p>A factor of four means a quarter remains. Labeling the factor as a
+percentage could invert the meaning.</p>
+<h3 id="budget-request-headers">56. Budget request headers</h3>
+<p>Small messages can spend a large share of their transfer on
+per-request headers. Model 300 bytes of headers and 100 bytes of useful
+data.</p>
+<h4 id="a.tavi-55">56a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 100 * 300 / (300 + 100))</code></pre>
+<h4 id="run-in-the-terminal-110">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 56a.tavi</code></pre>
+<h4 id="expected-output-110">Expected output</h4>
+<pre class="text"><code>Result: 75</code></pre>
+<h4 id="try-it-before-turning-the-page-55">Try it before turning the
+page</h4>
+<p>Send ten payloads in one request. Compare the new total with ten
+separate requests.</p>
+<h4 id="worked-exercise-56">Worked exercise 56</h4>
+<h4 id="b.tavi-55">56b.tavi</h4>
+<pre class="tavi"><code>const separate = 10 * (300 + 100)
+const batched = 300 + 10 * 100
+print(&quot;Saved bytes&quot;, separate - batched)</code></pre>
+<h4 id="run-in-the-terminal-111">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 56b.tavi</code></pre>
+<h4 id="expected-output-111">Expected output</h4>
+<pre class="text"><code>Saved bytes: 2700</code></pre>
+<h4 id="what-to-notice-55">What to notice</h4>
+<p>Batching can reduce header costs at the expense of waiting for more
+items. Measure the latency tradeoff on your own traffic.</p>
+<h2 id="statistics-in-small-steps">08. Statistics in small steps</h2>
+<p>Work with summaries when a program has no collection type. Carry
+enough information to combine samples without losing their relative
+weight.</p>
+<h3 id="average-a-known-total">57. Average a known total</h3>
+<p>A runner has already accumulated elapsed milliseconds. Pass that sum
+and the positive sample count to mean.</p>
+<h4 id="a.tavi-56">57a.tavi</h4>
+<pre class="tavi"><code>import { mean } from &quot;stats&quot;
+
+print(&quot;Result&quot;, mean(465, 5))</code></pre>
+<h4 id="run-in-the-terminal-112">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 57a.tavi</code></pre>
+<h4 id="expected-output-112">Expected output</h4>
+<pre class="text"><code>Result: 93</code></pre>
+<h4 id="try-it-before-turning-the-page-56">Try it before turning the
+page</h4>
+<p>Two additional samples took 80 and 85 ms. Update both the numerator
+and the denominator.</p>
+<h4 id="worked-exercise-57">Worked exercise 57</h4>
+<h4 id="b.tavi-56">57b.tavi</h4>
+<pre class="tavi"><code>import { mean } from &quot;stats&quot;
+
+const total = 465 + 80 + 85
+print(&quot;Mean ms&quot;, mean(total, 7))</code></pre>
+<h4 id="run-in-the-terminal-113">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 57b.tavi</code></pre>
+<h4 id="expected-output-113">Expected output</h4>
+<pre class="text"><code>Mean ms: 90</code></pre>
+<h4 id="what-to-notice-56">What to notice</h4>
+<p>Increasing the count without adding the corresponding measurements
+silently biases the mean downward.</p>
+<h3 id="update-a-running-mean">58. Update a running mean</h3>
+<p>A dashboard stores only an average and the number of samples behind
+it. nextMean folds in one more value.</p>
+<h4 id="a.tavi-57">58a.tavi</h4>
+<pre class="tavi"><code>import { nextMean } from &quot;stats&quot;
+
+print(&quot;Result&quot;, nextMean(24, 4, 34))</code></pre>
+<h4 id="run-in-the-terminal-114">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 58a.tavi</code></pre>
+<h4 id="expected-output-114">Expected output</h4>
+<pre class="text"><code>Result: 26</code></pre>
+<h4 id="try-it-before-turning-the-page-57">Try it before turning the
+page</h4>
+<p>Fold in a second value of 20. Which count belongs in the second
+call?</p>
+<h4 id="worked-exercise-58">Worked exercise 58</h4>
+<h4 id="b.tavi-57">58b.tavi</h4>
+<pre class="tavi"><code>import { nextMean } from &quot;stats&quot;
+
+const first = nextMean(24, 4, 34)
+print(&quot;After six&quot;, nextMean(first, 5, 20))</code></pre>
+<h4 id="run-in-the-terminal-115">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 58b.tavi</code></pre>
+<h4 id="expected-output-115">Expected output</h4>
+<pre class="text"><code>After six: 25</code></pre>
+<h4 id="what-to-notice-57">What to notice</h4>
+<p>The count argument describes the history before the new sample.
+Increment it exactly once between updates.</p>
+<h3 id="merge-two-batches">59. Merge two batches</h3>
+<p>Two build agents report mean times for different numbers of builds.
+Weight the two means by their respective counts.</p>
+<h4 id="a.tavi-58">59a.tavi</h4>
+<pre class="tavi"><code>import { weightedMean } from &quot;stats&quot;
+
+print(&quot;Result&quot;, weightedMean(12, 3, 20, 7))</code></pre>
+<h4 id="run-in-the-terminal-116">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 59a.tavi</code></pre>
+<h4 id="expected-output-116">Expected output</h4>
+<pre class="text"><code>Result: 17.6</code></pre>
+<h4 id="try-it-before-turning-the-page-58">Try it before turning the
+page</h4>
+<p>Reconstruct each batch total and divide the combined work by the
+total number of observations.</p>
+<h4 id="worked-exercise-59">Worked exercise 59</h4>
+<h4 id="b.tavi-58">59b.tavi</h4>
+<pre class="tavi"><code>import { mean } from &quot;stats&quot;
+
+const total = 12 * 3 + 20 * 7
+print(&quot;Combined&quot;, mean(total, 3 + 7))</code></pre>
+<h4 id="run-in-the-terminal-117">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 59b.tavi</code></pre>
+<h4 id="expected-output-117">Expected output</h4>
+<pre class="text"><code>Combined: 17.6</code></pre>
+<h4 id="what-to-notice-58">What to notice</h4>
+<p>The two paths should agree up to rounding. Keep unrounded means when
+passing summaries between workers.</p>
+<h3 id="smooth-a-sensor-value">60. Smooth a sensor value</h3>
+<p>A moving estimate can give a fixed fraction of its weight to the
+latest reading. Interpolation moves from the old estimate toward the
+sample.</p>
+<h4 id="a.tavi-59">60a.tavi</h4>
+<pre class="tavi"><code>import { lerp } from &quot;math&quot;
+
+print(&quot;Result&quot;, lerp(80, 100, 0.25))</code></pre>
+<h4 id="run-in-the-terminal-118">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 60a.tavi</code></pre>
+<h4 id="expected-output-118">Expected output</h4>
+<pre class="text"><code>Result: 85</code></pre>
+<h4 id="try-it-before-turning-the-page-59">Try it before turning the
+page</h4>
+<p>Apply the same update a second time with the same reading. How much
+does the estimate move now?</p>
+<h4 id="worked-exercise-60">Worked exercise 60</h4>
+<h4 id="b.tavi-59">60b.tavi</h4>
+<pre class="tavi"><code>import { lerp } from &quot;math&quot;
+
+const first = lerp(80, 100, 0.25)
+const next = lerp(first, 100, 0.25)
+print(&quot;Movement&quot;, next - first)</code></pre>
+<h4 id="run-in-the-terminal-119">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 60b.tavi</code></pre>
+<h4 id="expected-output-119">Expected output</h4>
+<pre class="text"><code>Movement: 3.75</code></pre>
+<h4 id="what-to-notice-59">What to notice</h4>
+<p>The remaining gap gets smaller each time. Fixed-fraction smoothing
+responds differently from a cumulative average.</p>
+<h3 id="measure-squared-error">61. Measure squared error</h3>
+<p>A signed error tells direction. Squaring it gives a nonnegative
+penalty that emphasizes larger misses.</p>
+<h4 id="a.tavi-60">61a.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+
+print(&quot;Result&quot;, square(17 - 20))</code></pre>
+<h4 id="run-in-the-terminal-120">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 61a.tavi</code></pre>
+<h4 id="expected-output-120">Expected output</h4>
+<pre class="text"><code>Result: 9</code></pre>
+<h4 id="try-it-before-turning-the-page-60">Try it before turning the
+page</h4>
+<p>Compute mean squared error for predictions 17, 23 and 20 against the
+same target of 20.</p>
+<h4 id="worked-exercise-61">Worked exercise 61</h4>
+<h4 id="b.tavi-60">61b.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+import { mean } from &quot;stats&quot;
+
+const total = square(-3) + square(3) + square(0)
+print(&quot;MSE&quot;, mean(total, 3))</code></pre>
+<h4 id="run-in-the-terminal-121">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 61b.tavi</code></pre>
+<h4 id="expected-output-121">Expected output</h4>
+<pre class="text"><code>MSE: 6</code></pre>
+<h4 id="what-to-notice-60">What to notice</h4>
+<p>The positive and negative errors would cancel in a signed mean. Their
+squared contributions reinforce each other.</p>
+<h3 id="calculate-a-population-variance">62. Calculate a population
+variance</h3>
+<p>For three known values, subtract their mean and square each
+deviation. Average the three squared deviations to describe the entire
+set.</p>
+<h4 id="a.tavi-61">62a.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+import { mean } from &quot;stats&quot;
+
+const m = mean(2 + 4 + 6, 3)
+print(&quot;Variance&quot;, (square(2-m) + square(6-m)) / 3)</code></pre>
+<h4 id="run-in-the-terminal-122">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 62a.tavi</code></pre>
+<h4 id="expected-output-122">Expected output</h4>
+<pre class="text"><code>Variance: 2.66666666666667</code></pre>
+<h4 id="try-it-before-turning-the-page-61">Try it before turning the
+page</h4>
+<p>Treat the same observations as an independent sample from a larger
+population. Use the sample variance denominator.</p>
+<h4 id="worked-exercise-62">Worked exercise 62</h4>
+<h4 id="b.tavi-61">62b.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+
+const sumSq = square(-2) + square(0) + square(2)
+print(&quot;Sample variance&quot;, sumSq / (3 - 1))</code></pre>
+<h4 id="run-in-the-terminal-123">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 62b.tavi</code></pre>
+<h4 id="expected-output-123">Expected output</h4>
+<pre class="text"><code>Sample variance: 4</code></pre>
+<h4 id="what-to-notice-61">What to notice</h4>
+<p>The middle observation equals the mean, so its contribution is zero.
+The sample correction requires at least two observations.</p>
+<h3 id="average-equal-distances">63. Average equal distances</h3>
+<p>A trip covers 60 km at 30 km/h and the same distance at 60 km/h. Add
+travel times before dividing total distance by total time.</p>
+<h4 id="a.tavi-62">63a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 120 / (60 / 30 + 60 / 60))</code></pre>
+<h4 id="run-in-the-terminal-124">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 63a.tavi</code></pre>
+<h4 id="expected-output-124">Expected output</h4>
+<pre class="text"><code>Result: 40</code></pre>
+<h4 id="try-it-before-turning-the-page-62">Try it before turning the
+page</h4>
+<p>Now spend one hour at each speed. Which mean describes the new
+trip?</p>
+<h4 id="worked-exercise-63">Worked exercise 63</h4>
+<h4 id="b.tavi-62">63b.tavi</h4>
+<pre class="tavi"><code>const distance = 30 * 1 + 60 * 1
+print(&quot;Average speed&quot;, distance / 2)</code></pre>
+<h4 id="run-in-the-terminal-125">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 63b.tavi</code></pre>
+<h4 id="expected-output-125">Expected output</h4>
+<pre class="text"><code>Average speed: 45</code></pre>
+<h4 id="what-to-notice-62">What to notice</h4>
+<p>The slower leg occupies more time on an equal-distance trip. Equal
+times make the arithmetic mean of speeds appropriate.</p>
+<h3 id="expose-a-slow-outlier">64. Expose a slow outlier</h3>
+<p>Four quick requests and one very slow request can produce an
+unrepresentative average. Start with a mean across all five.</p>
+<h4 id="a.tavi-63">64a.tavi</h4>
+<pre class="tavi"><code>import { mean } from &quot;stats&quot;
+
+print(&quot;Result&quot;, mean(4 * 10 + 510, 5))</code></pre>
+<h4 id="run-in-the-terminal-126">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 64a.tavi</code></pre>
+<h4 id="expected-output-126">Expected output</h4>
+<pre class="text"><code>Result: 110</code></pre>
+<h4 id="try-it-before-turning-the-page-63">Try it before turning the
+page</h4>
+<p>Compare with the middle observation of the known sorted list 10, 10,
+10, 10, 510.</p>
+<h4 id="worked-exercise-64">Worked exercise 64</h4>
+<h4 id="b.tavi-63">64b.tavi</h4>
+<pre class="tavi"><code>import { mean } from &quot;stats&quot;
+
+const median = 10
+const average = mean(550, 5)
+print(&quot;Mean minus median&quot;, average - median)</code></pre>
+<h4 id="run-in-the-terminal-127">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 64b.tavi</code></pre>
+<h4 id="expected-output-127">Expected output</h4>
+<pre class="text"><code>Mean minus median: 100</code></pre>
+<h4 id="what-to-notice-63">What to notice</h4>
+<p>The median here is supplied from the ordered sample. Tavi 0.2 has no
+built-in array sort. Keep the slow observation in the report.</p>
+<h2 id="geometry-and-screens">09. Geometry and screens</h2>
+<p>Translate sketches into numbers. Track linear scale separately from
+area and volume, especially when a layout changes resolution.</p>
+<h3 id="fit-a-rectangular-panel">65. Fit a rectangular panel</h3>
+<p>A preview panel measures 360 by 240 logical pixels. Call the geometry
+package to get the area of the layout box.</p>
+<h4 id="a.tavi-64">65a.tavi</h4>
+<pre class="tavi"><code>import { rectangleArea } from &quot;geometry&quot;
+
+print(&quot;Result&quot;, rectangleArea(360, 240))</code></pre>
+<h4 id="run-in-the-terminal-128">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 65a.tavi</code></pre>
+<h4 id="expected-output-128">Expected output</h4>
+<pre class="text"><code>Result: 86400</code></pre>
+<h4 id="try-it-before-turning-the-page-64">Try it before turning the
+page</h4>
+<p>Remove a 12-pixel inset on every side and compute the remaining
+drawing area.</p>
+<h4 id="worked-exercise-65">Worked exercise 65</h4>
+<h4 id="b.tavi-64">65b.tavi</h4>
+<pre class="tavi"><code>import { rectangleArea } from &quot;geometry&quot;
+
+const pad = 12 * 2
+print(&quot;Inner area&quot;, rectangleArea(360-pad, 240-pad))</code></pre>
+<h4 id="run-in-the-terminal-129">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 65b.tavi</code></pre>
+<h4 id="expected-output-129">Expected output</h4>
+<pre class="text"><code>Inner area: 72576</code></pre>
+<h4 id="what-to-notice-64">What to notice</h4>
+<p>Two opposite edges each contribute padding. Subtracting the inset
+once produces a box that overflows the intended boundary.</p>
+<h3 id="draw-a-round-badge">66. Draw a round badge</h3>
+<p>A designer gives a diameter of 40 pixels. Convert to radius before
+calling the circular area helper.</p>
+<h4 id="a.tavi-65">66a.tavi</h4>
+<pre class="tavi"><code>import { circleArea } from &quot;geometry&quot;
+
+print(&quot;Result&quot;, circleArea(40 / 2))</code></pre>
+<h4 id="run-in-the-terminal-130">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 66a.tavi</code></pre>
+<h4 id="expected-output-130">Expected output</h4>
+<pre class="text"><code>Result: 1256.63706143592</code></pre>
+<h4 id="try-it-before-turning-the-page-65">Try it before turning the
+page</h4>
+<p>Cut a hole of radius 12 out of a disk of radius 20. How much of the
+disk remains?</p>
+<h4 id="worked-exercise-66">Worked exercise 66</h4>
+<h4 id="b.tavi-65">66b.tavi</h4>
+<pre class="tavi"><code>import { circleArea } from &quot;geometry&quot;
+
+const disk = circleArea(20)
+const hole = circleArea(12)
+print(&quot;Ring area&quot;, disk - hole)</code></pre>
+<h4 id="run-in-the-terminal-131">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 66b.tavi</code></pre>
+<h4 id="expected-output-131">Expected output</h4>
+<pre class="text"><code>Ring area: 804.247719318987</code></pre>
+<h4 id="what-to-notice-65">What to notice</h4>
+<p>Subtract the areas rather than the radii. A narrow ring near the rim
+covers more area than a small central disk.</p>
+<h3 id="size-a-triangle">67. Size a triangle</h3>
+<p>A triangular overlay has a 16-pixel base and a perpendicular height
+of 12 pixels. Use the height measured at right angles to the base.</p>
+<h4 id="a.tavi-66">67a.tavi</h4>
+<pre class="tavi"><code>import { triangleArea } from &quot;geometry&quot;
+
+print(&quot;Result&quot;, triangleArea(16, 12))</code></pre>
+<h4 id="run-in-the-terminal-132">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 67a.tavi</code></pre>
+<h4 id="expected-output-132">Expected output</h4>
+<pre class="text"><code>Result: 96</code></pre>
+<h4 id="try-it-before-turning-the-page-66">Try it before turning the
+page</h4>
+<p>What proportion of the enclosing 16 by 12 rectangle does the triangle
+occupy?</p>
+<h4 id="worked-exercise-67">Worked exercise 67</h4>
+<h4 id="b.tavi-66">67b.tavi</h4>
+<pre class="tavi"><code>import { rectangleArea, triangleArea } from &quot;geometry&quot;
+
+const tri = triangleArea(16, 12)
+const box = rectangleArea(16, 12)
+print(&quot;Fill percent&quot;, 100 * tri / box)</code></pre>
+<h4 id="run-in-the-terminal-133">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 67b.tavi</code></pre>
+<h4 id="expected-output-133">Expected output</h4>
+<pre class="text"><code>Fill percent: 50</code></pre>
+<h4 id="what-to-notice-66">What to notice</h4>
+<p>A diagonal cut through a rectangle creates two equal-area triangles.
+That gives a visual check independent of the program.</p>
+<h3 id="keep-an-aspect-ratio">68. Keep an aspect ratio</h3>
+<p>An image must fit a 720-pixel-wide column while preserving a 16 by 9
+aspect ratio. Scale height by the same factor as width.</p>
+<h4 id="a.tavi-67">68a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 720 * 9 / 16)</code></pre>
+<h4 id="run-in-the-terminal-134">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 68a.tavi</code></pre>
+<h4 id="expected-output-134">Expected output</h4>
+<pre class="text"><code>Result: 405</code></pre>
+<h4 id="try-it-before-turning-the-page-67">Try it before turning the
+page</h4>
+<p>Place it inside a 720 by 480 area and center it vertically. Find the
+top margin.</p>
+<h4 id="worked-exercise-68">Worked exercise 68</h4>
+<h4 id="b.tavi-67">68b.tavi</h4>
+<pre class="tavi"><code>const height = 720 * 9 / 16
+print(&quot;Top margin&quot;, (480 - height) / 2)</code></pre>
+<h4 id="run-in-the-terminal-135">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 68b.tavi</code></pre>
+<h4 id="expected-output-135">Expected output</h4>
+<pre class="text"><code>Top margin: 37.5</code></pre>
+<h4 id="what-to-notice-67">What to notice</h4>
+<p>A fractional margin is legitimate in layout coordinates. A rasterizer
+must choose how to distribute any unmatched pixel.</p>
+<h3 id="space-a-grid">69. Space a grid</h3>
+<p>A row has four cards and three 16-pixel gaps. Subtract the gaps
+before sharing the available width.</p>
+<h4 id="a.tavi-68">69a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, (1000 - 3 * 16) / 4)</code></pre>
+<h4 id="run-in-the-terminal-136">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 69a.tavi</code></pre>
+<h4 id="expected-output-136">Expected output</h4>
+<pre class="text"><code>Result: 238</code></pre>
+<h4 id="try-it-before-turning-the-page-68">Try it before turning the
+page</h4>
+<p>Allow 20 pixels on both outer edges. Write the formula in terms of
+the column count.</p>
+<h4 id="worked-exercise-69">Worked exercise 69</h4>
+<h4 id="b.tavi-68">69b.tavi</h4>
+<pre class="tavi"><code>const cols = 4
+const usable = 1000 - 2 * 20
+print(&quot;Card width&quot;, (usable - (cols - 1) * 16) / cols)</code></pre>
+<h4 id="run-in-the-terminal-137">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 69b.tavi</code></pre>
+<h4 id="expected-output-137">Expected output</h4>
+<pre class="text"><code>Card width: 228</code></pre>
+<h4 id="what-to-notice-68">What to notice</h4>
+<p>A row has one fewer internal gap than cards. Outer margins are a
+separate part of the layout.</p>
+<h3 id="interpolate-a-position">70. Interpolate a position</h3>
+<p>An animation travels from coordinate 20 to 220. A fraction of 0.4
+puts the object partway along the segment.</p>
+<h4 id="a.tavi-69">70a.tavi</h4>
+<pre class="tavi"><code>import { lerp } from &quot;math&quot;
+
+print(&quot;Result&quot;, lerp(20, 220, 0.4))</code></pre>
+<h4 id="run-in-the-terminal-138">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 70a.tavi</code></pre>
+<h4 id="expected-output-138">Expected output</h4>
+<pre class="text"><code>Result: 100</code></pre>
+<h4 id="try-it-before-turning-the-page-69">Try it before turning the
+page</h4>
+<p>Derive the fraction from elapsed time and update a second axis in the
+opposite direction.</p>
+<h4 id="worked-exercise-70">Worked exercise 70</h4>
+<h4 id="b.tavi-69">70b.tavi</h4>
+<pre class="tavi"><code>import { lerp } from &quot;math&quot;
+
+const t = 200 / 500
+print(&quot;X&quot;, lerp(20, 220, t))
+print(&quot;Y&quot;, lerp(90, 40, t))</code></pre>
+<h4 id="run-in-the-terminal-139">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 70b.tavi</code></pre>
+<h4 id="expected-output-139">Expected output</h4>
+<pre class="text"><code>X: 100
+Y: 70</code></pre>
+<h4 id="what-to-notice-69">What to notice</h4>
+<p>A fraction outside the unit interval extrapolates. A caller that
+needs a hard stop should bound the elapsed value.</p>
+<h3 id="compare-two-volumes">71. Compare two volumes</h3>
+<p>A voxel grid with 24 cells on each axis has a cubic cell count. The
+math module exposes cube directly.</p>
+<h4 id="a.tavi-70">71a.tavi</h4>
+<pre class="tavi"><code>import { cube } from &quot;math&quot;
+
+print(&quot;Result&quot;, cube(24))</code></pre>
+<h4 id="run-in-the-terminal-140">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 71a.tavi</code></pre>
+<h4 id="expected-output-140">Expected output</h4>
+<pre class="text"><code>Result: 13824</code></pre>
+<h4 id="try-it-before-turning-the-page-70">Try it before turning the
+page</h4>
+<p>Double the resolution of each axis and measure the factor by which
+storage grows.</p>
+<h4 id="worked-exercise-71">Worked exercise 71</h4>
+<h4 id="b.tavi-70">71b.tavi</h4>
+<pre class="tavi"><code>import { cube } from &quot;math&quot;
+
+print(&quot;Storage factor&quot;, cube(48) / cube(24))</code></pre>
+<h4 id="run-in-the-terminal-141">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 71b.tavi</code></pre>
+<h4 id="expected-output-141">Expected output</h4>
+<pre class="text"><code>Storage factor: 8</code></pre>
+<h4 id="what-to-notice-70">What to notice</h4>
+<p>Unlike an image, a voxel grid adds a third dimension. Even a modest
+increase per axis has a large memory cost.</p>
+<h3 id="test-a-circular-hit-area">72. Test a circular hit area</h3>
+<p>A pointer sits three pixels horizontally and four vertically from the
+center of a circle. Compare squared distances to avoid a square
+root.</p>
+<h4 id="a.tavi-71">72a.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+
+print(&quot;Result&quot;, square(3) + square(4))</code></pre>
+<h4 id="run-in-the-terminal-142">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 72a.tavi</code></pre>
+<h4 id="expected-output-142">Expected output</h4>
+<pre class="text"><code>Result: 25</code></pre>
+<h4 id="try-it-before-turning-the-page-71">Try it before turning the
+page</h4>
+<p>For a radius of six, return a signed margin in squared pixels.
+Positive values indicate an interior point.</p>
+<h4 id="worked-exercise-72">Worked exercise 72</h4>
+<h4 id="b.tavi-71">72b.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+
+const d2 = square(3) + square(4)
+print(&quot;Margin squared&quot;, square(6) - d2)</code></pre>
+<h4 id="run-in-the-terminal-143">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 72b.tavi</code></pre>
+<h4 id="expected-output-143">Expected output</h4>
+<pre class="text"><code>Margin squared: 11</code></pre>
+<h4 id="what-to-notice-71">What to notice</h4>
+<p>Zero lies exactly on the boundary. This margin is useful for a sign
+test, but it is not the linear distance to the edge.</p>
+<h2 id="conversions-and-calibration">10. Conversions and
+calibration</h2>
+<p>Give each conversion a direction and a unit. Test it against a known
+point, then check what happens when the input represents a
+difference.</p>
+<h3 id="convert-a-temperature">73. Convert a temperature</h3>
+<p>A dashboard receives degrees Celsius and displays Fahrenheit. The
+imported function carries both the scale factor and the offset.</p>
+<h4 id="a.tavi-72">73a.tavi</h4>
+<pre class="tavi"><code>import { fahrenheit } from &quot;units&quot;
+
+print(&quot;Result&quot;, fahrenheit(25))</code></pre>
+<h4 id="run-in-the-terminal-144">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 73a.tavi</code></pre>
+<h4 id="expected-output-144">Expected output</h4>
+<pre class="text"><code>Result: 77</code></pre>
+<h4 id="try-it-before-turning-the-page-72">Try it before turning the
+page</h4>
+<p>Check the freezing and boiling reference points of water at standard
+pressure in the reverse direction.</p>
+<h4 id="worked-exercise-73">Worked exercise 73</h4>
+<h4 id="b.tavi-72">73b.tavi</h4>
+<pre class="tavi"><code>import { celsius } from &quot;units&quot;
+
+print(&quot;Low C&quot;, celsius(32))
+print(&quot;High C&quot;, celsius(212))</code></pre>
+<h4 id="run-in-the-terminal-145">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 73b.tavi</code></pre>
+<h4 id="expected-output-145">Expected output</h4>
+<pre class="text"><code>Low C: 0
+High C: 100</code></pre>
+<h4 id="what-to-notice-72">What to notice</h4>
+<p>A two-point check detects both an incorrect slope and a missing
+offset. Testing only the origin can hide a scale error.</p>
+<h3 id="convert-a-temperature-span">74. Convert a temperature span</h3>
+<p>An oven display changed from 20 to 30 degrees Celsius. Subtract the
+two converted readings to obtain the Fahrenheit difference.</p>
+<h4 id="a.tavi-73">74a.tavi</h4>
+<pre class="tavi"><code>import { fahrenheit } from &quot;units&quot;
+
+print(&quot;Result&quot;, fahrenheit(30) - fahrenheit(20))</code></pre>
+<h4 id="run-in-the-terminal-146">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 74a.tavi</code></pre>
+<h4 id="expected-output-146">Expected output</h4>
+<pre class="text"><code>Result: 18</code></pre>
+<h4 id="try-it-before-turning-the-page-73">Try it before turning the
+page</h4>
+<p>Compare with converting a difference directly using only the scale
+factor.</p>
+<h4 id="worked-exercise-74">Worked exercise 74</h4>
+<h4 id="b.tavi-73">74b.tavi</h4>
+<pre class="tavi"><code>import { fahrenheit } from &quot;units&quot;
+
+const change = 30 - 20
+print(&quot;Delta F&quot;, change * 9 / 5)
+print(&quot;Reading F&quot;, fahrenheit(change))</code></pre>
+<h4 id="run-in-the-terminal-147">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 74b.tavi</code></pre>
+<h4 id="expected-output-147">Expected output</h4>
+<pre class="text"><code>Delta F: 18
+Reading F: 50</code></pre>
+<h4 id="what-to-notice-73">What to notice</h4>
+<p>The offset belongs to an absolute reading. It cancels when two
+readings are subtracted.</p>
+<h3 id="translate-a-route-distance">75. Translate a route distance</h3>
+<p>A map gives a five-mile route. Report kilometers using the built-in
+distance convention.</p>
+<h4 id="a.tavi-74">75a.tavi</h4>
+<pre class="tavi"><code>import { kilometers } from &quot;units&quot;
+
+print(&quot;Result&quot;, kilometers(5))</code></pre>
+<h4 id="run-in-the-terminal-148">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 75a.tavi</code></pre>
+<h4 id="expected-output-148">Expected output</h4>
+<pre class="text"><code>Result: 8.04672</code></pre>
+<h4 id="try-it-before-turning-the-page-74">Try it before turning the
+page</h4>
+<p>Split a 10 km course into four equal legs and display the length of
+one leg in miles.</p>
+<h4 id="worked-exercise-75">Worked exercise 75</h4>
+<h4 id="b.tavi-74">75b.tavi</h4>
+<pre class="tavi"><code>import { miles } from &quot;units&quot;
+
+const legKm = 10 / 4
+print(&quot;Leg miles&quot;, miles(legKm))</code></pre>
+<h4 id="run-in-the-terminal-149">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 75b.tavi</code></pre>
+<h4 id="expected-output-149">Expected output</h4>
+<pre class="text"><code>Leg miles: 1.55342798059333</code></pre>
+<h4 id="what-to-notice-74">What to notice</h4>
+<p>Distances scale linearly. The same factor applies before or after
+dividing the route into equal parts.</p>
+<h3 id="check-a-round-trip">76. Check a round trip</h3>
+<p>A conversion pair should restore an original distance within
+floating-point tolerance. Measure the residual after two calls.</p>
+<h4 id="a.tavi-75">76a.tavi</h4>
+<pre class="tavi"><code>import { kilometers, miles } from &quot;units&quot;
+
+print(&quot;Result&quot;, miles(kilometers(13.1)) - 13.1)</code></pre>
+<h4 id="run-in-the-terminal-150">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 76a.tavi</code></pre>
+<h4 id="expected-output-150">Expected output</h4>
+<pre class="text"><code>Result: 0</code></pre>
+<h4 id="try-it-before-turning-the-page-75">Try it before turning the
+page</h4>
+<p>Quantify the impact of substituting the rounded factor 1.6 on a
+100-mile trip.</p>
+<h4 id="worked-exercise-76">Worked exercise 76</h4>
+<h4 id="b.tavi-75">76b.tavi</h4>
+<pre class="tavi"><code>import { kilometers } from &quot;units&quot;
+
+const exact = kilometers(100)
+const rough = 100 * 1.6
+print(&quot;Error km&quot;, exact - rough)</code></pre>
+<h4 id="run-in-the-terminal-151">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 76b.tavi</code></pre>
+<h4 id="expected-output-151">Expected output</h4>
+<pre class="text"><code>Error km: 0.934400000000011</code></pre>
+<h4 id="what-to-notice-75">What to notice</h4>
+<p>Rounding a displayed distance differs from rounding a reusable
+conversion factor. The second error accumulates with distance.</p>
+<h3 id="compute-a-pace">77. Compute a pace</h3>
+<p>A five-kilometer run takes 26 minutes. Work in seconds to avoid
+reading a decimal minute as minutes and seconds.</p>
+<h4 id="a.tavi-76">77a.tavi</h4>
+<pre class="tavi"><code>import { minutes, toSeconds } from &quot;time&quot;
+
+print(&quot;Result&quot;, toSeconds(minutes(26)) / 5)</code></pre>
+<h4 id="run-in-the-terminal-152">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 77a.tavi</code></pre>
+<h4 id="expected-output-152">Expected output</h4>
+<pre class="text"><code>Result: 312</code></pre>
+<h4 id="try-it-before-turning-the-page-76">Try it before turning the
+page</h4>
+<p>Convert that result to seconds per mile without changing the measured
+duration.</p>
+<h4 id="worked-exercise-77">Worked exercise 77</h4>
+<h4 id="b.tavi-76">77b.tavi</h4>
+<pre class="tavi"><code>import { miles } from &quot;units&quot;
+
+const distance = miles(5)
+print(&quot;Seconds per mile&quot;, 26 * 60 / distance)</code></pre>
+<h4 id="run-in-the-terminal-153">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 77b.tavi</code></pre>
+<h4 id="expected-output-153">Expected output</h4>
+<pre class="text"><code>Seconds per mile: 502.115328</code></pre>
+<h4 id="what-to-notice-76">What to notice</h4>
+<p>A mile is longer than a kilometer, so a consistent pace takes more
+seconds per mile. This direction check catches an inverted fraction.</p>
+<h3 id="calibrate-a-linear-scale">78. Calibrate a linear scale</h3>
+<p>A slider maps raw values from 200 through 800 into a unit interval.
+Subtract the low endpoint before dividing by the span.</p>
+<h4 id="a.tavi-77">78a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, (350 - 200) / (800 - 200))</code></pre>
+<h4 id="run-in-the-terminal-154">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 78a.tavi</code></pre>
+<h4 id="expected-output-154">Expected output</h4>
+<pre class="text"><code>Result: 0.25</code></pre>
+<h4 id="try-it-before-turning-the-page-77">Try it before turning the
+page</h4>
+<p>Map that fraction into a display range from minus 10 through 30.</p>
+<h4 id="worked-exercise-78">Worked exercise 78</h4>
+<h4 id="b.tavi-77">78b.tavi</h4>
+<pre class="tavi"><code>import { lerp } from &quot;math&quot;
+
+const fraction = (350 - 200) / (800 - 200)
+print(&quot;Reading&quot;, lerp(-10, 30, fraction))</code></pre>
+<h4 id="run-in-the-terminal-155">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 78b.tavi</code></pre>
+<h4 id="expected-output-155">Expected output</h4>
+<pre class="text"><code>Reading: 0</code></pre>
+<h4 id="what-to-notice-77">What to notice</h4>
+<p>Calibration fails when the two raw endpoints coincide. Extrapolated
+readings can also leave the display range.</p>
+<h3 id="convert-area-units">79. Convert area units</h3>
+<p>A square plot has a side length of two miles. Convert the side into
+kilometers before squaring it.</p>
+<h4 id="a.tavi-78">79a.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+import { kilometers } from &quot;units&quot;
+
+print(&quot;Result&quot;, square(kilometers(2)))</code></pre>
+<h4 id="run-in-the-terminal-156">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 79a.tavi</code></pre>
+<h4 id="expected-output-156">Expected output</h4>
+<pre class="text"><code>Result: 10.359952441344</code></pre>
+<h4 id="try-it-before-turning-the-page-78">Try it before turning the
+page</h4>
+<p>Start with four square miles and apply the squared unit conversion.
+Check it against the first method.</p>
+<h4 id="worked-exercise-79">Worked exercise 79</h4>
+<h4 id="b.tavi-78">79b.tavi</h4>
+<pre class="tavi"><code>import { square } from &quot;math&quot;
+import { kilometers } from &quot;units&quot;
+
+const factor = kilometers(1)
+print(&quot;Square km&quot;, 4 * square(factor))</code></pre>
+<h4 id="run-in-the-terminal-157">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 79b.tavi</code></pre>
+<h4 id="expected-output-157">Expected output</h4>
+<pre class="text"><code>Square km: 10.359952441344</code></pre>
+<h4 id="what-to-notice-78">What to notice</h4>
+<p>Area carries two factors of length. Converting four square miles as
+if they were four linear miles drops one factor.</p>
+<h3 id="read-a-scale-drawing">80. Read a scale drawing</h3>
+<p>On a 1 to 50 drawing, 36 millimeters represents a much larger real
+length. Expand the drawing measure before converting to meters.</p>
+<h4 id="a.tavi-79">80a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 36 * 50 / 1000)</code></pre>
+<h4 id="run-in-the-terminal-158">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 80a.tavi</code></pre>
+<h4 id="expected-output-158">Expected output</h4>
+<pre class="text"><code>Result: 1.8</code></pre>
+<h4 id="try-it-before-turning-the-page-79">Try it before turning the
+page</h4>
+<p>A second edge is 24 mm on paper. Compute the real rectangle area in
+square meters.</p>
+<h4 id="worked-exercise-80">Worked exercise 80</h4>
+<h4 id="b.tavi-79">80b.tavi</h4>
+<pre class="tavi"><code>import { rectangleArea } from &quot;geometry&quot;
+
+function meters(mm) { return mm * 50 / 1000 }
+print(&quot;Area&quot;, rectangleArea(meters(36), meters(24)))</code></pre>
+<h4 id="run-in-the-terminal-159">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 80b.tavi</code></pre>
+<h4 id="expected-output-159">Expected output</h4>
+<pre class="text"><code>Area: 2.16</code></pre>
+<h4 id="what-to-notice-79">What to notice</h4>
+<p>The named helper makes the conversion consistent on both axes.
+Changing the scale now requires editing one expression.</p>
+<h2 id="benchmarks-that-travel">11. Benchmarks that travel</h2>
+<p>Use small calculations to audit performance claims. All timings in
+these exercises are illustrative. For actual measurements use the
+release harness and keep the full sample distribution.</p>
+<h3 id="calculate-speedup">81. Calculate speedup</h3>
+<p>A reference takes 159 ms and a candidate takes 100 ms for the same
+work. Speedup is baseline time divided by candidate time.</p>
+<h4 id="a.tavi-80">81a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 159 / 100)</code></pre>
+<h4 id="run-in-the-terminal-160">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 81a.tavi</code></pre>
+<h4 id="expected-output-160">Expected output</h4>
+<pre class="text"><code>Result: 1.59</code></pre>
+<h4 id="try-it-before-turning-the-page-80">Try it before turning the
+page</h4>
+<p>Compute the throughput increase and the reduction in elapsed time
+side by side.</p>
+<h4 id="worked-exercise-81">Worked exercise 81</h4>
+<h4 id="b.tavi-80">81b.tavi</h4>
+<pre class="tavi"><code>const ratio = 159 / 100
+print(&quot;Faster percent&quot;, (ratio - 1) * 100)
+print(&quot;Time saved percent&quot;, 100 * 59 / 159)</code></pre>
+<h4 id="run-in-the-terminal-161">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 81b.tavi</code></pre>
+<h4 id="expected-output-161">Expected output</h4>
+<pre class="text"><code>Faster percent: 59
+Time saved percent: 37.1069182389937</code></pre>
+<h4 id="what-to-notice-80">What to notice</h4>
+<p>A 59 percent throughput gain saves about 37 percent of the time.
+Those percentages have different denominators.</p>
+<h3 id="test-a-performance-target">82. Test a performance target</h3>
+<p>A team wants 1.59 times the throughput of a 318 ms baseline. Find the
+largest candidate duration that meets this goal.</p>
+<h4 id="a.tavi-81">82a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 318 / 1.59)</code></pre>
+<h4 id="run-in-the-terminal-162">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 82a.tavi</code></pre>
+<h4 id="expected-output-162">Expected output</h4>
+<pre class="text"><code>Result: 200</code></pre>
+<h4 id="try-it-before-turning-the-page-81">Try it before turning the
+page</h4>
+<p>A measurement comes in at 205 ms. Return the signed remaining time
+budget.</p>
+<h4 id="worked-exercise-82">Worked exercise 82</h4>
+<h4 id="b.tavi-81">82b.tavi</h4>
+<pre class="tavi"><code>const ceiling = 318 / 1.59
+print(&quot;Margin ms&quot;, ceiling - 205)</code></pre>
+<h4 id="run-in-the-terminal-163">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 82b.tavi</code></pre>
+<h4 id="expected-output-163">Expected output</h4>
+<pre class="text"><code>Margin ms: -5</code></pre>
+<h4 id="what-to-notice-81">What to notice</h4>
+<p>A negative result misses the goal. Compare full precision readings
+before rounding a plotted ratio to two decimals.</p>
+<h3 id="normalize-throughput">83. Normalize throughput</h3>
+<p>A scanner processes 8 MiB in 2 ms. Report the throughput in decimal
+gigabytes per second.</p>
+<h4 id="a.tavi-82">83a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 8 * 1048576 / 0.002 / 1000000000)</code></pre>
+<h4 id="run-in-the-terminal-164">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 83a.tavi</code></pre>
+<h4 id="expected-output-164">Expected output</h4>
+<pre class="text"><code>Result: 4.194304</code></pre>
+<h4 id="try-it-before-turning-the-page-82">Try it before turning the
+page</h4>
+<p>Express the same result in GiB per second. Which part of the formula
+changes?</p>
+<h4 id="worked-exercise-83">Worked exercise 83</h4>
+<h4 id="b.tavi-82">83b.tavi</h4>
+<pre class="tavi"><code>const bytes = 8 * 1048576
+print(&quot;GiB per second&quot;, bytes / 0.002 / 1073741824)</code></pre>
+<h4 id="run-in-the-terminal-165">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 83b.tavi</code></pre>
+<h4 id="expected-output-165">Expected output</h4>
+<pre class="text"><code>GiB per second: 3.90625</code></pre>
+<h4 id="what-to-notice-82">What to notice</h4>
+<p>The numerator represents the same file. A chart comparing two rates
+must label which unit is used on its axis.</p>
+<h3 id="remove-a-fixed-cost">84. Remove a fixed cost</h3>
+<p>A process spends time starting up and then pays a similar cost per
+scan. Two batch sizes help estimate the marginal cost.</p>
+<h4 id="a.tavi-83">84a.tavi</h4>
+<pre class="tavi"><code>const ten = 35
+const twenty = 55
+print(&quot;Per scan ms&quot;, (twenty - ten) / 10)</code></pre>
+<h4 id="run-in-the-terminal-166">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 84a.tavi</code></pre>
+<h4 id="expected-output-166">Expected output</h4>
+<pre class="text"><code>Per scan ms: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-83">Try it before turning the
+page</h4>
+<p>Use the slope to estimate the fixed cost and predict the cost of
+fifty scans.</p>
+<h4 id="worked-exercise-84">Worked exercise 84</h4>
+<h4 id="b.tavi-83">84b.tavi</h4>
+<pre class="tavi"><code>const slope = (55 - 35) / (20 - 10)
+const fixed = 35 - 10 * slope
+print(&quot;Fixed&quot;, fixed)
+print(&quot;Fifty scans&quot;, fixed + 50 * slope)</code></pre>
+<h4 id="run-in-the-terminal-167">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 84b.tavi</code></pre>
+<h4 id="expected-output-167">Expected output</h4>
+<pre class="text"><code>Fixed: 15
+Fifty scans: 115</code></pre>
+<h4 id="what-to-notice-83">What to notice</h4>
+<p>A third measurement tests the linear assumption. Cache warming or
+memory pressure can make a straight line misleading.</p>
+<h3 id="compare-tuned-code">85. Compare tuned code</h3>
+<p>The same candidate can look very different against two C baselines.
+Retain the tuned implementation alongside the simple loop.</p>
+<h4 id="a.tavi-84">85a.tavi</h4>
+<pre class="tavi"><code>const candidate = 10
+print(&quot;Simple ratio&quot;, 90 / candidate)
+print(&quot;Tuned ratio&quot;, 12 / candidate)</code></pre>
+<h4 id="run-in-the-terminal-168">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 85a.tavi</code></pre>
+<h4 id="expected-output-168">Expected output</h4>
+<pre class="text"><code>Simple ratio: 9
+Tuned ratio: 1.2</code></pre>
+<h4 id="try-it-before-turning-the-page-84">Try it before turning the
+page</h4>
+<p>What candidate time would beat the tuned example by a factor of
+1.59?</p>
+<h4 id="worked-exercise-85">Worked exercise 85</h4>
+<h4 id="b.tavi-84">85b.tavi</h4>
+<pre class="tavi"><code>const tuned = 12
+print(&quot;Required ms&quot;, tuned / 1.59)</code></pre>
+<h4 id="run-in-the-terminal-169">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 85b.tavi</code></pre>
+<h4 id="expected-output-169">Expected output</h4>
+<pre class="text"><code>Required ms: 7.54716981132075</code></pre>
+<h4 id="what-to-notice-84">What to notice</h4>
+<p>Report the compiler flags and hardware with the ratio. Beating a
+scalar loop does not establish a universal advantage over C.</p>
+<h3 id="separate-end-to-end-costs">86. Separate end-to-end costs</h3>
+<p>A scan takes 10 ms inside a 100 ms request. Speeding up only the scan
+leaves the other 90 ms untouched.</p>
+<h4 id="a.tavi-85">86a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 100 / (90 + 10 / 5))</code></pre>
+<h4 id="run-in-the-terminal-170">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 86a.tavi</code></pre>
+<h4 id="expected-output-170">Expected output</h4>
+<pre class="text"><code>Result: 1.08695652173913</code></pre>
+<h4 id="try-it-before-turning-the-page-85">Try it before turning the
+page</h4>
+<p>Estimate the upper bound if scanning became instantaneous. What time
+still remains?</p>
+<h4 id="worked-exercise-86">Worked exercise 86</h4>
+<h4 id="b.tavi-85">86b.tavi</h4>
+<pre class="tavi"><code>const fixed = 100 - 10
+print(&quot;Floor ms&quot;, fixed)
+print(&quot;Max ratio&quot;, 100 / fixed)</code></pre>
+<h4 id="run-in-the-terminal-171">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 86b.tavi</code></pre>
+<h4 id="expected-output-171">Expected output</h4>
+<pre class="text"><code>Floor ms: 90
+Max ratio: 1.11111111111111</code></pre>
+<h4 id="what-to-notice-85">What to notice</h4>
+<p>The unchanged portion limits the whole application. Measure input,
+startup and rendering before choosing the next optimization.</p>
+<h3 id="audit-sample-spread">87. Audit sample spread</h3>
+<p>A sorted timing summary has a minimum, median and maximum. Divide the
+observed range by the median to express dispersion as a percentage.</p>
+<h4 id="a.tavi-86">87a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 100 * (112 - 92) / 100)</code></pre>
+<h4 id="run-in-the-terminal-172">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 87a.tavi</code></pre>
+<h4 id="expected-output-172">Expected output</h4>
+<pre class="text"><code>Result: 20</code></pre>
+<h4 id="try-it-before-turning-the-page-86">Try it before turning the
+page</h4>
+<p>A competing implementation has a 98 ms median. Compare the median
+difference with the original range.</p>
+<h4 id="worked-exercise-87">Worked exercise 87</h4>
+<h4 id="b.tavi-86">87b.tavi</h4>
+<pre class="tavi"><code>const range = 112 - 92
+const gap = 100 - 98
+print(&quot;Range over gap&quot;, range / gap)</code></pre>
+<h4 id="run-in-the-terminal-173">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 87b.tavi</code></pre>
+<h4 id="expected-output-173">Expected output</h4>
+<pre class="text"><code>Range over gap: 10</code></pre>
+<h4 id="what-to-notice-86">What to notice</h4>
+<p>A wide range invites more runs. This rough diagnostic cannot
+establish statistical significance or identify the source of noise.</p>
+<h3 id="combine-uneven-workloads">88. Combine uneven workloads</h3>
+<p>A program spends 80 ms parsing and 20 ms counting. Weight each
+speedup by the original work it actually accelerates.</p>
+<h4 id="a.tavi-87">88a.tavi</h4>
+<pre class="tavi"><code>print(&quot;Result&quot;, 100 / (80 / 2 + 20 / 10))</code></pre>
+<h4 id="run-in-the-terminal-174">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 88a.tavi</code></pre>
+<h4 id="expected-output-174">Expected output</h4>
+<pre class="text"><code>Result: 2.38095238095238</code></pre>
+<h4 id="try-it-before-turning-the-page-87">Try it before turning the
+page</h4>
+<p>A real workload reverses the two phase durations. Recompute overall
+speedup with identical kernel improvements.</p>
+<h4 id="worked-exercise-88">Worked exercise 88</h4>
+<h4 id="b.tavi-87">88b.tavi</h4>
+<pre class="tavi"><code>const parse = 20 / 2
+const count = 80 / 10
+print(&quot;Overall ratio&quot;, 100 / (parse + count))</code></pre>
+<h4 id="run-in-the-terminal-175">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 88b.tavi</code></pre>
+<h4 id="expected-output-175">Expected output</h4>
+<pre class="text"><code>Overall ratio: 5.55555555555556</code></pre>
+<h4 id="what-to-notice-87">What to notice</h4>
+<p>A single average of kernel speedups would give both workloads the
+same answer. Add the new times first, then form the ratio.</p>
+<h2 id="tools-you-can-ship">12. Tools you can ship</h2>
+<p>Bring the recipes together in programs with explicit inputs and
+outputs. The final exercises add a command for inspecting each build
+artifact.</p>
+<h3 id="build-a-log-filter-metric">89. Build a log filter metric</h3>
+<p>A deployment pipeline needs a count of lines marked with a single
+exclamation point. The log producer guarantees one marker per alert and
+none elsewhere.</p>
+<h4 id="a.tavi-88">89a.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+print(&quot;Result&quot;, b.count(&quot;!&quot;))</code></pre>
+<h4 id="run-in-the-terminal-176">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 89a.tavi --input-file 89a.in</code></pre>
+<h4 id="expected-output-176">Expected output</h4>
+<pre class="text"><code>Result: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-88">Try it before turning the
+page</h4>
+<p>Also report the share of completed log lines marked as alerts. Use a
+file with one LF at the end of every record.</p>
+<h4 id="worked-exercise-89">Worked exercise 89</h4>
+<h4 id="b.tavi-88">89b.tavi</h4>
+<pre class="tavi"><code>const b = await readBytes()
+const alerts = b.count(&quot;!&quot;)
+const lines = b.count(10)
+print(&quot;Alert percent&quot;, 100 * alerts / lines)</code></pre>
+<h4 id="run-in-the-terminal-177">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 89b.tavi --input-file 89b.in</code></pre>
+<h4 id="expected-output-177">Expected output</h4>
+<pre class="text"><code>Alert percent: 50</code></pre>
+<h4 id="what-to-notice-88">What to notice</h4>
+<p>If a message body may contain punctuation, fix the producer or use a
+parser. The count depends on the marker guarantee.</p>
+<pre class="sh"><code>tavi check 89b.tavi</code></pre>
+<h3 id="create-a-subtitle-check">90. Create a subtitle check</h3>
+<p>A subtitle editor wants the average reading rate for a fixed
+four-second cue. Read one caption as plain text.</p>
+<h4 id="a.tavi-89">90a.tavi</h4>
+<pre class="tavi"><code>import { words } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, words(s) / 4)</code></pre>
+<h4 id="run-in-the-terminal-178">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 90a.tavi --input-file 90a.in</code></pre>
+<h4 id="expected-output-178">Expected output</h4>
+<pre class="text"><code>Result: 1.5</code></pre>
+<h4 id="try-it-before-turning-the-page-89">Try it before turning the
+page</h4>
+<p>Report the same rate in words per minute and include a character
+count for the display layer.</p>
+<h4 id="worked-exercise-90">Worked exercise 90</h4>
+<h4 id="b.tavi-89">90b.tavi</h4>
+<pre class="tavi"><code>import { words, characters } from &quot;text&quot;
+
+const s = await readText()
+const minutesShown = 4 / 60
+print(&quot;WPM&quot;, words(s) / minutesShown)
+print(&quot;Characters&quot;, characters(s))</code></pre>
+<h4 id="run-in-the-terminal-179">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 90b.tavi --input-file 90b.in</code></pre>
+<h4 id="expected-output-179">Expected output</h4>
+<pre class="text"><code>WPM: 90
+Characters: 31</code></pre>
+<h4 id="what-to-notice-89">What to notice</h4>
+<p>Test punctuation and spaces before tuning a threshold. This tool
+estimates load for a single cue and does not parse a subtitle file.</p>
+<pre class="sh"><code>tavi build 90b.tavi</code></pre>
+<h3 id="estimate-a-message-batch">91. Estimate a message batch</h3>
+<p>A mobile app queues short UTF-8 updates offline. Each queued entry
+adds a timestamp and a small length field totaling twelve bytes.</p>
+<h4 id="a.tavi-90">91a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, utf8Size(s) + 12)</code></pre>
+<h4 id="run-in-the-terminal-180">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 91a.tavi --input &#39;arrived ✓&#39;</code></pre>
+<h4 id="expected-output-180">Expected output</h4>
+<pre class="text"><code>Result: 23</code></pre>
+<h4 id="try-it-before-turning-the-page-90">Try it before turning the
+page</h4>
+<p>Estimate the number of KiB used by 250 copies and print the
+payload-only size as a comparison.</p>
+<h4 id="worked-exercise-91">Worked exercise 91</h4>
+<h4 id="b.tavi-90">91b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size, kibibytes } from &quot;bytes&quot;
+
+const s = await readText()
+const size = utf8Size(s)
+print(&quot;Payload KiB&quot;, kibibytes(250 * size))
+print(&quot;Queued KiB&quot;, kibibytes(250 * (size + 12)))</code></pre>
+<h4 id="run-in-the-terminal-181">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 91b.tavi --input &#39;arrived ✓&#39;</code></pre>
+<h4 id="expected-output-181">Expected output</h4>
+<pre class="text"><code>Payload KiB: 2.685546875
+Queued KiB: 5.615234375</code></pre>
+<h4 id="what-to-notice-90">What to notice</h4>
+<p>The fixed overhead matters most when updates are short. The example
+ignores database pages and indexes.</p>
+<pre class="sh"><code>tavi web 91b.tavi</code></pre>
+<h3 id="design-a-cli-report">92. Design a CLI report</h3>
+<p>A downstream script needs a predictable order. Emit one number per
+line and leave the labels to the consuming script.</p>
+<h4 id="a.tavi-91">92a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { words } from &quot;text&quot;
+
+const s = await readText()
+print(words(s))
+print(utf8Size(s))</code></pre>
+<h4 id="run-in-the-terminal-182">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 92a.tavi --input &#39;Fast small tools&#39;</code></pre>
+<h4 id="expected-output-182">Expected output</h4>
+<pre class="text"><code>3
+16</code></pre>
+<h4 id="try-it-before-turning-the-page-91">Try it before turning the
+page</h4>
+<p>Build a human-facing version of the same report with meaningful
+labels, keeping the order stable.</p>
+<h4 id="worked-exercise-92">Worked exercise 92</h4>
+<h4 id="b.tavi-91">92b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { words } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Words&quot;, words(s))
+print(&quot;UTF-8 bytes&quot;, utf8Size(s))</code></pre>
+<h4 id="run-in-the-terminal-183">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 92b.tavi --input &#39;Fast small tools&#39;</code></pre>
+<h4 id="expected-output-183">Expected output</h4>
+<pre class="text"><code>Words: 3
+UTF-8 bytes: 16</code></pre>
+<h4 id="what-to-notice-91">What to notice</h4>
+<p>Adding labels changes the output contract for a numeric parser. Use
+separate entry points if both interfaces need to remain stable.</p>
+<pre class="sh"><code>tavi build 92b.tavi</code></pre>
+<h3 id="export-a-web-calculator">93. Export a web calculator</h3>
+<p>A browser form can count the input text without a network round trip.
+Keep all derived values inside the same evaluation.</p>
+<h4 id="a.tavi-92">93a.tavi</h4>
+<pre class="tavi"><code>import { characters } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, characters(s) * 2)</code></pre>
+<h4 id="run-in-the-terminal-184">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 93a.tavi --input &#39;Tea 茶&#39;</code></pre>
+<h4 id="expected-output-184">Expected output</h4>
+<pre class="text"><code>Result: 10</code></pre>
+<h4 id="try-it-before-turning-the-page-92">Try it before turning the
+page</h4>
+<p>Replace the artificial double-count with real storage estimates for
+UTF-8 plus a two-byte prefix.</p>
+<h4 id="worked-exercise-93">Worked exercise 93</h4>
+<h4 id="b.tavi-92">93b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+
+const s = await readText()
+const payload = utf8Size(s)
+print(&quot;Payload&quot;, payload)
+print(&quot;Framed&quot;, payload + 2)</code></pre>
+<h4 id="run-in-the-terminal-185">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 93b.tavi --input &#39;Tea 茶&#39;</code></pre>
+<h4 id="expected-output-185">Expected output</h4>
+<pre class="text"><code>Payload: 7
+Framed: 9</code></pre>
+<h4 id="what-to-notice-92">What to notice</h4>
+<p>The first calculation is only a hypothetical fixed cost per code
+point. A real encoding has its own rules. Check both ASCII and
+multilingual examples.</p>
+<pre class="sh"><code>tavi web 93b.tavi</code></pre>
+<h3 id="prepare-desktop-fields">94. Prepare desktop fields</h3>
+<p>A desktop summary should fit a short panel. Group the two measures
+that identify whether an input is empty or merely blank.</p>
+<h4 id="a.tavi-93">94a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { words } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Words&quot;, words(s))
+print(&quot;Bytes&quot;, utf8Size(s))</code></pre>
+<h4 id="run-in-the-terminal-186">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 94a.tavi --hex 6109620963</code></pre>
+<h4 id="expected-output-186">Expected output</h4>
+<pre class="text"><code>Words: 3
+Bytes: 5</code></pre>
+<h4 id="try-it-before-turning-the-page-93">Try it before turning the
+page</h4>
+<p>Add a third field that counts horizontal tabs. Keep a short label so
+the panel remains readable.</p>
+<h4 id="worked-exercise-94">Worked exercise 94</h4>
+<h4 id="b.tavi-93">94b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { words } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Words&quot;, words(s))
+print(&quot;Bytes&quot;, utf8Size(s))
+print(&quot;Tabs&quot;, s.bytes().count(9))</code></pre>
+<h4 id="run-in-the-terminal-187">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 94b.tavi --hex 6109620963</code></pre>
+<h4 id="expected-output-187">Expected output</h4>
+<pre class="text"><code>Words: 3
+Bytes: 5
+Tabs: 2</code></pre>
+<h4 id="what-to-notice-93">What to notice</h4>
+<p>Labels are compiled into generated output. Regenerate the project
+after changing them and review any platform edits before overwriting a
+directory.</p>
+<pre class="sh"><code>tavi export 94b.tavi</code></pre>
+<h3 id="check-mobile-parity">95. Check mobile parity</h3>
+<p>A mobile wrapper passes a UTF-8 buffer to native code. A mixed script
+sample makes it easy to catch wrappers that pass a character count as a
+byte length.</p>
+<h4 id="a.tavi-94">95a.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { characters } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Points&quot;, characters(s))
+print(&quot;Bytes&quot;, utf8Size(s))</code></pre>
+<h4 id="run-in-the-terminal-188">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 95a.tavi --input &#39;AΩ猫&#39;</code></pre>
+<h4 id="expected-output-188">Expected output</h4>
+<pre class="text"><code>Points: 3
+Bytes: 6</code></pre>
+<h4 id="try-it-before-turning-the-page-94">Try it before turning the
+page</h4>
+<p>Add a diagnostic for the number of bytes beyond the first byte of
+each code point.</p>
+<h4 id="worked-exercise-95">Worked exercise 95</h4>
+<h4 id="b.tavi-94">95b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { characters } from &quot;text&quot;
+
+const s = await readText()
+const size = utf8Size(s)
+const points = characters(s)
+print(&quot;Difference&quot;, size - points)</code></pre>
+<h4 id="run-in-the-terminal-189">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 95b.tavi --input &#39;AΩ猫&#39;</code></pre>
+<h4 id="expected-output-189">Expected output</h4>
+<pre class="text"><code>Difference: 3</code></pre>
+<h4 id="what-to-notice-94">What to notice</h4>
+<p>Use exactly the same input on each platform. A keyboard may
+substitute a different symbol or append a line ending when you
+paste.</p>
+<pre class="sh"><code>tavi export 95b.tavi</code></pre>
+<h3 id="ship-a-portable-counter">96. Ship a portable counter</h3>
+<p>A small release utility should answer one question reliably. Begin
+with a count of completed records and a known input fixture.</p>
+<h4 id="a.tavi-95">96a.tavi</h4>
+<pre class="tavi"><code>import { lineBreaks } from &quot;text&quot;
+
+const s = await readText()
+print(&quot;Result&quot;, lineBreaks(s))</code></pre>
+<h4 id="run-in-the-terminal-190">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 96a.tavi --hex 7265640a677265656e0a626c75650a</code></pre>
+<h4 id="expected-output-190">Expected output</h4>
+<pre class="text"><code>Result: 3</code></pre>
+<h4 id="try-it-before-turning-the-page-95">Try it before turning the
+page</h4>
+<p>Combine a named helper with two package imports. Return completed
+records, encoded bytes and the fixed cost of storing three copies.</p>
+<h4 id="worked-exercise-96">Worked exercise 96</h4>
+<h4 id="b.tavi-95">96b.tavi</h4>
+<pre class="tavi"><code>import { utf8Size } from &quot;bytes&quot;
+import { lineBreaks } from &quot;text&quot;
+
+const s = await readText()
+function copies(n) { return n * 3 }
+const bytes = utf8Size(s)
+print(&quot;Records&quot;, lineBreaks(s))
+print(&quot;Input&quot;, bytes)
+print(&quot;Replicated&quot;, copies(bytes))</code></pre>
+<h4 id="run-in-the-terminal-191">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 96b.tavi --hex 7265640a677265656e0a626c75650a</code></pre>
+<h4 id="expected-output-191">Expected output</h4>
+<pre class="text"><code>Records: 3
+Input: 15
+Replicated: 45</code></pre>
+<h4 id="what-to-notice-95">What to notice</h4>
+<p>Compare the printed numbers before and after distribution. A static
+executable still depends on the target operating system and processor
+architecture.</p>
+<pre class="sh"><code>tavi build 96b.tavi --static</code></pre>
+<h2 id="terminal-apps-with-hqtui">13. Terminal apps with HQTUI</h2>
+<p>Build a terminal dashboard from a Tavi program. Each command renders
+one native frame. The examples use Tavi 0.2.2 or later and a C11
+compiler.</p>
+<h3 id="your-first-terminal-panel">97. Your first terminal panel</h3>
+<p>Run tavi install hqtui to pin the library. A meter compares a value
+with its capacity. Pass it directly to print to draw the bar. Here a
+cache holds 18 of 24 entries.</p>
+<h4 id="a.tavi-96">97a.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+print(&quot;Cache used&quot;, meter(18, 24))</code></pre>
+<h4 id="run-in-the-terminal-192">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 97a.tavi</code></pre>
+<h4 id="expected-output-192">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Cache used                                                 75%  │
+│  ███████████████████████████████████████████████░░░░░░░░░░░░░░░  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-96">Try it before turning the
+page</h4>
+<p>Show the free space beside the used space. Keep the capacity in one
+constant so the bars always use the same scale.</p>
+<h4 id="worked-exercise-97">Worked exercise 97</h4>
+<h4 id="b.tavi-96">97b.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+const capacity = 24
+const used = 18
+print(&quot;Used&quot;, meter(used, capacity))
+print(&quot;Free&quot;, meter(capacity - used, capacity))</code></pre>
+<h4 id="run-in-the-terminal-193">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 97b.tavi</code></pre>
+<h4 id="expected-output-193">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Used                                                       75%  │
+│  ███████████████████████████████████████████████░░░░░░░░░░░░░░░  │
+│  Free                                                       25%  │
+│  ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-96">What to notice</h4>
+<p>The two values add up to 100%. The numbers and the bars are
+calculated from the same two inputs. Try changing used to 6.</p>
+<h3 id="show-work-in-progress">98. Show work in progress</h3>
+<p>The progress widget draws a horizontal track. A publishing queue has
+rendered 21 of 28 pages. Put a count next to the bar so the reader can
+see how much work remains.</p>
+<h4 id="a.tavi-97">98a.tavi</h4>
+<pre class="tavi"><code>import { progress } from &quot;hqtui&quot;
+const pages = 28
+const done = 21
+print(&quot;Left&quot;, pages - done)
+print(&quot;Rendered&quot;, progress(done, pages))</code></pre>
+<h4 id="run-in-the-terminal-194">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 98a.tavi</code></pre>
+<h4 id="expected-output-194">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Left                                                         7  │
+│  Rendered                                                   75%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-97">Try it before turning the
+page</h4>
+<p>Three completed pages need another pass. Show the corrected count of
+remaining pages and the percentage accepted.</p>
+<h4 id="worked-exercise-98">Worked exercise 98</h4>
+<h4 id="b.tavi-97">98b.tavi</h4>
+<pre class="tavi"><code>import { progress } from &quot;hqtui&quot;
+const pages = 28
+const accepted = 21 - 3
+print(&quot;Left&quot;, pages - accepted)
+print(&quot;Accepted&quot;, progress(accepted, pages))</code></pre>
+<h4 id="run-in-the-terminal-195">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 98b.tavi</code></pre>
+<h4 id="expected-output-195">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Left                                                        10  │
+│  Accepted                                                64.29%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-97">What to notice</h4>
+<p>A completed job can still fail review. Count only accepted pages
+toward the finished total. This dashboard renders one snapshot each time
+it runs.</p>
+<h3 id="ask-for-a-headline">99. Ask for a headline</h3>
+<p>Build an interactive writing tool. Run tavi run 99a.tavi to see the
+prompt, enter a headline and press Enter. The command below supplies a
+fixed answer so you can reproduce the frame.</p>
+<h4 id="a.tavi-98">99a.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+const s = await readText(&quot;Headline: &quot;)
+print(&quot;Characters&quot;, s.length)
+print(&quot;Budget&quot;, meter(s.length, 30))</code></pre>
+<h4 id="run-in-the-terminal-196">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 99a.tavi --input &#39;Tavi ships today&#39;</code></pre>
+<h4 id="expected-output-196">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Characters                                                  16  │
+│  Budget                                                  53.33%  │
+│  █████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-98">Try it before turning the
+page</h4>
+<p>Keep the character budget and add a four-word target. Read the
+headline once and reuse it for both widgets.</p>
+<h4 id="worked-exercise-99">Worked exercise 99</h4>
+<h4 id="b.tavi-98">99b.tavi</h4>
+<pre class="tavi"><code>import { meter, progress } from &quot;hqtui&quot;
+const s = await readText(&quot;Headline: &quot;)
+print(&quot;Budget&quot;, meter(s.length, 30))
+print(&quot;Word target&quot;, progress(s.words(), 4))</code></pre>
+<h4 id="run-in-the-terminal-197">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 99b.tavi --input &#39;Tavi ships today&#39;</code></pre>
+<h4 id="expected-output-197">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Budget                                                  53.33%  │
+│  █████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│  Word target                                                75%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-98">What to notice</h4>
+<p>The prompt goes to the terminal only when a person is typing. The
+Enter key adds no character to the total. Piped text can contain line
+endings.</p>
+<h3 id="compare-bytes-and-characters">100. Compare bytes and
+characters</h3>
+<p>A transport limits a message to 16 UTF-8 bytes. Display the submitted
+text and show how much of the allowance it uses. The sample contains a
+character outside ASCII.</p>
+<h4 id="a.tavi-99">100a.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+const s = await readText(&quot;Message: &quot;)
+print(&quot;Message&quot;, s)
+print(&quot;Wire size&quot;, meter(s.bytes().length, 16))</code></pre>
+<h4 id="run-in-the-terminal-198">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 100a.tavi --input &#39;café noir&#39;</code></pre>
+<h4 id="expected-output-198">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Message                                              café noir  │
+│  Wire size                                                62.5%  │
+│  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-99">Try it before turning the
+page</h4>
+<p>Compare character and byte usage against the same limit. Try plain
+ASCII and observe when both bars agree.</p>
+<h4 id="worked-exercise-100">Worked exercise 100</h4>
+<h4 id="b.tavi-99">100b.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+const s = await readText(&quot;Message: &quot;)
+print(&quot;Characters&quot;, meter(s.length, 16))
+print(&quot;Bytes&quot;, meter(s.bytes().length, 16))</code></pre>
+<h4 id="run-in-the-terminal-199">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 100b.tavi --input &#39;café noir&#39;</code></pre>
+<h4 id="expected-output-199">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Characters                                              56.25%  │
+│  ███████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+│  Bytes                                                    62.5%  │
+│  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-99">What to notice</h4>
+<p>The accented letter occupies two UTF-8 bytes. A code point count can
+understate the space required to transmit the text.</p>
+<h3 id="spot-an-overrun">101. Spot an overrun</h3>
+<p>The terminal has a fixed width. A bar fills at 100%, while its label
+can keep rising. Display the time spent on a request against a 200
+millisecond budget.</p>
+<h4 id="a.tavi-100">101a.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+const elapsed = 260
+print(&quot;Latency budget&quot;, meter(elapsed, 200))</code></pre>
+<h4 id="run-in-the-terminal-200">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 101a.tavi</code></pre>
+<h4 id="expected-output-200">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Latency budget                                            130%  │
+│  ██████████████████████████████████████████████████████████████  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-100">Try it before turning the
+page</h4>
+<p>Add the overrun in milliseconds. Then try a faster request and
+explain the sign of the difference.</p>
+<h4 id="worked-exercise-101">Worked exercise 101</h4>
+<h4 id="b.tavi-100">101b.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+const elapsed = 260
+const target = 200
+print(&quot;Delta in ms&quot;, elapsed - target)
+print(&quot;Latency budget&quot;, meter(elapsed, target))</code></pre>
+<h4 id="run-in-the-terminal-201">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 101b.tavi</code></pre>
+<h4 id="expected-output-201">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Delta in ms                                                 60  │
+│  Latency budget                                            130%  │
+│  ██████████████████████████████████████████████████████████████  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-100">What to notice</h4>
+<p>A positive delta is late and a negative delta is early. Give meter a
+positive capacity. With a zero denominator the dashboard displays
+n/a.</p>
+<h3 id="count-test-results">102. Count test results</h3>
+<p>A test runner emits one P for each pass and one F for each failure.
+Count each byte directly so spaces and line breaks in a saved report do
+not change the count.</p>
+<h4 id="a.tavi-101">102a.tavi</h4>
+<pre class="tavi"><code>import { progress } from &quot;hqtui&quot;
+const log = await readBytes()
+const ran = log.count(&quot;P&quot;) + log.count(&quot;F&quot;)
+print(&quot;Run complete&quot;, progress(ran, 8))</code></pre>
+<h4 id="run-in-the-terminal-202">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 102a.tavi --input PPFPPF</code></pre>
+<h4 id="expected-output-202">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Run complete                                               75%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-101">Try it before turning the
+page</h4>
+<p>Show how many tests passed out of the tests that finished. Use the
+actual total of recognized markers as the denominator.</p>
+<h4 id="worked-exercise-102">Worked exercise 102</h4>
+<h4 id="b.tavi-101">102b.tavi</h4>
+<pre class="tavi"><code>import { progress } from &quot;hqtui&quot;
+const log = await readBytes()
+const ok = log.count(&quot;P&quot;)
+const bad = log.count(&quot;F&quot;)
+print(&quot;Failed&quot;, bad)
+print(&quot;Passed&quot;, progress(ok, ok + bad))</code></pre>
+<h4 id="run-in-the-terminal-203">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 102b.tavi --input PPFPPF</code></pre>
+<h4 id="expected-output-203">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Failed                                                       2  │
+│  Passed                                                  66.67%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-101">What to notice</h4>
+<p>Separate completion from success. Six tests ran, but only four
+passed. In the terminal, use --input-file followed by a filename to read
+a saved report.</p>
+<h3 id="track-a-crawl-pass">103. Track a crawl pass</h3>
+<p>Combine the x402 quote helpers with an HQTUI meter. Estimate the cost
+of five days against a budget in cents. No payment or network request
+occurs.</p>
+<h4 id="a.tavi-102">103a.tavi</h4>
+<pre class="tavi"><code>import { meter } from &quot;hqtui&quot;
+import { passCents } from &quot;x402-gateway&quot;
+const cents = passCents(100, 5)
+print(&quot;Cost in cents&quot;, cents)
+print(&quot;Budget&quot;, meter(cents, 800))</code></pre>
+<h4 id="run-in-the-terminal-204">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 103a.tavi</code></pre>
+<h4 id="expected-output-204">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Cost in cents                                              500  │
+│  Budget                                                   62.5%  │
+│  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-102">Try it before turning the
+page</h4>
+<p>Display the USDC base units and compare the pass duration with a full
+week. Keep the day count in one place.</p>
+<h4 id="worked-exercise-103">Worked exercise 103</h4>
+<h4 id="b.tavi-102">103b.tavi</h4>
+<pre class="tavi"><code>import { progress } from &quot;hqtui&quot;
+import { passCents, usdcUnits, passMinutes } from &quot;x402-gateway&quot;
+const days = 5
+print(&quot;USDC units&quot;, usdcUnits(passCents(100, days)))
+print(&quot;Week&quot;, progress(passMinutes(days), passMinutes(7)))</code></pre>
+<h4 id="run-in-the-terminal-205">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 103b.tavi</code></pre>
+<h4 id="expected-output-205">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  USDC units                                             5000000  │
+│  Week                                                    71.43%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-102">What to notice</h4>
+<p>Costs and durations use different scales. Both widgets divide like
+units. Using minutes above and days below would inflate the time bar by
+a factor of 1440.</p>
+<h3 id="ship-a-terminal-binary">104. Ship a terminal binary</h3>
+<p>Use the same source for a terminal dashboard and a plain report. Run
+tavi run 104a.tavi --plain to inspect the percentage as a number. The
+normal build links HQTUI automatically.</p>
+<h4 id="a.tavi-103">104a.tavi</h4>
+<pre class="tavi"><code>import { progress } from &quot;hqtui&quot;
+print(&quot;Draft&quot;, progress(4, 10))</code></pre>
+<h4 id="run-in-the-terminal-206">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 104a.tavi</code></pre>
+<h4 id="expected-output-206">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Draft                                                      40%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────────────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="try-it-before-turning-the-page-103">Try it before turning the
+page</h4>
+<p>Build a small word goal tracker. Ask for a draft, display the word
+count and show progress toward ten words. Compile it to a standalone
+executable.</p>
+<h4 id="worked-exercise-104">Worked exercise 104</h4>
+<h4 id="b.tavi-103">104b.tavi</h4>
+<pre class="tavi"><code>import { progress } from &quot;hqtui&quot;
+const draft = await readText(&quot;Draft: &quot;)
+const count = draft.words()
+print(&quot;Words&quot;, count)
+print(&quot;Draft&quot;, progress(count, 10))</code></pre>
+<h4 id="run-in-the-terminal-207">Run in the terminal</h4>
+<pre class="sh"><code>tavi run 104b.tavi --input &#39;One line at a time&#39;</code></pre>
+<h4 id="expected-output-207">Expected output</h4>
+<pre class="text"><code>╭─ Tavi ─────────────────────────────────────────────────── HQTUI ─╮
+│                                                                  │
+│  Words                                                        5  │
+│  Draft                                                      50%  │
+│  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───────────────────────────────  │
+│                                                                  │
+╰──────────────────────────────────────────────────────────────────╯</code></pre>
+<h4 id="what-to-notice-103">What to notice</h4>
+<p>The last command creates out/app on Linux and macOS. Run it in a
+terminal to get the prompt. Recipients on a compatible system need
+neither the Tavi CLI nor Node.js. Rebuild for a different platform.</p>
+<pre class="sh"><code>tavi build 104b.tavi</code></pre>
+</body>
+</html>

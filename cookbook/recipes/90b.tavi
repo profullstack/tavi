@@ -1,0 +1,6 @@
+import { words, characters } from "text"
+
+const s = await readText()
+const minutesShown = 4 / 60
+print("WPM", words(s) / minutesShown)
+print("Characters", characters(s))

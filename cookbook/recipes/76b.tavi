@@ -1,0 +1,5 @@
+import { kilometers } from "units"
+
+const exact = kilometers(100)
+const rough = 100 * 1.6
+print("Error km", exact - rough)

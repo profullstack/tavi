@@ -1,0 +1,6 @@
+import { utf8Size, kibibytes } from "bytes"
+
+const s = await readText()
+const size = utf8Size(s)
+print("Payload KiB", kibibytes(250 * size))
+print("Queued KiB", kibibytes(250 * (size + 12)))

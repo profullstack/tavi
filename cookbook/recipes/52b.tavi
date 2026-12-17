@@ -1,0 +1,2 @@
+const mbps = 4 + 128 / 1000
+print("Segment MB", mbps * 6 / 8)

@@ -1,0 +1,6 @@
+import { utf8Size } from "bytes"
+import { words } from "text"
+
+const s = await readText()
+print("Words", words(s))
+print("Bytes", utf8Size(s))

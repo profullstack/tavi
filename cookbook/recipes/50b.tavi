@@ -1,0 +1,4 @@
+import { mebibytes } from "bytes"
+
+const frame = 3840 * 2160 * 4
+print("Two buffers MiB", mebibytes(frame * 2))

@@ -1,0 +1,3 @@
+const range = 112 - 92
+const gap = 100 - 98
+print("Range over gap", range / gap)

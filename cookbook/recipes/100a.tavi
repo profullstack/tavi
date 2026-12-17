@@ -1,0 +1,4 @@
+import { meter } from "hqtui"
+const s = await readText("Message: ")
+print("Message", s)
+print("Wire size", meter(s.bytes().length, 16))

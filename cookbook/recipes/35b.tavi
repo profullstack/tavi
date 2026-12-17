@@ -1,0 +1,4 @@
+import { hours, seconds } from "time"
+
+const intervals = hours(1) / seconds(15)
+print("Samples", intervals + 1)

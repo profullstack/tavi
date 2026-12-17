@@ -1,0 +1,5 @@
+import { square } from "math"
+import { mean } from "stats"
+
+const m = mean(2 + 4 + 6, 3)
+print("Variance", (square(2-m) + square(6-m)) / 3)

@@ -1,0 +1,4 @@
+import { celsius } from "units"
+
+print("Low C", celsius(32))
+print("High C", celsius(212))

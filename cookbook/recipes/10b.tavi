@@ -1,0 +1,4 @@
+const s = await readText()
+const encoded = s.bytes().length
+print("Code points", s.length)
+print("Extra bytes", encoded - s.length)

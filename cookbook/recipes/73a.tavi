@@ -1,0 +1,3 @@
+import { fahrenheit } from "units"
+
+print("Result", fahrenheit(25))

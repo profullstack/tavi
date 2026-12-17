@@ -1,0 +1,6 @@
+import { progress } from "hqtui"
+const log = await readBytes()
+const ok = log.count("P")
+const bad = log.count("F")
+print("Failed", bad)
+print("Passed", progress(ok, ok + bad))

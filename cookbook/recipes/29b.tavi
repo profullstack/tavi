@@ -1,0 +1,5 @@
+import { utf8Size } from "bytes"
+
+const s = await readText()
+const removed = s.bytes().count(13)
+print("Unix bytes", utf8Size(s) - removed)

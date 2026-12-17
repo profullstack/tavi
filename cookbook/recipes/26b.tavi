@@ -1,0 +1,5 @@
+import { utf8Size } from "bytes"
+
+const s = await readText()
+const occupied = utf8Size(s) + 1
+print("Left", 32 - occupied)

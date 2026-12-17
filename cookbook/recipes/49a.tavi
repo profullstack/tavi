@@ -1,0 +1,3 @@
+import { kibibytes } from "bytes"
+
+print("Result", kibibytes(15360))

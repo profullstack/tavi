@@ -1,0 +1,4 @@
+import { characters } from "text"
+
+const s = await readText()
+print("Result", characters(s))

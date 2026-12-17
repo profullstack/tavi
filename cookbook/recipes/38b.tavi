@@ -1,0 +1,2 @@
+const perWorker = 16 / 4
+print("Wall seconds", perWorker * 45 + 12)

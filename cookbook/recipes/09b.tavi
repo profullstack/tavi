@@ -1,0 +1,4 @@
+const s = await readText()
+const used = s.length
+print("Used", used)
+print("Remaining", 20 - used)

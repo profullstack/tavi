@@ -1,0 +1,5 @@
+import { meter } from "hqtui"
+const capacity = 24
+const used = 18
+print("Used", meter(used, capacity))
+print("Free", meter(capacity - used, capacity))

@@ -1,0 +1,3 @@
+import { triangleArea } from "geometry"
+
+print("Result", triangleArea(16, 12))

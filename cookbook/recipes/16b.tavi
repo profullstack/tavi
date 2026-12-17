@@ -1,0 +1,3 @@
+const s = await readText()
+print("Words", s.words())
+print("Bytes", s.bytes().length)

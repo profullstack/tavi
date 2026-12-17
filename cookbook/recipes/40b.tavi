@@ -1,0 +1,5 @@
+import { seconds, toSeconds } from "time"
+
+const ideal = 300 * seconds(2)
+print("Ideal seconds", toSeconds(ideal))
+print("Actual seconds", toSeconds(ideal + 300 * 40))

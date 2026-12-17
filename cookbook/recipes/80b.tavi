@@ -1,0 +1,4 @@
+import { rectangleArea } from "geometry"
+
+function meters(mm) { return mm * 50 / 1000 }
+print("Area", rectangleArea(meters(36), meters(24)))

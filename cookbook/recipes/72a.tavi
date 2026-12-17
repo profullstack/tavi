@@ -1,0 +1,3 @@
+import { square } from "math"
+
+print("Result", square(3) + square(4))

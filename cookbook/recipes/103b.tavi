@@ -1,0 +1,5 @@
+import { progress } from "hqtui"
+import { passCents, usdcUnits, passMinutes } from "x402-gateway"
+const days = 5
+print("USDC units", usdcUnits(passCents(100, days)))
+print("Week", progress(passMinutes(days), passMinutes(7)))

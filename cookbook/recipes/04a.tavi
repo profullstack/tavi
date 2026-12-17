@@ -1,0 +1,4 @@
+function fee(hours: number, rate: number): number {
+  return hours * rate
+}
+print("Quote", fee(12, 150))

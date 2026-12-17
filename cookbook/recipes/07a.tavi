@@ -1,0 +1,2 @@
+const secondsTotal = 17
+print("Seconds per file", secondsTotal / 4)

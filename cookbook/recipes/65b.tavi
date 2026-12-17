@@ -1,0 +1,4 @@
+import { rectangleArea } from "geometry"
+
+const pad = 12 * 2
+print("Inner area", rectangleArea(360-pad, 240-pad))

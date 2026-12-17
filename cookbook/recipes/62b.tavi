@@ -1,0 +1,4 @@
+import { square } from "math"
+
+const sumSq = square(-2) + square(0) + square(2)
+print("Sample variance", sumSq / (3 - 1))

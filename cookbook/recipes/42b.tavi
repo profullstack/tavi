@@ -1,0 +1,6 @@
+import { discount } from "percent"
+
+const sale = discount(160, 25)
+const saved = 160 - sale
+print("Saved", saved)
+print("Check", sale + saved)

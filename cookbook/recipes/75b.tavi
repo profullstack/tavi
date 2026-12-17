@@ -1,0 +1,4 @@
+import { miles } from "units"
+
+const legKm = 10 / 4
+print("Leg miles", miles(legKm))

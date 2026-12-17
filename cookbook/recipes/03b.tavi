@@ -1,0 +1,3 @@
+const stageMs = 3750
+const nextSec = 1.25
+print("Total ms", stageMs + nextSec * 1000)

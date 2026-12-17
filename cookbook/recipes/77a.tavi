@@ -1,0 +1,3 @@
+import { minutes, toSeconds } from "time"
+
+print("Result", toSeconds(minutes(26)) / 5)

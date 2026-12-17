@@ -1,0 +1,5 @@
+import { square } from "math"
+import { kilometers } from "units"
+
+const factor = kilometers(1)
+print("Square km", 4 * square(factor))

@@ -1,0 +1,2 @@
+const tuned = 12
+print("Required ms", tuned / 1.59)

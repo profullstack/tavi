@@ -1,0 +1,3 @@
+const each = 17 / 4
+print("Seconds", 12 * each)
+print("Files per minute", 60 / each)

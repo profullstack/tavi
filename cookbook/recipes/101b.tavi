@@ -1,0 +1,5 @@
+import { meter } from "hqtui"
+const elapsed = 260
+const target = 200
+print("Delta in ms", elapsed - target)
+print("Latency budget", meter(elapsed, target))

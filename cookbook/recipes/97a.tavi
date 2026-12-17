@@ -1,0 +1,2 @@
+import { meter } from "hqtui"
+print("Cache used", meter(18, 24))

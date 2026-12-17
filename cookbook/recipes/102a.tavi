@@ -1,0 +1,4 @@
+import { progress } from "hqtui"
+const log = await readBytes()
+const ran = log.count("P") + log.count("F")
+print("Run complete", progress(ran, 8))

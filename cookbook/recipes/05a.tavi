@@ -1,0 +1,3 @@
+function scale(n) { return n * 2 }
+function pixels(w, h) { return w * h }
+print("Pixels", pixels(scale(320), scale(180)))

@@ -1,0 +1,2 @@
+const ceiling = 318 / 1.59
+print("Margin ms", ceiling - 205)

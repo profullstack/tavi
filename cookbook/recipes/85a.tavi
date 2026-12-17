@@ -1,0 +1,3 @@
+const candidate = 10
+print("Simple ratio", 90 / candidate)
+print("Tuned ratio", 12 / candidate)

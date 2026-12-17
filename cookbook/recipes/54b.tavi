@@ -1,0 +1,2 @@
+const repairMiB = 18 * 64
+print("Repair GiB", repairMiB / 1024)

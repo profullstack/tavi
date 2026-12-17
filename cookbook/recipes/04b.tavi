@@ -1,0 +1,6 @@
+function fee(hours: number, rate: number) {
+  return hours * rate
+}
+const design = fee(8, 150)
+const review = fee(4, 120)
+print("Quote", design + review)

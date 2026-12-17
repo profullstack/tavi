@@ -1,0 +1,7 @@
+import { utf8Size } from "bytes"
+import { characters } from "text"
+
+const s = await readText()
+const size = utf8Size(s)
+const points = characters(s)
+print("Difference", size - points)

@@ -1,0 +1,3 @@
+import { square } from "math"
+
+print("Result", square(17 - 20))

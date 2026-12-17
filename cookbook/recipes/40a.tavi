@@ -1,0 +1,3 @@
+import { toSeconds } from "time"
+
+print("Result", toSeconds(40 * 300))

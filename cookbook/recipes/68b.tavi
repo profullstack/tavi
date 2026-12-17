@@ -1,0 +1,2 @@
+const height = 720 * 9 / 16
+print("Top margin", (480 - height) / 2)

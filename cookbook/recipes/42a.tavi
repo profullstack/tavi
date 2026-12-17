@@ -1,0 +1,3 @@
+import { discount } from "percent"
+
+print("Result", discount(160, 25))

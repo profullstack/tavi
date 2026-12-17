@@ -1,0 +1,5 @@
+import { percentOf } from "percent"
+
+const subtotal = 80
+const tip = percentOf(subtotal, 20)
+print("Per diner", (subtotal + tip) / 4)

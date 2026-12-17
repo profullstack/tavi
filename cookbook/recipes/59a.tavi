@@ -1,0 +1,3 @@
+import { weightedMean } from "stats"
+
+print("Result", weightedMean(12, 3, 20, 7))

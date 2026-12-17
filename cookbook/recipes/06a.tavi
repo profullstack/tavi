@@ -1,0 +1,3 @@
+const arrived = 19
+const finished = 26
+print("Change", arrived - finished)

@@ -1,0 +1,5 @@
+import { words, characters } from "text"
+
+const s = await readText()
+print("Words", words(s))
+print("Points", characters(s))

@@ -1,0 +1,6 @@
+import { utf8Size } from "bytes"
+import { characters } from "text"
+
+const s = await readText()
+print("Points", characters(s))
+print("Bytes", utf8Size(s))

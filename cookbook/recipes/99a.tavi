@@ -1,0 +1,4 @@
+import { meter } from "hqtui"
+const s = await readText("Headline: ")
+print("Characters", s.length)
+print("Budget", meter(s.length, 30))

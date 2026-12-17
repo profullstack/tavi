@@ -1,0 +1,4 @@
+import { miles } from "units"
+
+const distance = miles(5)
+print("Seconds per mile", 26 * 60 / distance)

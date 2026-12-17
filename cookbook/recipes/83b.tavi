@@ -1,0 +1,2 @@
+const bytes = 8 * 1048576
+print("GiB per second", bytes / 0.002 / 1073741824)

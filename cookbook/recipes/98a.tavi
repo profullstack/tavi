@@ -1,0 +1,5 @@
+import { progress } from "hqtui"
+const pages = 28
+const done = 21
+print("Left", pages - done)
+print("Rendered", progress(done, pages))

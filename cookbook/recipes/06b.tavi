@@ -1,0 +1,3 @@
+const delta = 19 - 26
+print("Change", delta)
+print("Remaining", 40 + delta)

@@ -1,0 +1,4 @@
+import { discount, percentChange } from "percent"
+
+const final = discount(discount(100, 20), 10)
+print("Reduction", -percentChange(100, final))

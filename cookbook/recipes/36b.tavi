@@ -1,0 +1,4 @@
+import { seconds } from "time"
+
+const frame = seconds(1) / 60
+print("Free ms", frame - 5 - 8)

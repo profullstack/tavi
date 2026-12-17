@@ -1,0 +1,4 @@
+import { kibibytes } from "bytes"
+
+print("KiB", kibibytes(15360))
+print("kB", 15360 / 1000)

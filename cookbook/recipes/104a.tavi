@@ -1,0 +1,2 @@
+import { progress } from "hqtui"
+print("Draft", progress(4, 10))

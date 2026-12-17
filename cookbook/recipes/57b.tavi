@@ -1,0 +1,4 @@
+import { mean } from "stats"
+
+const total = 465 + 80 + 85
+print("Mean ms", mean(total, 7))

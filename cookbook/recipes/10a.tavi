@@ -1,0 +1,2 @@
+const s = await readText()
+print("Result", s.bytes().length)

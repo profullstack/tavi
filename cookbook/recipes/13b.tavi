@@ -1,0 +1,4 @@
+const s = await readText()
+const gaps = s.bytes().count(" ")
+print("Shortcut", gaps + 1)
+print("Words", s.words())

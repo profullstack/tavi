@@ -1,0 +1,4 @@
+function pixels(w, h) { return w * h }
+const original = pixels(320, 180)
+const large = pixels(640, 360)
+print("Factor", large / original)

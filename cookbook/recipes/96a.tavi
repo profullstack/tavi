@@ -1,0 +1,4 @@
+import { lineBreaks } from "text"
+
+const s = await readText()
+print("Result", lineBreaks(s))

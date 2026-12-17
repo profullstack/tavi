@@ -1,0 +1,5 @@
+import { readingMinutes } from "text"
+
+const s = await readText()
+const spoken = readingMinutes(s, 150) * 60
+print("Seconds", spoken + 2)

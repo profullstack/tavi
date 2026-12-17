@@ -1,0 +1,3 @@
+import { nextMean } from "stats"
+
+print("Result", nextMean(24, 4, 34))

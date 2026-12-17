@@ -1,14 +1,14 @@
 import {modules} from './src/modules.mjs'
 import {createRemote} from './src/remote.mjs'
 const remote=createRemote()
-// Private assets are outside the public root. Only POST can return the book.
+// The download form uses POST. The Git release also includes the public cookbook.
 import http from 'node:http'
 import {readFile,mkdir} from 'node:fs/promises'
 import {resolve,extname} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 const root=resolve(process.env.PUBLIC_DIR||'out/site')
 const data=resolve(process.env.DATA_DIR||'out/private')
-const book=resolve(process.env.COOKBOOK||'private/Tavi-Cookbook.pdf')
+const book=resolve(process.env.COOKBOOK||'cookbook/Tavi-Cookbook.pdf')
 if([data,book].some(p=>p===root||p.startsWith(root+'/')))throw Error('Private files must live outside PUBLIC_DIR')
 process.umask(0o077)
 await mkdir(data,{recursive:true,mode:0o700})

@@ -1,0 +1,5 @@
+import { words, lineBreaks } from "text"
+
+const s = await readText()
+const rows = lineBreaks(s)
+print("Words per line", words(s) / rows)

@@ -1,0 +1,3 @@
+const separate = 10 * (300 + 100)
+const batched = 300 + 10 * 100
+print("Saved bytes", separate - batched)

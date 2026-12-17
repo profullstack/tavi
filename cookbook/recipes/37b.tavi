@@ -1,0 +1,4 @@
+import { minutes, toSeconds } from "time"
+
+const frames = toSeconds(minutes(2)) * 24
+print("Last index", frames - 1)

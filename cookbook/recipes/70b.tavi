@@ -1,0 +1,5 @@
+import { lerp } from "math"
+
+const t = 200 / 500
+print("X", lerp(20, 220, t))
+print("Y", lerp(90, 40, t))

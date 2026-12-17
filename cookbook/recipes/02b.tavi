@@ -1,0 +1,3 @@
+const perBox = 24
+const ready = (6 - 1) * perBox
+print("Shipped", ready - 4)

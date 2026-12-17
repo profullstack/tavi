@@ -1,0 +1,6 @@
+import { utf8Size } from "bytes"
+
+const s = await readText()
+const payload = utf8Size(s)
+print("Payload", payload)
+print("Framed", payload + 2)

@@ -1,0 +1,4 @@
+import { nextMean } from "stats"
+
+const first = nextMean(24, 4, 34)
+print("After six", nextMean(first, 5, 20))

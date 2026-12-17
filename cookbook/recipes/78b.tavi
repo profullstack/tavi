@@ -1,0 +1,4 @@
+import { lerp } from "math"
+
+const fraction = (350 - 200) / (800 - 200)
+print("Reading", lerp(-10, 30, fraction))

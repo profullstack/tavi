@@ -1,0 +1,3 @@
+const ratio = 159 / 100
+print("Faster percent", (ratio - 1) * 100)
+print("Time saved percent", 100 * 59 / 159)

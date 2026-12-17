@@ -1,0 +1,4 @@
+import { meter } from "hqtui"
+const s = await readText("Message: ")
+print("Characters", meter(s.length, 16))
+print("Bytes", meter(s.bytes().length, 16))

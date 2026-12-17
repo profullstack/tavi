@@ -1,0 +1,6 @@
+import { utf8Size } from "bytes"
+import { characters } from "text"
+
+const s = await readText()
+const extra = utf8Size(s) - characters(s)
+print("Continuation bytes", extra)

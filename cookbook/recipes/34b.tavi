@@ -1,0 +1,5 @@
+import { seconds, toSeconds } from "time"
+
+const waits = seconds(1 + 2 + 4)
+const work = 4 * 750
+print("Elapsed", toSeconds(waits + work))

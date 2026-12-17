@@ -1,0 +1,3 @@
+const cols = 4
+const usable = 1000 - 2 * 20
+print("Card width", (usable - (cols - 1) * 16) / cols)

@@ -1,0 +1,3 @@
+import { circleArea } from "geometry"
+
+print("Result", circleArea(40 / 2))

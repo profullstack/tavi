@@ -1,0 +1,3 @@
+import { percentChange } from "percent"
+
+print("Result", percentChange(250, 175))

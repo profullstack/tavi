@@ -1,0 +1,2 @@
+const b = await readBytes()
+print("Result", b.count("\n"))

@@ -1,0 +1,6 @@
+import { percentChange } from "percent"
+
+const old = 100 * 45 / 900
+const next = 100 * 60 / 1000
+print("Points", next - old)
+print("Relative percent", percentChange(old, next))

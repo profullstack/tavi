@@ -1,0 +1,5 @@
+import { circleArea } from "geometry"
+
+const disk = circleArea(20)
+const hole = circleArea(12)
+print("Ring area", disk - hole)

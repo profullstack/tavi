@@ -1,0 +1,4 @@
+import { square } from "math"
+import { kilometers } from "units"
+
+print("Result", square(kilometers(2)))

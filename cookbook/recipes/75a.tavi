@@ -1,0 +1,3 @@
+import { kilometers } from "units"
+
+print("Result", kilometers(5))

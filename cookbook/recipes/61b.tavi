@@ -1,0 +1,5 @@
+import { square } from "math"
+import { mean } from "stats"
+
+const total = square(-3) + square(3) + square(0)
+print("MSE", mean(total, 3))

@@ -10,5 +10,6 @@ __pycache__/
 private/
 *.sqlite*
 *.pdf
+!cookbook/Tavi-Cookbook.pdf
 *.pem
 .tavi/

@@ -1,0 +1,4 @@
+const total = 92
+const done = 65
+const pending = total - done
+print("Pending", pending)
