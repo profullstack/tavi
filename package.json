@@ -1,1 +1,1 @@
-{"name":"tavi-prototype","private":true,"type":"module","version":"0.2.2","bin":{"tavi":"./tavi"},"scripts":{"test":"node test.mjs","bench":"python3 bench/run.py"}}
+{"name":"tavi-prototype","private":true,"type":"module","version":"0.2.3","bin":{"tavi":"./tavi"},"scripts":{"test":"node test.mjs","bench":"python3 bench/run.py"}}

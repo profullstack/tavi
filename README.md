@@ -28,6 +28,55 @@ Run `tavi test` for the bundled tests or `tavi bench` for the scan benchmarks. T
 
 Run tavi upgrade from any directory. It downloads the release checksums over HTTPS and uses the installed shell installer to verify the new archive before switching the command. If the command only prints usage, rerun the installer above once.
 
+## Start a CLI or MCP project
+
+Use Tavi 0.2.3 or newer. Both starters are bundled and work offline. Each creates a fresh directory with main.tavi, a pinned tavi.json, a README and a .gitignore. Existing directories are left untouched.
+
+### Build a native CLI
+
+~~~sh
+tavi new cli my-cli
+cd my-cli
+tavi run main.tavi -- Hello Tavi
+tavi build main.tavi
+./out/app --help
+./out/app Hello Tavi
+~~~
+
+~~~tavi
+import { readArgs, inputBytes } from "cli"
+
+const text = await readArgs("Text: ")
+print("Words", text.words())
+print("Bytes", inputBytes(text))
+~~~
+
+Expect 2 words and 10 bytes. The executable joins positional arguments with single spaces. Use --input for one literal value, --file PATH for a file, or -- before leading dashes. With no arguments it reads stdin, prompting when interactive. Use tavi -m cli Hello Tavi to try the example directly. Building requires a C11 compiler. The binary runs without Tavi or Node.js.
+
+### Serve your own MCP tools
+
+~~~sh
+tavi new mcp my-tools
+cd my-tools
+tavi mcp main.tavi --list
+tavi mcp main.tavi --call count_words --input "Hello Tavi"
+tavi mcp main.tavi
+~~~
+
+~~~tavi
+import { tool, requestBytes } from "mcp"
+
+const text = await readText()
+tool("count_words", "Count words in the supplied text.", text.words())
+tool("count_bytes", "Measure the UTF-8 size in bytes.", requestBytes(text))
+~~~
+
+The last command starts a local stdio server. It waits for JSON-RPC messages until stdin closes. For a client that accepts mcpServers, copy the entry from the generated mcp.json. It points to the absolute path to main.tavi. Update it after moving the project. The client must find tavi on its PATH. Run tavi mcp without a filename to expose the built-in compiler tools instead.
+
+The server evaluates the program with WebAssembly and returns the selected result as text. Each declaration exposes one tool with its own name and description. Programs that read input accept one string named input, up to 65,536 UTF-16 code units. Constant programs accept an empty object. Only declared tools are exposed. Ordinary builds and the Playground display all results. This starter uses Node.js and stdio, with no public HTTP listener.
+
+To add either library to an existing project, run tavi install cli mcp. To test the generated MCP starter with the optional Python MCP SDK installed, run python3 scripts/integration/mcp-client.py my-tools/mcp.json from a source checkout with the matching tavi on PATH.
+
 ## Ask for input
 
 Save this as echo.tavi and run tavi run echo.tavi. Type a line and press Enter.
@@ -130,7 +179,7 @@ node web-test.mjs
 
 ## Bundled modules
 
-[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time, units, hqtui and x402-gateway. Named imports work offline on all targets.
+[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, cli, geometry, math, mcp, percent, stats, text, time, units, hqtui and x402-gateway. Named imports work offline on all targets.
 
 ```js
 import { percentOf } from "percent"
@@ -171,7 +220,7 @@ The ZIP includes generated projects under generated/. The Apple and Android proj
 
 - Use const, optional annotations, simple functions with a single return expression, +, -, *, / and parentheses. Arguments and return types can be inferred at each call. Unused function bodies are parsed but checked on use. Functions cannot capture globals or recurse.
 - number means a 64-bit float. Use double-quoted JSON strings for print labels and one-byte count literals. Print accepts a number or a text value with an optional label. Up to 64 outputs.
-- One top-level await readText() or await readBytes() binds the host input. The browser host awaits input. Interactive readText prompts for one line and drops its line ending. Pipes, files and readBytes read to EOF. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
+- One top-level await readText(), await readArgs() or await readBytes() binds the host input. The browser host awaits input. Interactive readText prompts for one line and drops its line ending. Pipes, files and readBytes read to EOF. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
 - string assumes valid UTF-8. Its length counts Unicode code points, not grapheme clusters or JS UTF-16 units. words() separates on ASCII space and bytes 9 through 13. bytes() views the UTF-8 bytes. For arbitrary binary stdin use readBytes(). A byte buffer supports length and count(0) through count(255). Line breaks count LF bytes, including a trailing LF.
 - No arbitrary JS, third-party imports, mutation, loops, collections, user-defined types or garbage collector. The native CLI buffers the whole input. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
 

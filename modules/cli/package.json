@@ -1,0 +1,8 @@
+{
+  "name": "cli",
+  "version": "0.1.0",
+  "description": "Build a native command with positional arguments, files, pipes, prompts and --help. Start with tavi new cli my-cli.",
+  "builtins": ["readArgs"],
+  "input": "Hello Tavi",
+  "expected": [2,10]
+}

@@ -6,6 +6,7 @@ const catalog = readdirSync('modules',{withFileTypes:true}).filter(e=>e.isDirect
   if(meta.name!==name || !/^[a-z][a-z0-9-]*$/.test(name) || !/^\d+\.\d+\.\d+$/.test(meta.version)) throw Error('Invalid module '+name)
   const source=read('index.tavi')
   const exports=[...source.matchAll(/^function (\w+)\(/gm)].map(m=>m[1])
+  exports.push(...(meta.builtins??[]))
   return {...meta,exports,source,example:read('example.tavi')}
 }).sort((a,b)=>a.name.localeCompare(b.name))
 const file='src/modules.mjs'

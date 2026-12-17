@@ -1,5 +1,6 @@
 // Local stdio only. Evaluate through the import-free WebAssembly target.
 import {createInterface} from 'node:readline'
+import {compileProject} from './packages.mjs'
 import {compile} from './compiler.mjs'
 import {wasm} from './wasm.mjs'
 const tools=['check','run'].map(action=>({
@@ -7,7 +8,7 @@ const tools=['check','run'].map(action=>({
   inputSchema:{type:'object',properties:{source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
 export function dispatch(method,params={}){
-  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.2.2'}}
+  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.2.3'}}
   if(method==='ping')return {}
   if(method==='tools/list')return {tools}
   if(method!=='tools/call')return null
@@ -19,23 +20,78 @@ export function dispatch(method,params={}){
     const module=new WebAssembly.Module(wasm(ir))
     let text='OK'
     if(params.name==='tavi_run'){
-      const data=Buffer.from(input)
-      const app=new WebAssembly.Instance(module).exports
-      if(data.length>64512)app.memory.grow(Math.ceil(data.length/65536))
-      new Uint8Array(app.memory.buffer,1024).set(data)
-      app.evaluate(data.length)
-      const values=new Float64Array(app.memory.buffer,0,ir.outputs.length)
-      text=ir.outputs.map(({label,ref},i)=>(label?label+': ':'')+(ref.type==='string'?input:values[i])).join('\n')
+      const values=evaluate(module,ir,input)
+      text=ir.outputs.map(({label},i)=>(label?label+': ':'')+values[i]).join('\n')
     }
     return {content:[{type:'text',text}]}
   }catch(e){return {isError:true,content:[{type:'text',text:e.message}]}}
 }
-export async function serve(){
+function evaluate(module,ir,input){
+  const app=new WebAssembly.Instance(module).exports
+  const data=Buffer.from(input)
+  if(data.length>64512)app.memory.grow(Math.ceil((data.length-64512)/65536))
+  new Uint8Array(app.memory.buffer,1024).set(data)
+  app.evaluate(data.length)
+  const values=new Float64Array(app.memory.buffer,0,ir.outputs.length)
+  return ir.outputs.map(({ref},i)=>ref.type==='string'?input:values[i])
+}
+
+function program(file){
+  const ir=compileProject(file)
+  const module=new WebAssembly.Module(wasm(ir))
+  const exposed=new Map()
+  ir.outputs.forEach((o,index)=>{
+    if(o.tool)exposed.set(o.label,{index,description:o.description})
+  })
+  if(!exposed.size)throw Error('Add a tool declaration from the mcp module')
+  const inputSchema=ir.input?{type:'object',properties:{input:{type:'string',maxLength:65536}},required:['input'],additionalProperties:false}
+    :{type:'object',properties:{},additionalProperties:false}
+  const catalog=Array.from(exposed,([name,{description}])=>({name,description,inputSchema}))
+  return (method,params={})=>{
+    if(method==='tools/list')return {tools:catalog}
+    if(method!=='tools/call')return dispatch(method,params)
+    try{
+      const entry=exposed.get(params.name)
+      if(!entry)throw Error('Unknown tool')
+      const a=params.arguments??{}
+      if(typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>k!=='input'||!ir.input))throw Error('Unexpected arguments')
+      if(ir.input&&(typeof a.input!=='string'||a.input.length>65536))throw Error('Expected input text up to 65536 characters')
+      const value=evaluate(module,ir,a.input??'')[entry.index]
+      return {content:[{type:'text',text:String(value)}]}
+    }catch(e){return {isError:true,content:[{type:'text',text:e.message}]}}
+  }
+}
+
+export async function serve(file,args=[]){
+  if(file==='--help'){console.log('tavi mcp [FILE.tavi [--list | --call NAME [--input TEXT]]]');return}
+  const handle=file?program(file):dispatch
+  if(args.length){
+    if(args[0]==='--list'&&args.length===1){
+      console.log(JSON.stringify(handle('tools/list').tools,null,2))
+      return
+    }
+    if(args[0]==='--call'&&(args.length===2||(args.length===4&&args[2]==='--input'))){
+      const result=handle('tools/call',{name:args[1],arguments:args.length===4?{input:args[3]}:{}})
+      if(result.isError)throw Error(result.content[0].text)
+      console.log(result.content[0].text)
+      return
+    }
+    throw Error('See tavi mcp --help')
+  }
   for await (const line of createInterface({input:process.stdin})){
+    const send=(id,body)=>console.log(JSON.stringify({jsonrpc:'2.0',id,...body}))
+    const error=(id,code,message)=>send(id,{error:{code,message}})
     let request
-    try{request=JSON.parse(line)}catch{console.log(JSON.stringify({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}}));continue}
-    if(request?.id===undefined)continue
-    const result=dispatch(request.method,request.params??{})
-    console.log(JSON.stringify({jsonrpc:'2.0',id:request.id,...(result?{result}:{error:{code:-32601,message:'Unknown method'}})}))
+    try{request=JSON.parse(line)}catch{error(null,-32700,'Parse error');continue}
+    if(request?.jsonrpc!=='2.0'||typeof request.method!=='string'){
+      error(null,-32600,'Invalid request');continue
+    }
+    if(request.id===undefined)continue
+    if(request.params!==undefined&&(!request.params||typeof request.params!=='object'||Array.isArray(request.params))){
+      error(request.id,-32602,'Invalid params');continue
+    }
+    const result=handle(request.method,request.params??{})
+    if(result)send(request.id,{result})
+    else error(request.id,-32601,'Unknown method')
   }
 }

@@ -1,0 +1,5 @@
+// readArgs(prompt) reads positional arguments, a file, a pipe or one interactive line.
+// The native CLI supplies this function. In a browser it reads the Input field.
+function inputBytes(text: string): number {
+  return text.bytes().length
+}

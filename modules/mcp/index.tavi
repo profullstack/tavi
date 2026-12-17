@@ -1,0 +1,5 @@
+// tool(name, description, value) exposes a result as an MCP tool over stdio.
+// Use tavi mcp main.tavi to serve it or tavi run to inspect the results.
+function requestBytes(text: string): number {
+  return text.bytes().length
+}

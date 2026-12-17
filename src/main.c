@@ -1,6 +1,7 @@
 #include "kernel.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #ifdef _WIN32
 #include <io.h>
 #include <fcntl.h>
@@ -12,19 +13,58 @@
 #ifdef TAVI_HQTUI
 int tavi_dashboard(const uint8_t *,size_t,const double *);
 #endif
-int main(void) {
+#if TAVI_CLI
+static void usage(FILE *dest,const char *name) {
+    fprintf(dest,"Usage: %s [--] [TEXT ...]\n       %s --file PATH | --input TEXT\n",name,name);
+    fputs("Without arguments, read stdin or prompt for one line. Use -- before a literal dash.\n",dest);
+    fputs("Options: -h, --help   -V, --version   -f, --file PATH   --input TEXT\n",dest);
+}
+#endif
+int main(int argc,char **argv) {
     uint8_t *p = NULL;
     size_t n=0, cap=0;
 #if TAVI_INPUT
 #ifdef _WIN32
     _setmode(_fileno(stdin), _O_BINARY);
 #endif
+    FILE *source=stdin;
+#if TAVI_CLI
+    if(argc>1){
+        const char *flag=argv[1];
+        if(!strcmp(flag,"--help")||!strcmp(flag,"-h")){usage(stdout,argv[0]);return 0;}
+        if(!strcmp(flag,"--version")||!strcmp(flag,"-V")){puts("Built with Tavi " TAVI_VERSION);return 0;}
+        if(!strcmp(flag,"--file")||!strcmp(flag,"-f")||!strcmp(flag,"--input-file")){
+            if(argc!=3){usage(stderr,argv[0]);return 2;}
+            if(strcmp(argv[2],"-")){
+                source=fopen(argv[2],"rb");
+                if(!source){perror(argv[2]);return 1;}
+            }
+        }else{
+            int start=1;
+            if(!strcmp(flag,"--input")){
+                if(argc!=3){usage(stderr,argv[0]);return 2;}
+                start=2;
+            }else if(!strcmp(flag,"--"))start=2;
+            else if(flag[0]=='-'){usage(stderr,argv[0]);return 2;}
+            for(int j=start;j<argc;j++)cap+=strlen(argv[j])+1;
+            p=malloc(cap?cap:1);
+            if(!p)return 2;
+            for(int j=start;j<argc;j++){
+                size_t len=strlen(argv[j]);
+                if(j!=start)p[n++]=' ';
+                memcpy(p+n,argv[j],len);
+                n+=len;
+            }
+            source=NULL;
+        }
+    }
+#endif
     int interactive=0;
 #if TAVI_TEXT
-    interactive=TAVI_TTY;
+    interactive=source==stdin && TAVI_TTY;
     if(interactive){ fputs(tavi_prompt(),stderr); fflush(stderr); }
 #endif
-    for (;;) {
+    while (source) {
         if (cap==n) {
             if (cap>SIZE_MAX/2) { free(p); return 2; }
             cap=cap?cap*2:65536;
@@ -41,11 +81,12 @@ int main(void) {
             p[n++]=(uint8_t)c;
             continue;
         }
-        size_t got=fread(p+n,1,cap-n,stdin);
+        size_t got=fread(p+n,1,cap-n,source);
         if (!got) break;
         n+=got;
     }
-    if (ferror(stdin)) { perror("stdin"); free(p); return 1; }
+    if(source && ferror(source)){perror("read");free(p);return 1;}
+    if(source && source!=stdin)fclose(source);
 #endif
     double out[64];
     tavi_eval(p,n,out);

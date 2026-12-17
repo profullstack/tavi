@@ -18,6 +18,25 @@ export const modules = [
     "example": "import { utf8Size, kibibytes } from \"bytes\"\n\nconst message = await readText()\nprint(\"UTF-8 bytes\", utf8Size(message))\nprint(\"KiB\", kibibytes(2048))\n"
   },
   {
+    "name": "cli",
+    "version": "0.1.0",
+    "description": "Build a native command with positional arguments, files, pipes, prompts and --help. Start with tavi new cli my-cli.",
+    "builtins": [
+      "readArgs"
+    ],
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      10
+    ],
+    "exports": [
+      "inputBytes",
+      "readArgs"
+    ],
+    "source": "// readArgs(prompt) reads positional arguments, a file, a pipe or one interactive line.\n// The native CLI supplies this function. In a browser it reads the Input field.\nfunction inputBytes(text: string): number {\n  return text.bytes().length\n}\n",
+    "example": "import { readArgs, inputBytes } from \"cli\"\n\nconst text = await readArgs(\"Text: \")\nprint(\"Words\", text.words())\nprint(\"Bytes\", inputBytes(text))\n"
+  },
+  {
     "name": "geometry",
     "version": "0.1.0",
     "description": "Find the area of circles, rectangles and triangles.",
@@ -67,6 +86,25 @@ export const modules = [
     ],
     "source": "function square(x: number): number {\n  return x * x\n}\n\nfunction cube(x: number): number {\n  return x * x * x\n}\n\nfunction lerp(start: number, end: number, fraction: number): number {\n  return start + (end - start) * fraction\n}\n",
     "example": "import { square, lerp } from \"math\"\n\nprint(\"Square\", square(12))\nprint(\"Quarter point\", lerp(10, 30, 0.25))\n"
+  },
+  {
+    "name": "mcp",
+    "version": "0.1.0",
+    "description": "Expose named Tavi results as local MCP tools with JSON schemas over stdio. Start with tavi new mcp my-tools.",
+    "builtins": [
+      "tool"
+    ],
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      10
+    ],
+    "exports": [
+      "requestBytes",
+      "tool"
+    ],
+    "source": "// tool(name, description, value) exposes a result as an MCP tool over stdio.\n// Use tavi mcp main.tavi to serve it or tavi run to inspect the results.\nfunction requestBytes(text: string): number {\n  return text.bytes().length\n}\n",
+    "example": "import { tool, requestBytes } from \"mcp\"\n\nconst text = await readText()\ntool(\"count_words\", \"Count words in the supplied text.\", text.words())\ntool(\"count_bytes\", \"Measure the UTF-8 size in bytes.\", requestBytes(text))\n"
   },
   {
     "name": "percent",

@@ -1,0 +1,5 @@
+import { tool, requestBytes } from "mcp"
+
+const text = await readText()
+tool("count_words", "Count words in the supplied text.", text.words())
+tool("count_bytes", "Measure the UTF-8 size in bytes.", requestBytes(text))

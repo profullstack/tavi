@@ -136,3 +136,4 @@ for(const key of ['HQTUI','Character budget','67.5%','50%','█'])assert.ok(dash
 assert.ok(!dash.includes('\x1b'))
 console.log('PASS • readText, text printing, native HQTUI and MCP')
 await import('./scripts/http-test.mjs')
+await import('./scripts/starters-test.mjs')

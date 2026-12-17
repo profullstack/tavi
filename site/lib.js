@@ -22,6 +22,12 @@ for(const m of modules){
   child(details,'pre',m.example.trim())
   child(details,'pre',m.source.trim())
   child(details,'a','View .tavi source').href='/modules/'+m.name+'.tavi'
+  if(m.name==='cli'||m.name==='mcp'){
+    const guide=child(card,'details')
+    child(guide,'summary','Create a starter project')
+    child(guide,'pre',m.name==='cli'?'tavi new cli my-cli\ntavi run my-cli/main.tavi -- Hello Tavi\ntavi build my-cli/main.tavi':'tavi new mcp my-tools\ntavi mcp my-tools/main.tavi --list\ntavi mcp my-tools/main.tavi --call count_words --input "Hello Tavi"')
+    child(guide,'p',m.name==='cli'?'Run the compiled program with ./out/app --help.':'Your generated mcp.json contains the local stdio client configuration.')
+  }
   if(m.name==='hqtui'){
     const guide=child(card,'details')
     child(guide,'summary','Run the native dashboard')

@@ -1,0 +1,8 @@
+{
+  "name": "mcp",
+  "version": "0.1.0",
+  "description": "Expose named Tavi results as local MCP tools with JSON schemas over stdio. Start with tavi new mcp my-tools.",
+  "builtins": ["tool"],
+  "input": "Hello Tavi",
+  "expected": [2,10]
+}

@@ -1,0 +1,5 @@
+import { readArgs, inputBytes } from "cli"
+
+const text = await readArgs("Text: ")
+print("Words", text.words())
+print("Bytes", inputBytes(text))

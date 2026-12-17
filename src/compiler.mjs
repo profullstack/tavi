@@ -84,11 +84,12 @@ function parse(source, pins, library=false, lookup) {
     let node
     if (take('await')) {
       const key=name()
-      if (!['readText','readBytes'].includes(key)) fail('Await readText() or readBytes()',at)
+      if(key==='readArgs' && functions.get(key)?.package!=='cli')fail('Import readArgs from "cli" first',at)
+      if(!['readText','readBytes','readArgs'].includes(key))fail('Await readText(), readBytes() or readArgs()',at)
       need('(')
-      const prompt=key==='readText'&&peek().startsWith('"')?literal():null
+      const prompt=key!=='readBytes'&&peek().startsWith('"')?literal():null
       need(')')
-      node={at,op:'input',prompt,type:key==='readText'?'string':'bytes'}
+      node={at,op:'input',prompt,cli:key==='readArgs',type:key==='readBytes'?'bytes':'string'}
     } else node=expr()
     take(';')
     return {at,key,type,node}
@@ -107,6 +108,7 @@ function parse(source, pins, library=false, lookup) {
       if(pkg.version && Object.hasOwn(pins,spec) && pins[spec]!==pkg.version)
         fail(spec+' is pinned to '+pins[spec]+', bundled version is '+pkg.version,at)
       const exports=parse(pkg.source,{},true).functions
+      for(const name of pkg.builtins??[])exports.set(name,{builtin:true})
       for(const key of names){
         if(!exports.has(key)) fail(spec+' exports '+pkg.exports.join(', '),at)
         if(functions.has(key)) fail('Duplicate function '+key,at)
@@ -125,6 +127,19 @@ function parse(source, pins, library=false, lookup) {
       functions.set(key,{params,type,node})
     } else if (library) fail('Packages may only declare functions')
     else if (take('const')) statements.push(binding())
+    else if (take('tool')) {
+      if(functions.get('tool')?.package!=='mcp')fail('Import tool from "mcp" first',at)
+      need('(')
+      const label=literal()
+      if(!/^[a-zA-Z0-9_.-]{1,64}$/.test(label))fail('Invalid MCP tool name',at)
+      if(statements.some(s=>s.tool&&s.label===label))fail('Duplicate MCP tool '+label,at)
+      need(',')
+      const description=literal()
+      if(!description.trim())fail('Describe what the tool does',at)
+      need(',')
+      statements.push({at,label,description,tool:true,node:expr()})
+      need(')')
+    }
     else if (take('print')) {
       need('(')
       const label=peek().startsWith('"') ? literal() : ''
@@ -155,7 +170,7 @@ export function inspectModule(source) {
 export function compile(source,pins={},lookup) {
   const {functions,statements,fail}=parse(source,pins,false,lookup)
   const code=[], outputs=[], globals=new Map(), active=new Set()
-  let input=null,prompt=null,inputName=null
+  let input=null,prompt=null,inputName=null,cli=false
   function add(op,args=[],v=0,type='number') {
     if (code.length>=4096) fail('Program too large')
     const r={id:code.length,op,args,v,type}
@@ -175,6 +190,7 @@ export function compile(source,pins={},lookup) {
       if (input) fail('Read input once and reuse the value',at)
       input=n.type
       prompt=n.prompt
+      cli=n.cli
       return add('input',[],0,input)
     }
     if (op==='ref') return env.get(key)??fail('Unknown name '+key,at)
@@ -190,6 +206,7 @@ export function compile(source,pins={},lookup) {
     const args=n.args.map(a=>lower(a,env,origin))
     if (op==='call') {
       const f=functions.get(key)
+      if(f?.builtin)fail(key==='tool'?'Use tool as a top-level statement':'Use await readArgs() in a const binding',at)
       if (!f) fail('Unknown function '+key,at)
       if (active.has(key)) fail('Recursive calls are not supported yet',at)
       if (f.params.length!==args.length) fail(key+' expects '+f.params.length+' arguments',at)
@@ -208,7 +225,7 @@ export function compile(source,pins={},lookup) {
       if(r.type==='bytes')fail('Print a number or text. For bytes, try .length',s.at)
       const fn=s.node.op==='call'&&functions.get(s.node.key)
       const widget=fn?.package==='hqtui'?s.node.key:null
-      outputs.push({label:s.label,ref:r,widget})
+      outputs.push({label:s.label,ref:r,widget,tool:s.tool,description:s.description})
     }
     else {
       if (globals.has(s.key)) fail('Duplicate const '+s.key,s.at)
@@ -218,5 +235,5 @@ export function compile(source,pins={},lookup) {
   }
   if (!outputs.length && !input) fail('Add a print statement')
   if (outputs.length>64) fail('Use up to 64 print statements')
-  return {code,input,outputs,prompt,inputName}
+  return {code,input,outputs,prompt,inputName,cli}
 }
