@@ -1,0 +1,19 @@
+import {readFileSync} from 'node:fs'
+const literal=s=>'"'+Array.from(Buffer.from(s),b=>'\\'+b.toString(8).padStart(3,'0')).join('')+'"'
+export function native(ir) {
+  const lines=[readFileSync(new URL('runtime.c',import.meta.url),'utf8'),
+    'int tavi_fields(void) { return '+ir.outputs.length+'; }',
+    'const char *tavi_label(int i) {',
+    '  static const char *names[] = {'+ir.outputs.map(o=>literal(o.label)).join(', ')+'};',
+    '  return i>=0 && i<tavi_fields()?names[i]:"";','}',
+    'void tavi_eval(const uint8_t *p, size_t n, double *out) {']
+  for (const r of ir.code) {
+    if(r.type!=='number') continue
+    const expr = r.op==='num'?String(r.v):r.op==='size'?'n':
+      r.op==='count'?'count(p,n,'+r.v+')':
+      r.args.length===2?'v'+r.args[0].id+' '+r.op+' v'+r.args[1].id:r.op+'(p,n)'
+    lines.push('  const double v'+r.id+' = '+expr+';')
+  }
+  ir.outputs.forEach((o,j)=>lines.push('  out['+j+'] = v'+o.ref.id+';'))
+  return lines.join('\n')+'\n}\n'
+}

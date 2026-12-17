@@ -1,0 +1,6 @@
+function total(price: number, quantity: number) {
+  return price * quantity
+}
+
+const hourlyRate = 150
+print("Weekly pay", total(hourlyRate, 40))

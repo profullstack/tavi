@@ -1,0 +1,10 @@
+function lineBreaks(text: string): number {
+  return text.bytes().count("\n")
+}
+
+const text = await readText()
+
+print("Words", text.words())
+print("Characters", text.length)
+print("Line breaks", lineBreaks(text))
+print("Bytes", text.bytes().length)

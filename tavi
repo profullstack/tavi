@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+import {compile} from './src/compiler.mjs'
+import {native} from './src/native.mjs'
+import {wasm} from './src/wasm.mjs'
+import {readFileSync,writeFileSync,cpSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {join,resolve,basename} from 'node:path'
+import {spawnSync} from 'node:child_process'
+import {tmpdir} from 'node:os'
+const root=fileURLToPath(new URL('.',import.meta.url))
+const [command,file,...args]=process.argv.slice(2)
+function build(out,ir){
+  mkdirSync(out,{recursive:true})
+  const c=native(ir)
+  writeFileSync(join(out,'kernel.c'),c)
+  cpSync(join(root,'src/kernel.h'),join(out,'kernel.h'))
+  const exe=join(out,process.platform==='win32'?'app.exe':'app')
+  const flags=['-std=c11','-O3','-ffp-contract=off','-DTAVI_INPUT='+Number(!!ir.input),'-I',out,join(out,'kernel.c'),join(root,'src/main.c'),'-o',exe]
+  if(args.includes('--static')) flags.push('-static')
+  if(args.includes('--native')) flags.push('-march=native')
+  const cc=spawnSync(process.env.CC||'cc',flags,{stdio:'inherit'})
+  if(cc.status!==0)throw Error(cc.error?.message||'Native build failed')
+  return exe
+}
+function web(out,ir){
+  const dest=join(out,'web')
+  cpSync(join(root,'templates/web'),dest,{recursive:true})
+  const config={labels:ir.outputs.map(x=>x.label||'Result'),input:ir.input,title:basename(file,'.tavi').replaceAll('-',' ').replace(/^./,s=>s.toUpperCase())}
+  writeFileSync(join(dest,'app.json'),JSON.stringify(config))
+  writeFileSync(join(dest,'app.wasm'),wasm(ir))
+}
+function main(){
+  if(!['run','check','build','web','export'].includes(command)||!file){
+    console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
+    process.exitCode=command==='--help'?0:1
+    return
+  }
+  const ir=compile(readFileSync(file,'utf8'))
+  const dest=resolve(args.includes('--out')?args[args.indexOf('--out')+1]:'out')
+  if(command==='check'){ wasm(ir); console.log('OK '+file);return }
+  if(command==='run'){
+    const tmp=mkdtempSync(join(tmpdir(),'tavi-'))
+    try{ process.exitCode=spawnSync(build(tmp,ir),[],{stdio:'inherit'}).status??1 }
+    finally{rmSync(tmp,{recursive:true,force:true})}
+    return
+  }
+  if(command!=='web') console.log(build(dest,ir))
+  if(command==='web'||command==='export') web(dest,ir)
+  if(command==='export'){
+    for(const target of ['desktop','apple','android']){
+      const dir=join(dest,target)
+      cpSync(join(root,'templates',target),dir,{recursive:true})
+      const engine=target==='android'?join(dir,'app/src/main'):dir
+      for(const name of ['kernel.c','kernel.h']) cpSync(join(dest,name),join(engine,name))
+    }
+  }
+}
+try {main()}catch(e){console.error((file??'tavi')+':'+e.message);process.exitCode=1}

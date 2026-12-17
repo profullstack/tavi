@@ -1,0 +1,170 @@
+// Small recursive-descent parser. The IR holds typed, immutable values.
+// No source text is evaluated or spliced into generated identifiers.
+export function compile(source) {
+  const tokens = [...source.matchAll(/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|[A-Za-z_]\w*|\d+(?:\.\d+)?|./g)]
+    .filter(([s]) => !/^\s|^\/\//.test(s))
+  tokens.push(Object.assign(['<end>'], {index:source.length}))
+  const functions = new Map(), statements = []
+  let i = 0
+  const peek = () => tokens[i][0]
+  const take = s => peek() === s && (++i > 0)
+  function fail(msg, at=i) {
+    const lines = source.slice(0,tokens[at].index).split('\n')
+    throw Error(lines.length+':'+(lines.at(-1).length+1)+'  '+msg)
+  }
+  function need(s) { if (!take(s)) fail('Expected '+s+', found '+peek()) }
+  function name() {
+    if (!/^[A-Za-z_]\w*$/.test(peek()) || ['const','function','return','await','async'].includes(peek())) fail('Expected a name')
+    return tokens[i++][0]
+  }
+  function literal() {
+    if (!peek().startsWith('"')) fail('Use a double-quoted string')
+    let s
+    try { s = JSON.parse(peek()) } catch { fail('Invalid string escape') }
+    if (s.includes('\0') || /[\ud800-\udfff]/u.test(s)) fail('Invalid character in string')
+    i++
+    return s
+  }
+  function annotation() {
+    if (!take(':')) return null
+    if (!['string','bytes','number'].includes(peek())) fail('Expected string, bytes or number')
+    return name()
+  }
+  function list(item) {
+    const items = []
+    if (!take(')')) {
+      do { items.push(item()) } while (take(','))
+      need(')')
+    }
+    return items
+  }
+  const precedence = new Map([['+',1],['-',1],['*',2],['/',2]])
+  function expr(min=0) {
+    const at = i
+    let node
+    if (take('(')) { node = expr(); need(')') }
+    else if (take('-')) node = {at,op:'-',args:[{at,op:'num',v:0},expr(3)]}
+    else if (/^\d/.test(peek())) {
+      const v=Number(tokens[i++][0])
+      if (!Number.isFinite(v)) fail('Number too large',at)
+      node={at,op:'num',v}
+    } else {
+      const key = name()
+      node = take('(') ? {at,op:'call',key,args:list(()=>expr())} : {at,op:'ref',key}
+    }
+    while (take('.')) {
+      const pos=i, key=name()
+      let value
+      if (key!=='length') {
+        need('(')
+        if (key==='count') {
+          if (peek().startsWith('"')) {
+            const bytes=new TextEncoder().encode(literal())
+            if (bytes.length!==1) fail('count needs exactly one UTF-8 byte',pos)
+            value=bytes[0]
+          } else {
+            if (!/^\d+$/.test(peek()) || Number(peek())>255) fail('Use a byte from 0 to 255')
+            value=Number(tokens[i++][0])
+          }
+        }
+        need(')')
+      }
+      node={at:pos,op:'method',key,base:node,value}
+    }
+    while ((precedence.get(peek())??-1)>=min) {
+      const pos=i, op=tokens[i++][0]
+      node={at:pos,op,args:[node,expr(precedence.get(op)+1)]}
+    }
+    return node
+  }
+  function binding() {
+    const at=i,key=name(),type=annotation()
+    need('=')
+    let node
+    if (take('await')) {
+      const key=name()
+      if (!['readText','readBytes'].includes(key)) fail('Await readText() or readBytes()',at)
+      need('('); need(')')
+      node={at,op:'input',type:key==='readText'?'string':'bytes'}
+    } else node=expr()
+    take(';')
+    return {at,key,type,node}
+  }
+  while (peek()!=='<end>') {
+    const at=i
+    if (take('function')) {
+      const key=name()
+      if (functions.has(key)) fail('Duplicate function '+key,at)
+      need('(')
+      const params=list(()=>({key:name(),type:annotation()}))
+      if (new Set(params.map(p=>p.key)).size!==params.length) fail('Duplicate parameter',at)
+      const type=annotation()
+      need('{'); need('return')
+      const node=expr()
+      take(';'); need('}')
+      functions.set(key,{params,type,node})
+    } else if (take('const')) statements.push(binding())
+    else if (take('print')) {
+      need('(')
+      const label=peek().startsWith('"') ? literal() : ''
+      if (label) need(',')
+      statements.push({at,label,node:expr()})
+      need(')')
+    } else fail('Start with function, const or print')
+    take(';')
+  }
+  const code=[], outputs=[], globals=new Map(), active=new Set()
+  let input=null
+  function add(op,args=[],v=0,type='number') {
+    if (code.length>=4096) fail('Program too large')
+    const r={id:code.length,op,args,v,type}
+    code.push(r)
+    return r
+  }
+  function check(value,type,at) {
+    if(type && value.type!==type) fail('Expected '+type+', found '+value.type,at)
+    return value
+  }
+  function lower(n,env) {
+    const {op,at,key}=n
+    if (op==='input') {
+      if (input) fail('Read input once and reuse the value',at)
+      input=n.type
+      return add('input',[],0,input)
+    }
+    if (op==='ref') return env.get(key)??fail('Unknown name '+key,at)
+    if (op==='num') return add('num',[],n.v)
+    if (op==='method') {
+      const base=lower(n.base,env)
+      if (key==='length' && base.type!=='number') return add(base.type==='bytes'?'size':'chars',[base])
+      if (key==='bytes') return add('bytes',[check(base,'string',at)],0,'bytes')
+      if (key==='words') return add('words',[check(base,'string',at)])
+      if (key==='count') return add('count',[check(base,'bytes',at)],n.value)
+      fail('Unknown property '+key+' on '+base.type,at)
+    }
+    const args=n.args.map(a=>lower(a,env))
+    if (op==='call') {
+      const f=functions.get(key)
+      if (!f) fail('Unknown function '+key,at)
+      if (active.has(key)) fail('Recursive calls are not supported yet',at)
+      if (f.params.length!==args.length) fail(key+' expects '+f.params.length+' arguments',at)
+      const local=new Map(f.params.map((p,j)=>[p.key,check(args[j],p.type,at)]))
+      active.add(key)
+      const r=check(lower(f.node,local),f.type,at)
+      active.delete(key)
+      return r
+    }
+    args.forEach(a=>check(a,'number',at))
+    return add(op,args)
+  }
+  for (const s of statements) {
+    const r=lower(s.node,globals)
+    if ('label' in s) outputs.push({label:s.label,ref:check(r,'number',s.at)})
+    else {
+      if (globals.has(s.key)) fail('Duplicate const '+s.key,s.at)
+      globals.set(s.key,check(r,s.type,s.at))
+    }
+  }
+  if (!outputs.length || outputs.length>64) fail('Use 1 to 64 numeric print statements')
+  return {code,input,outputs}
+}

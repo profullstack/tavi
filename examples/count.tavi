@@ -1,0 +1,2 @@
+const data = await readBytes()
+print("Line breaks", data.count("\n"))

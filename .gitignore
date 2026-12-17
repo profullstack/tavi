@@ -1,0 +1,9 @@
+out/
+build/
+node_modules/
+__pycache__/
+.c0mpute/
+*.key
+*.token
+*.env
+.DS_Store
