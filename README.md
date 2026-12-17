@@ -378,10 +378,22 @@ From a source checkout, preserve the raw samples and evaluate the performance ta
 ~~~sh
 python3 bench/run.py
 python3 bench/cli/run.py
+python3 bench/loop/run.py
+python3 bench/modules/run.py
+python3 bench/http/run.py
+python3 bench/report.py
 python3 bench/gate.py
 ~~~
 
-The Linux harness uses GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for all ten implementations. Results go to out/. The gate checks all six tasks for 1.59× throughput against C and tuned C and a lead over Rust, Go, C++ and .NET. It exits 1 for a miss or 2 for missing data.
+The Linux harness uses GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for all ten implementations. Results go to out/. The gate checks all six tasks for 1.59× throughput against C and tuned C and a lead over Rust, Go, C++ and .NET. It judges each target by its interval. It exits 1 for a miss, 2 for missing data and 3 when an interval spans its target.
+
+The report prints each workload with its median, fastest sample, spread and a 95% bootstrap interval on the ratio. A ratio whose interval spans 1 is a tie. Scan samples from one process are resampled together. Run python3 bench/report.py bench to read the published snapshot the same way. Set TAVI_BENCH_ROUNDS to change the 10 scan rounds or 15 CLI rounds. Each run records the load average. A sample killed by a signal is retried and listed. Wrong output always stops the run.
+
+The loop suite measures the work before a program runs, which a person or an agent repeats on every edit. It counts lines, bytes and lexical tokens for the same three commands in each language. It times a check and an optimized build of the summary command in fresh processes. It records executable size and peak memory on 8 MiB of text. It also checks 17 broken programs in bench/loop/mistakes.json and reports how many the compiler rejects and how many it reports on the line of the mistake. Lexical tokens are not model tokens. Results go to out/loop-results.json.
+
+The module suite measures every bundled module through its own example. It reads the list, inputs and expected numbers from src/modules.mjs, so a new module needs no changes. It checks each native result, then records check, build and run time, example size, executable size and WebAssembly size. The examples read a few bytes, so run time is mostly process startup. An empty C program gives that floor. Results go to out/module-results.json.
+
+The HTTP suite compares tavi -m http-server with Fastify, nginx and Caddy for a small file, a 1 MiB file and a missing file. Each server uses one worker on loopback with request logs off. The suite installs Fastify into out/http with npm and skips any server that is not installed. Its load client is one Node process on the same machine, so compare ratios, not absolute numbers. Results go to out/http-results.json.
 
 ### What is optimized
 

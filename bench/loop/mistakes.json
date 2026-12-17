@@ -1,0 +1,19 @@
+[
+  {"name": "single-quoted string", "line": 2, "source": "const text = await readText()\nprint('Words', text.words())\n"},
+  {"name": "let instead of const", "line": 1, "source": "let text = await readText()\nprint(text.words())\n"},
+  {"name": "missing closing parenthesis", "line": 2, "source": "const text = await readText()\nprint(\"Words\", text.words()\n"},
+  {"name": "misspelled name", "line": 2, "source": "const text = await readText()\nprint(\"Words\", txt.words())\n"},
+  {"name": "wrong type annotation", "line": 2, "source": "const text = await readText()\nconst n: string = text.words()\nprint(n)\n"},
+  {"name": "byte above 255", "line": 2, "source": "const data = await readBytes()\nprint(data.count(256))\n"},
+  {"name": "input read twice", "line": 2, "source": "const a = await readText()\nconst b = await readBytes()\nprint(a.words() + b.length)\n"},
+  {"name": "recursive function", "line": 2, "source": "function f(x: number): number {\n  return f(x)\n}\nprint(f(1))\n"},
+  {"name": "unknown package", "line": 1, "source": "import { words } from \"strings\"\nconst s = await readText()\nprint(words(s))\n"},
+  {"name": "missing export", "line": 1, "source": "import { words, lines } from \"text\"\nconst s = await readText()\nprint(words(s))\n"},
+  {"name": "JavaScript method that Tavi lacks", "line": 2, "source": "const text = await readText()\nprint(text.split())\n"},
+  {"name": "method on the wrong type", "line": 2, "source": "const text = await readText()\nprint(text.count(\"a\"))\n"},
+  {"name": "too few arguments", "line": 4, "source": "function add(a: number, b: number): number {\n  return a + b\n}\nprint(add(1))\n"},
+  {"name": "loop statement", "line": 2, "source": "const text = await readText()\nfor (const w of text) {}\nprint(text.words())\n"},
+  {"name": "duplicate const", "line": 3, "source": "const text = await readText()\nconst n = text.words()\nconst n = text.length\nprint(n)\n"},
+  {"name": "multi-byte count argument", "line": 2, "source": "const data = await readBytes()\nprint(data.count(\"é\"))\n"},
+  {"name": "no input and no print statement", "line": null, "source": "const n = 2 + 2\n"}
+]
