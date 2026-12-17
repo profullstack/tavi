@@ -1,0 +1,12 @@
+[ci]
+image = "node:22-bookworm"
+timeout_secs = 900
+
+[ci.jobs.test]
+run = ["node test.mjs", "./tavi web examples/text-stats.tavi", "node web-test.mjs", "./tavi build examples/text-stats.tavi --static", "printf 'one two' | out/app | grep 'Words: 2'"]
+outputs = ["out/app"]
+
+[ci.jobs.bench]
+needs = ["test"]
+run = "python3 bench/run.py"
+outputs = ["out/results.json"]

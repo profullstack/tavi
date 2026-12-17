@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+# Build the site and release from the committed source tree on Linux x86-64.
+test "$(uname -sm)" = "Linux x86_64"
+git diff --quiet HEAD --
+mkdir -p out
+stage=$(mktemp -d "$PWD/out/stage.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+git archive --prefix=tavi/ HEAD | tar -x -C "$stage"
+dest="$PWD/out/site"
+mkdir -p "$dest"
+git bundle create "$dest/tavi.bundle" HEAD main
+git bundle verify "$dest/tavi.bundle"
+(
+ cd "$stage/tavi"
+ node test.mjs
+ ./tavi export examples/text-stats.tavi --out generated --static
+ generated/desktop/build.sh
+ mkdir bin
+ mv generated/app bin/text-stats
+ mv generated/desktop/tavi-desktop bin/text-stats-desktop
+ strip bin/*
+ printf 'one two\n' | bin/text-stats | grep 'Words: 2'
+ cp -r generated/web "$dest/app-copy"
+ if [ -d "$dest/app" ]; then mv "$dest/app" "$stage/old-app"; fi
+ mv "$dest/app-copy" "$dest/app"
+ cp site/* src/wasm.mjs src/compiler.mjs bench/results.json "$dest/"
+)
+(cd "$stage" && zip -qr tavi.zip tavi -x 'tavi/out/*')
+mv "$stage/tavi.zip" "$dest/"
+(cd "$dest" && sha256sum tavi.bundle tavi.zip > SHA256SUMS)

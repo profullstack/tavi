@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'world.pit.tavi'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'world.pit.tavi'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    }
+    externalNativeBuild { cmake { path 'src/main/CMakeLists.txt' } }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tavi · Readable code, native binaries</title>
+<meta name="description" content="Try the Tavi compiler in your browser. Compare native results with C, C++, Rust, Go, .NET, Java, Node.js and Python.">
+<link rel="icon" href="./app/icon192.png">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f7f8f1;color:#14261f;font:16px/1.54 system-ui,sans-serif}
+header,main,footer{width:min(1160px,90vw);margin:auto}header,nav,footer,.row,.links,.tabs{display:flex;gap:22px;align-items:center;justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #c4ccb9}a{color:inherit;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:-.06em;font-size:29px;font-weight:800}img{border-radius:10px}
+nav{font-size:14px}button,.action{background:#162a21;border:0;color:#fff;padding:13px 20px;border-radius:9px;font:600 15px system-ui;cursor:pointer}button:hover,.action:hover{opacity:.87;text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:68px 0}
+.kicker{font:600 12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#427055}
+h1,h2,h3{font-weight:650;letter-spacing:-.065em;margin:16px 0;line-height:1.03}h1{font-size:clamp(50px,5.4vw,78px)}
+h2{font-size:clamp(36px,4vw,56px)}h3{font-size:23px;letter-spacing:-.035em}
+p{max-width:740px;color:#4d6155}p.lead{font-size:19px;line-height:1.5;max-width:455px}
+.links{justify-content:start;flex-wrap:wrap;margin:26px 0 17px;gap:18px}
+.editor{border-radius:20px;background:#14261f;color:#fff;padding:20px 24px;box-shadow:0 18px 40px #14382016}
+.editor .row,.editor label,code,textarea,pre,output{font:14px/1.7 ui-monospace,'DejaVu Sans Mono',monospace}
+textarea{display:block;width:100%;color:#ddf987;background:transparent;border:0;resize:vertical;margin:15px 0 10px;padding:0;min-height:135px;tab-size:2}
+textarea:focus,input:focus{outline:2px solid #d0f477;outline-offset:4px}
+.editor label,.editor small{color:#c3d4c7;font-size:12px}
+input{display:block;font:16px system-ui;color:white;background:#223b31;width:100%;border:1px solid #466051;padding:12px;border-radius:7px;margin:5px 0 19px}
+.editor button{background:#dbf879;color:#14261f;padding:10px 17px}.editor .bottom{justify-content:flex-start;gap:17px}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#bench{border-top:1px solid #b8c6b7;padding:44px 0 30px}.tabs{gap:3px;border:1px solid #c8d2c3;padding:4px;border-radius:12px;flex:none}
+.tabs button{background:transparent;color:#172820;padding:10px 14px}.tabs button[aria-pressed=true]{background:#172820;color:white}
+.table{border:1px solid #d0dace;border-radius:16px;background:#fff;margin-top:25px;overflow:hidden}
+.entry{display:grid;grid-template-columns:1.1fr 2fr 1fr 1fr;align-items:center;gap:20px;padding:12px 22px;border-bottom:1px solid #e2e7df;font-variant-numeric:tabular-nums}
+.entry:last-child{border:0}.entry.tavi{background:#e0f89b}.entry span:nth-last-child(-n+2){text-align:right}
+.track{position:relative;height:10px;background:#edf1eb;border-radius:9px;overflow:hidden}.bar{height:100%;background:#4c8168;border-radius:9px}.tavi .bar{background:#14261f}
+.head{font-size:13px;color:#54685c;font-weight:600}
+details{margin:20px 0}summary{font-weight:600;cursor:pointer}small,details{color:#52675a;font-size:14px}pre{overflow:auto;color:#e2fa88;background:#14261f;border-radius:16px;padding:20px}
+#start{padding:42px 0;border-top:1px solid #c4ccb9}footer{padding:22px 0 50px;border-top:1px solid #c4ccb9}
+@media(max-width:840px){.hero{grid-template-columns:1fr;padding:38px 0;gap:25px}h1{font-size:clamp(43px,9vw,68px)}.row.title{display:block}.tabs{width:max-content;margin-top:20px}nav{gap:14px}.entry{grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:12px;font-size:14px}.head{font-size:12px}.entry span:nth-child(2){display:none}.editor{padding:17px;min-width:0}.editor .row{gap:9px}.editor textarea{font-size:13px}.brand{font-size:24px}nav a:nth-child(2){display:none}.links{gap:12px}footer{flex-wrap:wrap}}
+</style></head><body>
+<header><a class="brand" href="./"><img src="app/icon192.png" width="35" height="35" alt="">Tavi</a><nav><a href="#bench">Benchmarks</a><a href="./app/">Try the PWA</a><a href="#start">Get started ↓</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="kicker">Language preview &nbsp; / &nbsp; 0.1</div>
+<h1>Readable code.<br>Native binaries.</h1>
+<p class="lead">Write JavaScript-style code with optional types. Compile a standalone command-line app or run it in your browser with WebAssembly.</p>
+<div class="links"><a class="action" href="./tavi.zip" download>Download Tavi ↓</a><a href="./app/">Open text stats ↗</a></div>
+<small>Source, Linux x86-64 executables and native app projects</small></div>
+<div class="editor"><div class="row"><b>stats.tavi</b><small>Edit &amp; run locally</small></div>
+<textarea spellcheck="false" rows="6" aria-label="Tavi source">const text = await readText()
+
+print("Words", text.words())
+print("Characters", text.length)
+print("Bytes", text.bytes().length)</textarea>
+<label>Input<input value="Ship a small binary." spellcheck="false"></label>
+<div class="row bottom"><button id="run">Run ▶</button><output aria-live="polite"></output></div></div></section>
+<section id="bench"><div class="kicker">Benchmark results &nbsp; / &nbsp; native</div>
+<div class="row title"><h2>How fast is Tavi?</h2><div class="tabs"><button id="count" aria-pressed="true">Line breaks</button><button id="words" aria-pressed="false">Words</button></div></div>
+<p id="summary"></p>
+<div class="table" id="table"></div>
+<p><small>Higher throughput is better. The ratio divides Tavi throughput by each implementation’s throughput. A ratio of 1.00× means a tie. These two scans measure specific implementations on one machine.</small></p>
+<details><summary>Method, CPU and limitations</summary>
+<p id="method"></p><p>Each result is the median of 27 timed scans in three processes after five warmups each. Every result is checked. File loading, startup, compilation and rendering are excluded. Tavi uses specialized counting code compiled with GCC. Tuned C uses AVX-512 masks and population counts. Go and .NET use library byte counts. Rust uses an iterator. Python splits words into a list, which costs extra memory. No comparison covers a full application.</p>
+<p><a href="./results.json">Raw timings and compiler versions ↗</a></p></details></section>
+<section id="start"><div class="kicker">Run the preview</div><h2>From source to shell</h2>
+<p>Extract the archive. On Linux x86-64, the included static command runs immediately. To compile your own source, use Node 22+ and a C11 compiler.</p>
+<pre>cd tavi
+printf 'Hello world\n' | ./bin/text-stats
+./tavi build examples/count.tavi
+printf 'first\nsecond\n' | ./out/app</pre>
+<p>Use <code>./tavi export examples/text-stats.tavi</code> for a PWA, Linux GTK, SwiftUI and Android projects. This early compiler accepts one input, numeric results, simple functions and arithmetic. The only async operation is reading input.</p>
+<div class="links"><a class="action" href="./tavi.zip">Download Tavi ↓</a><a href="./tavi.bundle">Git bundle ↓</a><a href="./SHA256SUMS">Checksums</a></div>
+<pre>git clone tavi.bundle tavi
+cd tavi
+node test.mjs
+python3 bench/run.py</pre>
+</section></main><footer><b>Tavi · 0.1</b><a href="./app/">Try the offline app ↗</a></footer>
+<script type="module" src="./site.js"></script></body></html>

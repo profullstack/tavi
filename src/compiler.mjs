@@ -125,7 +125,9 @@ export function compile(source) {
     if(type && value.type!==type) fail('Expected '+type+', found '+value.type,at)
     return value
   }
+  let steps=0
   function lower(n,env) {
+    if(++steps>16384) fail('Too many expanded expressions',n.at)
     const {op,at,key}=n
     if (op==='input') {
       if (input) fail('Read input once and reuse the value',at)

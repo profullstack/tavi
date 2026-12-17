@@ -30,3 +30,9 @@ for(const n of [0,1,63,64,65,16319,16320,16321,32640,65537,1000000]){
 build('price')('',[6000])
 for(const bad of ['const a = await readText() print(a.count(10))','print(x)','const a: string = 3 print(a)','const a = await readBytes() print(a.count(256))','print(2+)','function f(x){return f(x)} print(f(1))'])assert.throws(()=>compile(bad))
 console.log('PASS • native, WebAssembly, boundary inputs, UTF-8, compiler diagnostics')
+const messages=['initialize','tools/list','tools/call'].map((method,id)=>JSON.stringify({
+  jsonrpc:'2.0',method,id,params:{name:'tavi_run',arguments:{source:'const s = await readText() print(s.length)',input:'a😀'}}
+}))
+const replies=execFileSync('./tavi',['mcp'],{encoding:'utf8',input:messages.join('\n')+'\n'}).trim().split('\n').map(s=>JSON.parse(s))
+assert.equal(replies[2].result.content[0].text,'2')
+console.log('PASS • stdio MCP')
