@@ -76,6 +76,7 @@ async function main(){
   if(command==='sync')return (await import('./src/app-kit.mjs')).sync(file??'.')
   if(command==='install'&&file==='starter')return (await import('./src/starter.mjs')).starter(args[0],args.slice(1))
   if(command==='new')return (await import('./src/starter.mjs')).starter(file,args)
+  if(command==='publish')return (await import('./src/publish.mjs')).publish(file,args)
   if(command==='upgrade'){
     if(file)throw Error('Usage: tavi upgrade')
     const manifest=spawnSync('curl',['-fsSL','--proto','=https','--proto-redir','=https','--max-time','30',
@@ -119,6 +120,7 @@ async function main(){
   if(!['run','check','build','web','export','deploy'].includes(command)||!file){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
     console.log('       tavi build FILE.tavi [--ci | --local]   (c0mpute CI when c0mpute.toml has the tavi job)')
+    console.log('       tavi publish chrome|firefox [DIRECTORY] [--dry-run]   (browser extension stores)')
     console.log('       tavi deploy [FILE.tavi] [--name NAME] [--domain DOMAIN]... [--dry-run]   (c0mpute hosting)')
     console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')
     console.log('       tavi run FILE.tavi [--input TEXT | --hex HEX | --input-file PATH]')

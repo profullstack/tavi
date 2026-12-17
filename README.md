@@ -155,6 +155,16 @@ cd my-watch && tavi sync
 
 This creates two watch apps that share packages/shared/main.tavi. apps/watch/apple is a watch-only Apple Watch app for watchOS 10 or newer, built with Xcode 15 or newer. apps/watch/wear is a standalone Wear OS app for Samsung Galaxy Watch, Google Pixel Watch and other Wear OS 3 or newer watches, built with the Android SDK, NDK and CMake. Both take input by dictation, handwriting or the on-watch keyboard and show the same metrics. Garmin watches are not covered: Connect IQ runs Monkey C only and Tavi has no Monkey C output.
 
+### Publish to stores
+
+~~~sh
+tavi publish chrome my-extension --dry-run
+tavi publish chrome my-extension
+tavi publish firefox my-extension
+~~~
+
+`tavi publish` syncs the project, then uploads its package with the store's own tool. Use --dry-run first: it prints the exact command and names any credentials still missing, and uploads nothing. Chrome Web Store needs EXTENSION_ID, PUBLISHER_ID, CLIENT_ID, CLIENT_SECRET and REFRESH_TOKEN. Add --upload-only to upload a draft without publishing it. Firefox Add-ons needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET. Add --unlisted to sign for self-distribution. The signed file lands in out/firefox. The tools run through npx at a pinned major version. Google Play and the App Store are not supported yet. Those uploads need your signing keys and, for Apple, a Mac.
+
 ## Start a CLI or MCP project
 
 Use Tavi 0.2.3 or newer. Both starters are bundled and work offline. Each creates a fresh directory with main.tavi, a pinned tavi.json, a README and a .gitignore. Existing directories are left untouched.
