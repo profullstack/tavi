@@ -3,18 +3,22 @@ import {basename,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {native} from './native.mjs'
 import {compileProject} from './packages.mjs'
-import {web,androidFields} from './platforms.mjs'
+import {web,androidFields,extension} from './platforms.mjs'
 import {modules} from './modules.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const read=name=>readFileSync(join(root,name),'utf8')
 const version=JSON.parse(read('package.json')).version
 const targets=['cli','pwa','desktop','ios','android']
+// Starters outside the five-target app. Each is created by name and synced the same way.
+const extras=['extension']
+const known=[...targets,...extras]
 const instructions={
   cli:'## CLI\n\n~~~sh\nsh apps/cli/build.sh\napps/cli/draft --sample\napps/cli/draft "Hello Tavi"\n~~~\n\nA C11 compiler builds a standalone executable. Without arguments it prompts for a line or reads stdin. The final number is the percentage.',
   pwa:'## PWA\n\n~~~sh\ntavi -m http-server 0 --directory apps/pwa\n~~~\n\nOpen the printed URL. The first visit downloads the Wasm program. Wait for Offline ready, then reload offline. Deploy the folder on HTTPS to enable installation. Run tavi sync after editing HTML, JS or icons to refresh the cache.',
   desktop:'## Desktop\n\nOn Linux with GTK 3 and a C11 compiler, run these commands.\n\n~~~sh\nsh apps/desktop/build.sh\napps/desktop/tavi-desktop\n~~~\n\nOn macOS 13+, open apps/desktop/macos/Tavi.xcodeproj in Xcode. Select My Mac and run.',
   ios:'## iOS\n\nOpen apps/ios/Tavi.xcodeproj in Xcode. Select an iOS 16+ simulator and run. For a device, select your team and a unique bundle identifier under Signing & Capabilities.',
+  extension:'## Browser extension\n\nChrome and Edge: open chrome://extensions, turn on Developer mode, choose Load unpacked and select apps/extension. Firefox: open about:debugging, choose This Firefox, then Load Temporary Add-on and select apps/extension/manifest.json. Click the toolbar button to open the popup.\n\n~~~sh\n(cd apps/extension && zip -qr ../../extension.zip .)\n~~~\n\nUpload extension.zip to the Chrome Web Store, Edge Add-ons or addons.mozilla.org. The extension asks for no permissions and loads no remote code. Run tavi sync after edits and reload the extension.',
   android:'## Android\n\nOpen apps/android in Android Studio with JDK 17, SDK 35, NDK and CMake. Sync Gradle and choose a device. With the SDK configured, build with the wrapper.\n\n~~~sh\n(cd apps/android && ./gradlew :app:assembleDebug)\n~~~\n\nThe first build downloads dependencies. Find the debug APK under apps/android/app/build/outputs/apk/debug. Change the application ID and configure signing for release.'
 }
 function guide(list){
@@ -29,7 +33,7 @@ function guide(list){
 }
 export function createKit(type,dir){
   const list=type==='charts'||type==='form'||type==='app'||type==='ui'?targets:[type]
-  if(!list.every(t=>targets.includes(t)))throw Error('Unknown starter')
+  if(!list.every(t=>known.includes(t)))throw Error('Unknown starter')
   const ui=modules.find(m=>m.name==='ui')
   mkdirSync(dir)
   mkdirSync(join(dir,'packages/shared'),{recursive:true})
@@ -45,7 +49,12 @@ export function createKit(type,dir){
       mkdirSync(dest,{recursive:true})
       writeFileSync(join(dest,'main.c'),'#include "config.h"\n'+read('src/main.c'))
       writeFileSync(join(dest,'build.sh'),'#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\ncc -std=c11 -O3 -ffp-contract=off main.c kernel.c -o draft\n',{mode:0o755})
-    }else copy(t==='ios'?'apple':t==='pwa'?'web':t,t)
+    }else copy(t==='ios'?'apple':t==='pwa'||t==='extension'?'web':t,t)
+    if(t==='extension'){
+      // A popup sizes itself to its content, so give the page a width.
+      const page=join(dir,'apps/extension/index.html')
+      writeFileSync(page,readFileSync(page,'utf8').replace('</style>','html{width:380px}\n</style>').replace('<link rel="manifest" href="./app.webmanifest">',''))
+    }
     if(t==='desktop')copy('apple','desktop/macos')
   }
   sync(dir)
@@ -54,7 +63,7 @@ export function createKit(type,dir){
 export function sync(dir){
   dir=resolve(dir)
   const {targets:list}=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
-  if(!Array.isArray(list)||!list.length||!list.every(t=>targets.includes(t)))throw Error('Expected a Tavi app kit with valid targets in tavi.json')
+  if(!Array.isArray(list)||!list.length||!list.every(t=>known.includes(t)))throw Error('Expected a Tavi app kit with valid targets in tavi.json')
   const source=join(dir,'packages/shared/main.tavi')
   const ir=compileProject(source)
   // Check only paths we write. Projects may contain symlinks to external build tools.
@@ -66,7 +75,7 @@ export function sync(dir){
       if(file&&(file.isSymbolicLink()||(!file.isDirectory()&&file.nlink>1)))throw Error('Refusing to overwrite linked path '+path)
     }
   }
-  const engines=list.flatMap(t=>t==='desktop'?['desktop','desktop/macos']:t==='pwa'?[]:t==='android'?['android/app/src/main']:[t])
+  const engines=list.flatMap(t=>t==='desktop'?['desktop','desktop/macos']:t==='pwa'||t==='extension'?[]:t==='android'?['android/app/src/main']:[t])
   for(const folder of engines)for(const name of ['kernel.c','kernel.h'])check('apps/'+folder+'/'+name)
   if(list.includes('cli'))check('apps/cli/config.h')
   if(list.includes('android'))check('apps/android/app/src/main/java/world/pit/tavi/Fields.java')
@@ -84,6 +93,7 @@ export function sync(dir){
         throw Error('Older shell in apps/'+path+'. Run tavi new form in a fresh folder and copy your shared program there.')
     }
   }
+  if(list.includes('extension'))for(const name of ['app.wasm','app.json','manifest.json'])check('apps/extension/'+name)
   const code=native(ir)
   for(const folder of engines){
     const dest=join(dir,'apps',folder)
@@ -96,5 +106,6 @@ export function sync(dir){
     if(folder.startsWith('android/'))androidFields(dest,ir)
   }
   if(list.includes('pwa'))web(join(dir,'apps/pwa'),ir,source,false)
+  if(list.includes('extension'))extension(join(dir,'apps/extension'),ir,source,JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8')).version??'0.1.0')
   console.log('Synced '+list.join(', '))
 }

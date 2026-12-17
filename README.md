@@ -137,6 +137,15 @@ tavi build main.tavi --ci
 
 `tavi build FILE.tavi --ci` compiles on a c0mpute builder. The first run adds a `[ci.jobs.tavi]` job to c0mpute.toml. Commit it. After that, every `tavi build` in the project runs that job with `c0mpute ci run` and copies the result into out/. Pass --local to compile on this machine. A build inside a CI job always compiles locally. The executable is built for the builder, which is Linux in a container. A project without the job compiles locally as before. Both commands use your installed c0mpute CLI, account and builders.
 
+### Browser extension starter
+
+~~~sh
+tavi new extension my-extension
+cd my-extension && tavi sync
+~~~
+
+This creates a Manifest V3 extension for Chrome, Edge and Firefox in apps/extension. The toolbar popup runs the shared program from packages/shared/main.tavi as WebAssembly. It asks for no permissions, loads no remote code and declares that it collects no data. `tavi sync` rebuilds the program and writes manifest.json from the screen title and the version in tavi.json. Firefox 140 or newer is required. The generated README covers loading it unpacked and zipping it for the stores.
+
 ## Start a CLI or MCP project
 
 Use Tavi 0.2.3 or newer. Both starters are bundled and work offline. Each creates a fresh directory with main.tavi, a pinned tavi.json, a README and a .gitignore. Existing directories are left untouched.

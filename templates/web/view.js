@@ -54,7 +54,8 @@ async function start(){
   }
   render()
   $('#status').textContent='Ready'
-  if('serviceWorker' in navigator){
+  // A browser extension page loads from the package, so it needs no service worker.
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     await navigator.serviceWorker.register('./sw.js')
     await navigator.serviceWorker.ready
     $('#status').textContent='Offline ready'
