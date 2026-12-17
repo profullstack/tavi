@@ -126,7 +126,7 @@ async function main(){
     console.log('       tavi -m http-server [PORT] [--directory DIR] [--bind IP] [--proxy /api=URL]')
     console.log('       tavi -m hqtui stats [--once | --count N] [--interval SECONDS] [--source]')
     console.log('       tavi -m hqtui [FILE.tavi] [--input TEXT] | tavi build FILE.tavi --hqtui')
-    console.log('       tavi new app|form|charts|ios|android|desktop|pwa|extension|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
+    console.log('       tavi new app|form|charts|ios|android|desktop|pwa|extension|watch|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
     console.log('       tavi mcp [FILE.tavi [--list | --call NAME --input TEXT]]')
     console.log('       tavi upgrade | demo | test | bench [all|scans|cli|charts] | --version')
     process.exitCode=command==='--help'?0:1

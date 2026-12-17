@@ -146,6 +146,15 @@ cd my-extension && tavi sync
 
 This creates a Manifest V3 extension for Chrome, Edge and Firefox in apps/extension. The toolbar popup runs the shared program from packages/shared/main.tavi as WebAssembly. It asks for no permissions, loads no remote code and declares that it collects no data. `tavi sync` rebuilds the program and writes manifest.json from the screen title and the version in tavi.json. Firefox 140 or newer is required. The generated README covers loading it unpacked and zipping it for the stores.
 
+### Watch starter
+
+~~~sh
+tavi new watch my-watch
+cd my-watch && tavi sync
+~~~
+
+This creates two watch apps that share packages/shared/main.tavi. apps/watch/apple is a watch-only Apple Watch app for watchOS 10 or newer, built with Xcode 15 or newer. apps/watch/wear is a standalone Wear OS app for Samsung Galaxy Watch, Google Pixel Watch and other Wear OS 3 or newer watches, built with the Android SDK, NDK and CMake. Both take input by dictation, handwriting or the on-watch keyboard and show the same metrics. Garmin watches are not covered: Connect IQ runs Monkey C only and Tavi has no Monkey C output.
+
 ## Start a CLI or MCP project
 
 Use Tavi 0.2.3 or newer. Both starters are bundled and work offline. Each creates a fresh directory with main.tavi, a pinned tavi.json, a README and a .gitignore. Existing directories are left untouched.
