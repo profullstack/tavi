@@ -1,0 +1,7 @@
+function meter(value: number, maximum: number): number {
+  return value / maximum * 100
+}
+
+function progress(done: number, total: number): number {
+  return done / total * 100
+}

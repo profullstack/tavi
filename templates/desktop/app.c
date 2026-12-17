@@ -1,5 +1,6 @@
 // Linux GTK3 front end. Link against the GTK3 runtime on minimal build hosts.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "kernel.h"
 typedef void* Widget;
@@ -23,12 +24,20 @@ static void render(Widget buffer,void *ctx){
     g_object_get(buffer,"text",&s,NULL);
     double result[64];
     tavi_eval((const uint8_t*)s,strlen(s),result);
-    g_free(s);
+
     for(int i=0;i<tavi_fields();i++){
+        if(tavi_is_text(i)){
+            const char *label=tavi_label(i);
+            size_t length=strlen(s)+strlen(label)+5;
+            char *copy=malloc(length);
+            if(copy){snprintf(copy,length,"%s%s%s",label,*label?"    ":"",s);gtk_label_set_text(labels[i],copy);free(copy);}
+            continue;
+        }
         char text[1024];
         snprintf(text,sizeof text,"%s    %.15g",tavi_label(i),result[i]);
         gtk_label_set_text(labels[i],text);
     }
+    g_free(s);
 }
 static void close_app(Widget w,void *ctx){(void)w;(void)ctx;gtk_main_quit();}
 int main(int argc,char **argv){

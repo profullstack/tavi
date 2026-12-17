@@ -1,0 +1,2 @@
+const text = await readText()
+print(text)

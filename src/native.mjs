@@ -3,8 +3,11 @@ const literal=s=>'"'+Array.from(Buffer.from(s),b=>'\\'+b.toString(8).padStart(3,
 export function native(ir) {
   const lines=[readFileSync(new URL('runtime.c',import.meta.url),'utf8'),
     'int tavi_fields(void) { return '+ir.outputs.length+'; }',
+    'const char *tavi_prompt(void) { return '+literal(ir.prompt??'Input: ')+'; }',
+    'int tavi_is_text(int i) { static const int fields[] = {'+ir.outputs.map(o=>Number(o.ref.type==='string')).concat(0).join(',')+'}; return fields[i]; }',
+    'int tavi_widget(int i) { static const int fields[] = {'+ir.outputs.map(o=>o.widget==='meter'?1:o.widget==='progress'?2:0).concat(0).join(',')+'}; return fields[i]; }',
     'const char *tavi_label(int i) {',
-    '  static const char *names[] = {'+ir.outputs.map(o=>literal(o.label)).join(', ')+'};',
+    '  static const char *names[] = {'+ir.outputs.map(o=>literal(o.label)).concat('0').join(', ')+'};',
     '  return i>=0 && i<tavi_fields()?names[i]:"";','}',
     'void tavi_eval(const uint8_t *p, size_t n, double *out) {']
   for (const r of ir.code) {
@@ -14,6 +17,6 @@ export function native(ir) {
       r.args.length===2?'v'+r.args[0].id+' '+r.op+' v'+r.args[1].id:r.op+'(p,n)'
     lines.push('  const double v'+r.id+' = '+expr+';')
   }
-  ir.outputs.forEach((o,j)=>lines.push('  out['+j+'] = v'+o.ref.id+';'))
+  ir.outputs.forEach((o,j)=>lines.push('  out['+j+'] = '+(o.ref.type==='string'?'0':'v'+o.ref.id)+';'))
   return lines.join('\n')+'\n}\n'
 }

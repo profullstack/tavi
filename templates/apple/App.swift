@@ -11,7 +11,7 @@ struct ContentView: View {
     private var values: [Double] {
         var results = Array(repeating: 0.0, count: Int(tavi_fields()))
         Array(text.utf8).withUnsafeBufferPointer { bytes in
-            tavi_eval(bytes.baseAddress, bytes.count, &results)
+            if !results.isEmpty { tavi_eval(bytes.baseAddress, bytes.count, &results) }
         }
         return results
     }
@@ -31,8 +31,10 @@ struct ContentView: View {
                         HStack {
                             Text(String(cString: tavi_label(Int32(i))))
                             Spacer()
+                            if tavi_is_text(Int32(i)) != 0 { Text(text) } else {
                             Text(result[i], format: .number.precision(.significantDigits(1...15)))
                                 .bold().monospacedDigit()
+                            }
                         }
                     }
                 }

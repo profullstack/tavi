@@ -1,0 +1,6 @@
+import { meter, progress } from "hqtui"
+
+const text = await readText("Write a headline: ")
+print("Words", text.words())
+print("Character budget", meter(text.length, 40))
+print("Word target", progress(text.words(), 8))

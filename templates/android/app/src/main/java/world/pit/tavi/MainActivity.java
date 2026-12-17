@@ -12,7 +12,7 @@ public class MainActivity extends Activity {
     private void show(TextView output, CharSequence text){
         double[] values=evaluate(text.toString().getBytes(StandardCharsets.UTF_8));
         StringBuilder lines=new StringBuilder();
-        for(int i=0;i<values.length;i++) lines.append(Fields.labels[i]).append("    ").append(fmt.format(values[i])).append("\n");
+        for(int i=0;i<values.length;i++) lines.append(Fields.labels[i]).append("    ").append(Fields.text[i]?text.toString():fmt.format(values[i])).append("\n");
         output.setText(lines);
     }
     @Override public void onCreate(Bundle state){

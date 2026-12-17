@@ -91,9 +91,12 @@ print("Bytes", text.bytes().length)</textarea>
 <section id="start"><div class="kicker">Get started</div><h2>Install Tavi</h2>
 <p>On Linux or macOS, paste this into your terminal from any directory. You’ll need Node.js 22.18 or newer, curl and tar.</p>
 <div class="install-line"><pre id="install-command">curl -fsSL https://tavi.pit.world/install.sh | sh</pre><button type="button" data-copy="install-command">Copy</button></div>
-<p>The installer checks the download, runs a demo that prints <code>Answer: 42</code> and installs <code>~/.local/bin/tavi</code>. Try <code>tavi --help</code> next.</p>
+<p>The installer checks the download, runs a demo that prints <code>Answer: 42</code> and installs <code>~/.local/bin/tavi</code>. Use <code>tavi upgrade</code> for future releases. Older versions need this installer once.</p>
 <details><summary>Shell can’t find tavi?</summary>
 <div class="install-line"><pre id="path-command">export PATH="$HOME/.local/bin:$PATH"</pre><button type="button" data-copy="path-command">Copy</button></div></details>
+<details><summary>Try a terminal dashboard</summary>
+<p>Run the <a href="/lib#hqtui">HQTUI</a> demo, type a headline and press Enter. You’ll need a C11 compiler. The <a href="/playground?package=hqtui">Playground</a> also runs the example.</p>
+<div class="install-line"><pre id="hq-command">tavi -m hqtui</pre><button type="button" data-copy="hq-command">Copy</button></div></details>
 <details><summary>Serve a web app on IPv4 and IPv6</summary>
 <p>Save your program as <code>hello.tavi</code>. Build it and open <a href="http://localhost:8080/">localhost:8080</a>. Press Ctrl+C to stop.</p>
 <div class="install-line"><pre id="web-command">tavi web hello.tavi

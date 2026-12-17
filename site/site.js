@@ -29,7 +29,7 @@ async function execute(){
     new Uint8Array(app.memory.buffer,1024).set(data)
     app.evaluate(data.length)
     const nums=new Float64Array(app.memory.buffer,0,ir.outputs.length)
-    $('.editor output').textContent=ir.outputs.map((o,i)=>o.label+' '+nums[i]).join('  ·  ')
+    $('.editor output').textContent=ir.outputs.map((o,i)=>(o.label?o.label+' ':'')+(o.ref.type==='string'?$('.editor input').value:nums[i])).join('  ·  ')||'Add a print statement to display your input.'
   }catch(e){$('.editor output').textContent=e.message}
 }
 $('#run').onclick=execute

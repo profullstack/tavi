@@ -12,6 +12,16 @@ function run(){
     const source=$('source').value
     if(source.length>16384)throw Error('Use up to 16,384 source characters.')
     const ir=compile(source)
+    $('input').placeholder=ir.prompt||'Type input here'
+    document.querySelector('label[for="input"]').textContent=ir.prompt||'Input'
+    if(ir.input&&!ir.outputs.length){
+      $('status').textContent='No print statement'
+      $('output').className=''
+      $('output').textContent='Add print('+ir.inputName+(ir.input==='bytes'?'.length':'')+') to display the result.'
+      $('input').focus()
+      return
+    }
+    if(ir.input==='string'&&!$('input').value)$('input').focus()
     const data=new TextEncoder().encode($('input').value)
     if(data.length>1048576)throw Error('Use up to 1 MiB of input.')
     const app=new WebAssembly.Instance(new WebAssembly.Module(wasm(ir))).exports
@@ -20,7 +30,7 @@ function run(){
     app.evaluate(data.length)
     const nums=new Float64Array(app.memory.buffer,0,ir.outputs.length)
     $('output').className=''
-    $('output').textContent=ir.outputs.map((o,i)=>(o.label?o.label+'  ':'')+Number(nums[i].toPrecision(15))).join('\n')
+    $('output').textContent=ir.outputs.map((o,i)=>(o.label?o.label+'  ':'')+(o.ref.type==='string'?$('input').value:Number(nums[i].toPrecision(15))+(o.widget?'%':''))).join('\n')
     $('status').textContent='Ran locally'
   }catch(e){
     $('status').textContent='Check code'

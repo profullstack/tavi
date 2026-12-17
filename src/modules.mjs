@@ -35,6 +35,23 @@ export const modules = [
     "example": "import { rectangleArea, triangleArea } from \"geometry\"\n\nprint(\"Floor area\", rectangleArea(8, 12))\nprint(\"Gable area\", triangleArea(8, 3))\n"
   },
   {
+    "name": "hqtui",
+    "version": "0.1.0",
+    "description": "Build native terminal dashboards with HQTUI meters and progress bars. Run tavi -m hqtui for a demo. Browser examples show the percentages.",
+    "input": "Tavi makes terminals bright",
+    "expected": [
+      4,
+      67.5,
+      50
+    ],
+    "exports": [
+      "meter",
+      "progress"
+    ],
+    "source": "function meter(value: number, maximum: number): number {\n  return value / maximum * 100\n}\n\nfunction progress(done: number, total: number): number {\n  return done / total * 100\n}\n",
+    "example": "import { meter, progress } from \"hqtui\"\n\nconst text = await readText(\"Write a headline: \")\nprint(\"Words\", text.words())\nprint(\"Character budget\", meter(text.length, 40))\nprint(\"Word target\", progress(text.words(), 8))\n"
+  },
+  {
     "name": "math",
     "version": "0.1.0",
     "description": "Square, cube and interpolate numeric values.",

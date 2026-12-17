@@ -24,6 +24,41 @@ The installer verifies the archive, runs the WebAssembly demo and installs the C
 
 Run `tavi test` for the bundled tests or `tavi bench` for the scan benchmarks. Tests and native builds require a C11 compiler. The scan benchmark also needs Linux, GCC and Python 3. Optional language toolchains add comparisons. These commands use temporary directories. To keep raw results, run the benchmark scripts from a source checkout.
 
+## Upgrade
+
+Run tavi upgrade from any directory. It downloads the release checksums over HTTPS and uses the installed shell installer to verify the new archive before switching the command. If the command only prints usage, rerun the installer above once.
+
+## Ask for input
+
+Save this as echo.tavi and run tavi run echo.tavi. Type a line and press Enter.
+
+~~~tavi
+const text = await readText("Your name: ")
+print("Hello", text)
+~~~
+
+Omit the prompt to get the default Input prompt. A binding alone reads silently after prompting. Add print(text) to display it. In the Playground, use the Input box. Piped input and --input-file preserve all bytes, including newlines.
+
+## Native HQTUI dashboards
+
+~~~sh
+tavi install hqtui
+tavi -m hqtui
+~~~
+
+The demo asks for a headline. The short name and @profullstack/hqtui pin the same bundled module. Try this as dashboard.tavi.
+
+~~~tavi
+import { meter, progress } from "hqtui"
+
+const text = await readText("Write a headline: ")
+print("Words", text.words())
+print("Character budget", meter(text.length, 40))
+print("Word target", progress(text.words(), 8))
+~~~
+
+Run tavi build dashboard.tavi for a standalone executable in out/app. Direct calls to meter and progress inside print link the [HQTUI C11 core](https://hqtui.com/) into native CLI builds. Each widget computes a percentage with a positive maximum. Bars clamp at full width and the value can exceed 100%. This initial binding renders one frame per run. Use --plain to print just the underlying results, or --hqtui to show an ordinary program as a dashboard. The HQTUI_THEME environment variable selects a theme. NO_COLOR disables colour. Browser and app targets use regular result fields.
+
 ## Serve a web build
 
 Save the first example as hello.tavi. Open http://localhost:8080/ after running these commands.
@@ -95,7 +130,7 @@ node web-test.mjs
 
 ## Bundled modules
 
-[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time, units and x402-gateway. Named imports work offline on all targets.
+[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time, units, hqtui and x402-gateway. Named imports work offline on all targets.
 
 ```js
 import { percentOf } from "percent"
@@ -135,8 +170,8 @@ The ZIP includes generated projects under generated/. The Apple and Android proj
 ## Semantics and current limits
 
 - Use const, optional annotations, simple functions with a single return expression, +, -, *, / and parentheses. Arguments and return types can be inferred at each call. Unused function bodies are parsed but checked on use. Functions cannot capture globals or recurse.
-- number means a 64-bit float. Use double-quoted JSON strings for print labels and one-byte count literals. Print takes a number with an optional label. Up to 64 outputs.
-- One top-level await readText() or await readBytes() binds the host input. The browser host awaits input. Native CLI reads standard input into memory until EOF and calls the generated computation synchronously. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
+- number means a 64-bit float. Use double-quoted JSON strings for print labels and one-byte count literals. Print accepts a number or a text value with an optional label. Up to 64 outputs.
+- One top-level await readText() or await readBytes() binds the host input. The browser host awaits input. Interactive readText prompts for one line and drops its line ending. Pipes, files and readBytes read to EOF. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
 - string assumes valid UTF-8. Its length counts Unicode code points, not grapheme clusters or JS UTF-16 units. words() separates on ASCII space and bytes 9 through 13. bytes() views the UTF-8 bytes. For arbitrary binary stdin use readBytes(). A byte buffer supports length and count(0) through count(255). Line breaks count LF bytes, including a trailing LF.
 - No arbitrary JS, third-party imports, mutation, loops, collections, user-defined types or garbage collector. The native CLI buffers the whole input. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
 

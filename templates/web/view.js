@@ -9,6 +9,8 @@ async function start(){
     return number
   })
   const input=$('textarea')
+  if(config.prompt)$('#prompt').firstChild.nodeValue=config.prompt
+  if(!config.labels.length)$('section').textContent='Add a print statement to display a result.'
   if(!config.input) $('#prompt').hidden=$('#clear').hidden=true
   async function run(read){
     const data=new TextEncoder().encode(await read())
@@ -17,7 +19,7 @@ async function start(){
     new Uint8Array(app.memory.buffer,1024).set(data)
     app.evaluate(data.length)
     const values=new Float64Array(app.memory.buffer,0,fields.length)
-    fields.forEach((f,i)=>f.textContent=values[i].toLocaleString(undefined,{maximumSignificantDigits:15}))
+    fields.forEach((f,i)=>f.textContent=config.textFields?.[i]?input.value:values[i].toLocaleString(undefined,{maximumSignificantDigits:15}))
   }
   input.oninput=()=>run(()=>input.value)
   $('#clear').onclick=()=>{input.value='';input.oninput();input.focus()}

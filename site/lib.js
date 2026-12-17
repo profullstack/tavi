@@ -22,6 +22,13 @@ for(const m of modules){
   child(details,'pre',m.example.trim())
   child(details,'pre',m.source.trim())
   child(details,'a','View .tavi source').href='/modules/'+m.name+'.tavi'
+  if(m.name==='hqtui'){
+    const guide=child(card,'details')
+    child(guide,'summary','Run the native dashboard')
+    child(guide,'pre','tavi install hqtui\ntavi -m hqtui')
+    child(guide,'p','Enter a headline at the prompt. Save the example as main.tavi and use tavi build main.tavi for a standalone terminal binary. Requires a C11 compiler.')
+    child(guide,'a','HQTUI documentation').href='https://hqtui.com/docs'
+  }
   if(m.name==='x402-gateway'){
     const guide=child(card,'details')
     child(guide,'summary','Serve a local 402 offer')

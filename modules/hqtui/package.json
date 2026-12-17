@@ -1,0 +1,7 @@
+{
+  "name": "hqtui",
+  "version": "0.1.0",
+  "description": "Build native terminal dashboards with HQTUI meters and progress bars. Run tavi -m hqtui for a demo. Browser examples show the percentages.",
+  "input": "Tavi makes terminals bright",
+  "expected": [4, 67.5, 50]
+}

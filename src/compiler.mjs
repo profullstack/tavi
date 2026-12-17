@@ -85,8 +85,10 @@ function parse(source, pins, library=false, lookup) {
     if (take('await')) {
       const key=name()
       if (!['readText','readBytes'].includes(key)) fail('Await readText() or readBytes()',at)
-      need('('); need(')')
-      node={at,op:'input',type:key==='readText'?'string':'bytes'}
+      need('(')
+      const prompt=key==='readText'&&peek().startsWith('"')?literal():null
+      need(')')
+      node={at,op:'input',prompt,type:key==='readText'?'string':'bytes'}
     } else node=expr()
     take(';')
     return {at,key,type,node}
@@ -99,7 +101,7 @@ function parse(source, pins, library=false, lookup) {
       while (take(',')) names.push(name())
       need('}'); need('from')
       const requested=literal()
-      const spec=requested==='@profullstack/x402-gateway'?'x402-gateway':requested
+      const spec=requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       if(pkg.version && Object.hasOwn(pins,spec) && pins[spec]!==pkg.version)
@@ -108,7 +110,7 @@ function parse(source, pins, library=false, lookup) {
       for(const key of names){
         if(!exports.has(key)) fail(spec+' exports '+pkg.exports.join(', '),at)
         if(functions.has(key)) fail('Duplicate function '+key,at)
-        functions.set(key,{...exports.get(key),imported:true})
+        functions.set(key,{...exports.get(key),imported:true,package:spec})
       }
     } else if (take('function')) {
       const key=name()
@@ -153,7 +155,7 @@ export function inspectModule(source) {
 export function compile(source,pins={},lookup) {
   const {functions,statements,fail}=parse(source,pins,false,lookup)
   const code=[], outputs=[], globals=new Map(), active=new Set()
-  let input=null
+  let input=null,prompt=null,inputName=null
   function add(op,args=[],v=0,type='number') {
     if (code.length>=4096) fail('Program too large')
     const r={id:code.length,op,args,v,type}
@@ -172,6 +174,7 @@ export function compile(source,pins={},lookup) {
     if (op==='input') {
       if (input) fail('Read input once and reuse the value',at)
       input=n.type
+      prompt=n.prompt
       return add('input',[],0,input)
     }
     if (op==='ref') return env.get(key)??fail('Unknown name '+key,at)
@@ -201,12 +204,19 @@ export function compile(source,pins={},lookup) {
   }
   for (const s of statements) {
     const r=lower(s.node,globals)
-    if ('label' in s) outputs.push({label:s.label,ref:check(r,'number',s.at)})
+    if ('label' in s) {
+      if(r.type==='bytes')fail('Print a number or text. For bytes, try .length',s.at)
+      const fn=s.node.op==='call'&&functions.get(s.node.key)
+      const widget=fn?.package==='hqtui'?s.node.key:null
+      outputs.push({label:s.label,ref:r,widget})
+    }
     else {
       if (globals.has(s.key)) fail('Duplicate const '+s.key,s.at)
+      if(s.node.op==='input')inputName=s.key
       globals.set(s.key,check(r,s.type,s.at))
     }
   }
-  if (!outputs.length || outputs.length>64) fail('Use 1 to 64 numeric print statements')
-  return {code,input,outputs}
+  if (!outputs.length && !input) fail('Add a print statement')
+  if (outputs.length>64) fail('Use up to 64 print statements')
+  return {code,input,outputs,prompt,inputName}
 }

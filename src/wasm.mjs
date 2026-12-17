@@ -42,7 +42,7 @@ export function wasm(ir) {
     }
     push(set(r.id+5))
   }
-  ir.outputs.forEach((o,j)=>push(int(0),value(o.ref),57,3,leb(8*j)))
+  ir.outputs.forEach((o,j)=>push(int(0),o.ref.type==='string'?constant(0):value(o.ref),57,3,leb(8*j)))
   push(11)
   const bytes=Uint8Array.from([0,97,115,109,1,0,0,0,
     ...section(1,[1,96,1,127,0]),...section(3,[1,0]),
