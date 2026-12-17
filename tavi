@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {web,androidFields} from './src/platforms.mjs'
 import {compileProject,packages} from './src/packages.mjs'
+import {streamable} from './src/reductions.mjs'
 import {native} from './src/native.mjs'
 import {wasm} from './src/wasm.mjs'
 import {readFileSync,writeFileSync,cpSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs'
@@ -46,7 +47,17 @@ function build(out,ir,options=args){
   }
   if(options.includes('--static')) flags.push('-static')
   if(options.includes('--native')) flags.push('-march=native')
-  const cc=spawnSync(process.env.CC||'cc',flags,{stdio:'inherit'})
+  if(streamable(ir)&&!options.includes('--hqtui'))flags.push('-DTAVI_STREAM=1')
+  const compiler=process.env.CC||'cc'
+  if(streamable(ir)&&!options.includes('--hqtui')&&options.includes('--native')&&
+     process.platform==='linux'&&process.arch==='x64'){
+    const fast=flags.filter(flag=>flag!==join(root,'src/main.c')&&flag!=='-static')
+    fast.push('-DTAVI_FILTER=1','-nostdlib','-static-pie','-ffreestanding','-fvisibility=hidden',join(root,'src/filter-linux.c'))
+    const built=spawnSync(compiler,fast,{encoding:'utf8'})
+    if(built.status===0)return exe
+    console.error('Native filter entry point unavailable. Using the standard C runtime.')
+  }
+  const cc=spawnSync(compiler,flags,{stdio:'inherit'})
   if(cc.status!==0)throw Error(cc.error?.message||'Native build failed')
   return exe
 }
@@ -96,7 +107,7 @@ async function main(){
   }
   if(command==='test'||command==='bench'){
     const {checkRelease}=await import('./scripts/check-release.mjs')
-    return checkRelease(root,command)
+    return checkRelease(root,command,file)
   }
   if(['search','info','install','add','remove','uninstall','list'].includes(command))return packages(command,process.argv.slice(3))
   if(!['run','check','build','web','export'].includes(command)||!file){
@@ -109,7 +120,7 @@ async function main(){
     console.log('       tavi -m hqtui [FILE.tavi] [--input TEXT] | tavi build FILE.tavi --hqtui')
     console.log('       tavi new app|ios|android|desktop|pwa|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
     console.log('       tavi mcp [FILE.tavi [--list | --call NAME --input TEXT]]')
-    console.log('       tavi upgrade | demo | test | bench | --version')
+    console.log('       tavi upgrade | demo | test | bench [all|scans|cli] | --version')
     process.exitCode=command==='--help'?0:1
     return
   }

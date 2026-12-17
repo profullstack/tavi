@@ -27,6 +27,11 @@ try{
   const dest='http://127.0.0.1:'+upstream.address().port
   servers=await start(['0','--quiet','--directory',root,'--proxy','/api='+dest,'--proxy','/api/v2='+dest+'/base','--spa','--timeout','1'])
   const port=servers[0].address().port
+  await assert.rejects(start([String(port),'-b','127.0.0.1','-d',root]),/pass 0/)
+  const auto=await start(['--quiet','-d',root])
+  assert.ok(auto[0].address().port>0&&auto[0].address().port!==port)
+  assert.ok(auto.every(s=>s.address().port===auto[0].address().port))
+  servers.push(...auto)
   const call=(path,opts={},body='')=>new Promise((ok,bad)=>{
     const q=request({host:'127.0.0.1',port,path,...opts,agent:false},r=>{
       const data=[]
@@ -66,6 +71,20 @@ try{
   assert.equal(JSON.parse((await stripped('/api/items')).body).url,'/items')
   assert.equal((await stripped('/api/slow')).status,504)
   await assert.rejects(start(['-b','::','--x402-preview']),/loopback only/)
+  const previous=process.cwd()
+  try{
+    process.chdir(base)
+    await assert.rejects(start(['0','-d','out/web']),/tavi web FILE/)
+    await assert.rejects(start(['0','-d','typo','--x402-preview']),/working directory/)
+    for(const args of [[],['-d','out/web']]){
+      const demo=await start(['0','-b','127.0.0.1','--x402-preview','--quiet',...args])
+      servers.push(...demo)
+      const preview=path=>call(path,{port:demo[0].address().port})
+      assert.match(String((await preview('/')).body),/Preview a crawl pass/)
+      assert.equal((await preview('/web/test.wasm')).status,404)
+      assert.equal((await preview('/crawl?days=7')).status,402)
+    }
+  }finally{process.chdir(previous)}
   const {gateway}=await import('../src/x402.mjs')
   assert.throws(()=>gateway('live',{}),/X402_SITE_URL/)
   const x=await start(['0','-b','127.0.0.1','-d',root,'--proxy','/api='+dest,'--x402-preview','--quiet'])

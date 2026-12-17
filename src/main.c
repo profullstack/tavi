@@ -22,6 +22,7 @@ static void usage(FILE *dest,const char *name) {
 }
 #endif
 int main(int argc,char **argv) {
+    double out[64];
     uint8_t *p = NULL;
     size_t n=0, cap=0;
 #if TAVI_INPUT
@@ -72,6 +73,13 @@ int main(int argc,char **argv) {
     interactive=source==stdin && TAVI_TTY;
     if(interactive){ fputs(tavi_prompt(),stderr); fflush(stderr); }
 #endif
+#if defined(TAVI_STREAM) && !defined(_WIN32)
+    if(source==stdin && !interactive){
+        extern int tavi_stream(double *);
+        if(tavi_stream(out)){perror("read");return 1;}
+        goto output;
+    }
+#endif
     while (source) {
         if (cap==n) {
             if (cap>SIZE_MAX/2) { free(p); return 2; }
@@ -96,8 +104,10 @@ int main(int argc,char **argv) {
     if(source && ferror(source)){perror("read");free(p);return 1;}
     if(source && source!=stdin)fclose(source);
 #endif
-    double out[64];
     tavi_eval(p,n,out);
+#if defined(TAVI_STREAM) && !defined(_WIN32)
+output:
+#endif
 #ifdef TAVI_HQTUI
     int status=tavi_dashboard(p,n,out);
     free(p);

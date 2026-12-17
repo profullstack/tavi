@@ -22,7 +22,7 @@ curl -fsSL https://tavi.pit.world/install.sh | sh
 
 The installer verifies the archive, runs the WebAssembly demo and installs the CLI at `~/.local/bin/tavi`. Expect `Answer: 42`. If your shell does not find tavi, run `export PATH="$HOME/.local/bin:$PATH"`. Run the installer again to update. It leaves your shell configuration alone.
 
-Run `tavi test` for the bundled tests or `tavi bench` for the scan benchmarks. Tests and native builds require a C11 compiler. The scan benchmark also needs Linux, GCC and Python 3. Optional language toolchains add comparisons. These commands use temporary directories. To keep raw results, run the benchmark scripts from a source checkout.
+Run `tavi test` for the bundled tests or `tavi bench` for all six benchmarks. Use tavi bench cli or tavi bench scans to select one suite. Tests and native builds require a C11 compiler. The scan benchmark also needs Linux, GCC and Python 3. Optional language toolchains add comparisons. These commands use temporary directories. To keep raw results, run the benchmark scripts from a source checkout.
 
 ## Upgrade
 
@@ -39,10 +39,10 @@ tavi new app my-app
 cd my-app
 tavi sync
 tavi run packages/shared/main.tavi -- Hello Tavi
-tavi -m http-server 8080 --directory apps/pwa
+tavi -m http-server 0 --directory apps/pwa
 ~~~
 
-Open http://localhost:8080. Edit packages/shared/main.tavi and run tavi sync. The generated README includes native build and signing instructions. Each project includes the shared source and generated code. Sync preserves the platform UI shells. Use tavi new --list for individual starters. The command tavi install starter app my-app also creates the monorepo.
+Open the printed URL. Edit packages/shared/main.tavi and run tavi sync. The generated README includes native build and signing instructions. Each project includes the shared source and generated code. Sync preserves the platform UI shells. Use tavi new --list for individual starters. The command tavi install starter app my-app also creates the monorepo.
 
 ### UI library
 
@@ -195,12 +195,12 @@ Run tavi build dashboard.tavi for a standalone executable in out/app. Direct cal
 
 ## Serve a web build
 
-Save the first example as hello.tavi. Open http://localhost:8080/ after running these commands.
+Save the first example as hello.tavi. Open the printed URL after running these commands.
 
 ```sh
 tavi run hello.tavi --input 'hello world'
 tavi web hello.tavi
-tavi -m http-server 8080 --directory out/web
+tavi -m http-server 0 --directory out/web
 ```
 
 The server tries both IPv4 and IPv6 loopback by default. Stop with Ctrl+C. Each line below is a separate way to start it.
@@ -211,7 +211,7 @@ tavi -m http-server -d out/web --proxy /api=http://127.0.0.1:3000
 tavi -m http-server -d out/web --cert cert.pem --key key.pem
 ```
 
-Use http://[::1]:8080/ for IPv6. Binding to :: exposes the server to the network. Serve a dedicated folder with trusted files. Keep private keys outside that folder. Static responses support GET, HEAD, conditional requests, single byte ranges and WebAssembly. Add --spa for HTML navigation fallback.
+Omit the port or pass 0 to select a free port. Use the printed IPv6 URL for IPv6. Pass a specific port to require that port. Binding to :: exposes the server to the network. Serve a dedicated folder with trusted files. Keep private keys outside that folder. Static responses support GET, HEAD, conditional requests, single byte ranges and WebAssembly. Add --spa for HTML navigation fallback.
 
 Repeat --proxy for multiple fixed HTTP or HTTPS upstreams. The longest matching path prefix wins. Paths and queries are preserved by default. Use --strip-prefix to remove the matched prefix. The default upstream timeout is 30 seconds. WebSocket upgrades and CONNECT are unsupported. See `tavi -m http-server --help`.
 
@@ -219,10 +219,17 @@ Repeat --proxy for multiple fixed HTTP or HTTPS upstreams. The longest matching 
 
 ```sh
 tavi install @profullstack/x402-gateway
+tavi -m http-server --x402-preview
+```
+
+Tavi 0.2.6+ serves an isolated demo when no directory is provided in preview mode. Open the printed URL and choose a pass. To serve your own app, stop the demo with Ctrl+C, substitute your filename and run the following commands. The web build creates out/web. If this directory is missing, preview mode prints a warning and serves the bundled demo. Other missing directory names fail.
+
+```sh
+tavi web main.tavi &&
 tavi -m http-server -d out/web --x402-preview
 ```
 
-Both the scoped name and x402-gateway pin the bundled version in tavi.json. The preview works on loopback, uses a placeholder destination, rejects payment proofs and makes no network calls for payments. Visit http://localhost:8080/crawl?days=7 to see the 402 offer. Stop the preview with Ctrl+C.
+Both the scoped name and x402-gateway pin the bundled version in tavi.json. The preview works on loopback, uses a placeholder destination, rejects payment proofs and makes no network calls for payments. Append /crawl?days=7 to the printed origin to see the 402 offer. Stop the preview with Ctrl+C.
 
 The native and browser helpers are arithmetic for estimates. Use whole days from 1 to 30 and whole cents. The server calculates and verifies its own offers.
 
@@ -296,7 +303,7 @@ Each modules/ directory contains index.tavi with independent typed functions, ex
 | Linux desktop | Run out/desktop/build.sh with GTK3 installed, then run out/desktop/tavi-desktop. |
 | macOS and iOS | Open out/apple/Tavi.xcodeproj in Xcode. Select a Mac or iOS simulator, then Run. Set a development team and a unique bundle ID for devices. |
 | Android | Open out/android in Android Studio with Java 17, Gradle 8.9, SDK 35, NDK and CMake. Run gradle :app:assembleDebug from the project, or use Android Studio. |
-| PWA | Run tavi -m http-server 8080 --directory out/web and open http://localhost:8080. Use HTTPS for remote installation. The service worker caches the program and app shell. |
+| PWA | Run tavi -m http-server 0 --directory out/web and open the printed URL. Use HTTPS for remote installation. The service worker caches the program and app shell. |
 | MCP | Use an absolute path to the tavi executable with argument mcp as a local stdio server. The tools tavi_check and tavi_run accept source and optional input. Execution uses WebAssembly with no host imports. |
 
 The ZIP includes generated projects under generated/. The Apple and Android projects require their respective toolchains, testing and signing before distribution. Each native shell calls the same C interface. The web UI and native apps have one text editor and numeric output fields. The preview has no general UI layout language.
@@ -307,37 +314,44 @@ The ZIP includes generated projects under generated/. The Apple and Android proj
 - number means a 64-bit float. Use double-quoted JSON strings for print labels and one-byte count literals. Print accepts a number or a text value with an optional label. Up to 64 outputs.
 - One top-level await readText(), await readArgs() or await readBytes() binds the host input. The browser host awaits input. Interactive readText prompts for one line and drops its line ending. Pipes, files and readBytes read to EOF. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
 - string assumes valid UTF-8. Its length counts Unicode code points, not grapheme clusters or JS UTF-16 units. words() separates on ASCII space and bytes 9 through 13. bytes() views the UTF-8 bytes. For arbitrary binary stdin use readBytes(). A byte buffer supports length and count(0) through count(255). Line breaks count LF bytes, including a trailing LF.
-- No arbitrary JS, third-party imports, mutation, loops, collections, user-defined types or garbage collector. The native CLI buffers the whole input. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
+- No arbitrary JS, third-party imports, mutation, loops, collections, user-defined types or garbage collector. The native CLI streams eligible counts from stdin on POSIX systems and buffers other programs. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
 
 ## Benchmark results
 
-The table gives Tavi throughput divided by the listed implementation's throughput. Values above 1 favor Tavi. The target is 1.59× against C and more than 1× against Rust, Go and .NET. The tuned C baseline misses the target on both tasks.
+Tavi had the lowest median in 6 of 6 tests and reached 1.59× the speed of tuned C in 2 of 6. The table shows median milliseconds on one Linux x86-64 VM reporting an AMD EPYC 9V74 80-Core Processor. The rank also includes Java, Node.js and Python. Small differences may be noise. These cases measure text and byte processing. They say little about rendering, networking or database latency.
 
-| Implementation | LF count | Word count |
-| --- | ---: | ---: |
-| C loop | 9.00× | 66.56× |
-| C++ | 5.22× | 62.10× |
-| Rust | 4.38× | 7.31× |
-| Go | 2.10× | 131.57× |
-| .NET | 3.29× | 145.52× |
-| Tuned C | 1.21× | 1.00× |
-| Java | 133.00× | 126.44× |
-| Node.js | 120.06× | 171.77× |
-| Python | 50.50× | 505.51× |
+| Test | Rank | Tavi ms | C ms | Tuned C ms | C++ ms | Rust ms | Go ms | .NET ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tiny input | 1/10 | 0.3567 | 0.9369 | 0.9033 | 0.8909 | 1.1648 | 0.9532 | 29.9235 |
+| UTF-8 text | 1/10 | 1.5351 | 3.9171 | 2.3127 | 3.9969 | 4.3283 | 6.0501 | 38.5423 |
+| Access logs | 1/10 | 8.9430 | 14.9585 | 14.3535 | 13.9711 | 13.4446 | 20.3993 | 48.7098 |
+| Binary data | 1/10 | 4.5263 | 7.6033 | 6.1704 | 7.0415 | 7.1208 | 10.1483 | 41.0435 |
+| Line feeds | 1/10 | 0.0939 | 0.8942 | 0.1097 | 0.4706 | 0.4105 | 0.1760 | 0.3172 |
+| Words | 1/10 | 0.1280 | 8.8735 | 0.1603 | 8.9320 | 0.9762 | 19.6496 | 20.7942 |
 
-Measured on one Linux x86-64 VM reporting AMD EPYC 9V74. Three randomized process rounds on one logical CPU, five warmups and nine timed repetitions per process, 8 MiB repeated ASCII corpus. The median covers 27 warm-cache scans per implementation, excluding I/O, compilation, startup and UI. The harness checks every output. Virtualized clock and cache effects matter. Treat tiny differences as ties. The raw samples, corpus hash, commands and versions are in bench/results.json and bench/run.py.
+The first four rows include process startup, pipes, computation, output and exit. We shuffled the jobs, ran two warmup rounds and timed 15 rounds. The last two rows measure just the scan of an 8 MiB input. Each of three processes warmed up five times and supplied nine timed samples. Both suites use one logical CPU and verify all answers. The raw samples and input digests are in bench/cli-results.json and bench/results.json.
 
-Tavi emits C. For counting one byte it uses 64 small counters that widen every 255 steps. For words it counts whitespace transitions using vector masks when compiled for AVX2 or AVX-512. GCC compiles the native benchmark with -O3 -march=native. The portable binaries can be slower. Tuned C uses AVX-512 and population counts. C++ uses std::count for bytes. Go and .NET use library byte counts. Rust uses a native optimized iterator. Java, JavaScript and most word baselines use loops. Python splits into a list, adding allocations. This compares specific programs, not the performance limits of languages, UI, servers, I/O or complete applications.
+### Running the suite
 
-```sh
+~~~sh
+tavi bench
+~~~
+
+From a source checkout, preserve the raw samples and evaluate the performance target with these commands.
+
+~~~sh
 python3 bench/run.py
 python3 bench/cli/run.py
 python3 bench/gate.py
-```
+~~~
 
-The CLI suite runs four complete commands with two warmup rounds and 15 measured rounds, including process launch, stdin, stdout and exit. It checks four outputs per command. Tuned C calls the Tavi runtime directly as a control. The other C implementation combines counters in a single pass. The fresh-process measurements include runtime initialization for managed languages. The results in bench/cli-results.json describe these workloads only.
+The Linux harness uses GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for all ten implementations. Results go to out/. The gate checks all six tasks for 1.59× throughput against C and tuned C and a lead over Rust, Go, C++ and .NET. It exits 1 for a miss or 2 for missing data.
 
-The Linux harness needs GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for the full matrix. The gate exits 1 on a missed performance target and 2 when required data is missing. Fresh results go to out/results.json. The published report uses a fixed snapshot and is not overwritten by a local run.
+### What is optimized
+
+Tavi emits C. Single-byte scans use 64 counters widened every 255 steps. AVX-512 word scans classify ASCII whitespace with a shuffle and compare. Tavi combines up to eight compatible counts in a single vector loop on AVX-512BW with POPCNT. A 64 KiB streaming buffer carries word boundaries across reads for programs that print direct counts or lengths. On Linux x86-64, --native builds of these filters use a static PIE entry point with direct OS reads and writes. The standard C runtime is used for other programs and as a build fallback. Use portable builds for distribution to machines with different CPU features.
+
+The C and C++ CLI implementations use the reference buffered reader and normal system startup. Tuned C uses optimized counters in separate passes. This comparison includes differences in startup and buffering. The standalone scan tests remove both. Tavi, C and C++ use GCC with -O3 -march=native -ffp-contract=off. Rust uses optimization level 3 and the native CPU target. Managed runtimes include initialization in CLI timings.
 
 ## Publishing
 

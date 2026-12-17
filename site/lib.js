@@ -32,7 +32,7 @@ for(const m of modules){
     const guide=child(card,'details')
     const cloud=m.name==='c0mpute'
     child(guide,'summary',cloud?'Read the network from Tavi':'Create a shared screen')
-    child(guide,'pre',cloud?'tavi new c0mpute fleet\ncd fleet\ntavi -m c0mpute nodes --run main.tavi':'tavi new app my-app\ncd my-app\ntavi sync\ntavi -m http-server 8080 --directory apps/pwa')
+    child(guide,'pre',cloud?'tavi new c0mpute fleet\ncd fleet\ntavi -m c0mpute nodes --run main.tavi':'tavi new app my-app\ncd my-app\ntavi sync\ntavi -m http-server 0 --directory apps/pwa')
     child(guide,'p',cloud?'Try --from sample.json before --run for offline data. Public reads use curl. Account commands use your installed c0mpute CLI and may incur charges.':'Run one input, sample and clear actions, live metrics and progress bars. Edit packages/shared/main.tavi and run tavi sync to refresh generated files.')
     child(guide,'a','Browse starter kits').href='#starters'
   }
@@ -53,8 +53,10 @@ for(const m of modules){
   if(m.name==='x402-gateway'){
     const guide=child(card,'details')
     child(guide,'summary','Serve a local 402 offer')
-    child(guide,'pre','tavi install @profullstack/x402-gateway\ntavi -m http-server -d out/web --x402-preview')
-    child(guide,'p','After building your web app, try /crawl?days=7 on localhost:8080. Preview rejects payments. Playground calculates a quote. Live settlement requires --x402 and server credentials. See README.md in the release for configuration.')
+    child(guide,'pre','tavi install @profullstack/x402-gateway\ntavi -m http-server --x402-preview')
+    child(guide,'p','Tavi 0.2.6+ includes a demo at the printed URL. No project required. To serve your own app, stop the demo with Ctrl+C and replace main.tavi with your filename.')
+    child(guide,'pre','tavi web main.tavi &&\ntavi -m http-server -d out/web --x402-preview')
+    child(guide,'p','Try /crawl?days=7 at the printed address. Preview rejects payments. Playground calculates a quote. Live settlement requires --x402 and server credentials. See README.md in the release for configuration.')
   }
   const actions=child(card,'div','','row')
   const cmd='tavi install '+m.name

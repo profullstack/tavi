@@ -9,8 +9,14 @@ if extra.exists():
 else:
     print('Run python3 bench/cli/run.py to include all required CLI workloads')
     status=2
-for task in ('count','words'):
-    rows=r['samples'][task]
+for task in ('count','words','startup','unicode','logs','binary'):
+    rows=r['samples'].get(task,{})
+    if not rows.get('Tavi'):
+        print(task,'UNMEASURED')
+        status=2
+        continue
+    ranking=sorted(rows,key=lambda k:statistics.median(rows[k]))
+    print(task,'Tavi rank',ranking.index('Tavi')+1,'of',len(rows),'winner',ranking[0])
     for key in ('C','C++','Tuned C','Rust','Go','.NET'):
         if key not in rows:
             status=2

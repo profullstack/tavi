@@ -51,14 +51,14 @@ print("Bytes", text.bytes().length)</textarea>
 <label>Input<input value="Ship a small binary." spellcheck="false"></label>
 <div class="row bottom"><button id="run">Run ▶</button><output aria-live="polite"></output></div></div></section>
 <div class="metrics" aria-label="Tavi CLI median times">
-<div class="metric"><b>0.99 ms</b><span>35-byte note</span></div>
-<div class="metric"><b>2.50 ms</b><span>1 MiB multilingual text</span></div>
-<div class="metric"><b>13.01 ms</b><span>7.92 MiB access log</span></div>
-<div class="metric"><b>6.52 ms</b><span>4 MiB binary input</span></div>
+<div class="metric"><b>0.36 ms</b><span>35-byte note</span></div>
+<div class="metric"><b>1.54 ms</b><span>1 MiB multilingual text</span></div>
+<div class="metric"><b>8.94 ms</b><span>7.92 MiB access log</span></div>
+<div class="metric"><b>4.53 ms</b><span>4 MiB binary input</span></div>
 </div><small class="fine">Median CLI time from process launch to exit, including input and output. 15 runs per workload. <a href="#bench">Compare all six tests</a></small>
 <section id="bench"><div class="kicker">Benchmark results &nbsp; / &nbsp; ten implementations</div>
 <h2>How fast is Tavi?</h2>
-<p>Choose a workload to compare Tavi with C, tuned C, C++, Rust, Go, .NET, Java, Node.js and Python. None of these tests reached 1.59× the speed of tuned C.</p>
+<p>Choose a workload to compare Tavi with C, tuned C, C++, Rust, Go, .NET, Java, Node.js and Python. Tavi had the lowest median in 6 of 6 tests and reached 1.59× the speed of tuned C in 2 of 6.</p>
 <div class="choices"><div><b>Full CLI runs</b><div class="tabs"><button id="unicode" aria-pressed="true">UTF-8 text</button><button id="startup">Tiny input</button><button id="logs">Access logs</button><button id="binary">Binary data</button></div></div>
 <div><b>In-memory scans</b><div class="tabs"><button id="count">Line breaks</button><button id="words">Words</button></div></div></div>
 <p id="summary" aria-live="polite"></p>
@@ -98,7 +98,7 @@ print("Bytes", text.bytes().length)</textarea>
 <p>Try <a href="/starter/">Draft</a>, a live writing counter built with <a href="/lib#ui">Tavi UI</a>. Edit <code>packages/shared/main.tavi</code> and run <code>tavi sync</code> to update iOS, Android, desktop, CLI and PWA together.</p>
 <div class="install-line"><pre id="kit-command">tavi new app my-app
 cd my-app
-tavi -m http-server 8080 --directory apps/pwa</pre><button type="button" data-copy="kit-command">Copy</button></div>
+tavi -m http-server 0 --directory apps/pwa</pre><button type="button" data-copy="kit-command">Copy</button></div>
 <div class="links"><a class="action" href="/starters/app.zip" download>Download monorepo ↓</a><a href="/lib#starters">All starter kits</a><a href="/lib#c0mpute">c0mpute plugin</a></div>
 <details><summary>Create a CLI or MCP server</summary>
 <p>Choose a <a href="/lib#cli">CLI</a> or <a href="/lib#mcp">MCP</a> starter. Each creates a new project with a Tavi program, pinned dependencies and a README.</p>
@@ -114,23 +114,26 @@ tavi mcp my-tools/main.tavi --call count_words --input "Hello Tavi"</pre><button
 <p>Run the <a href="/lib#hqtui">HQTUI</a> demo, type a headline and press Enter. You’ll need a C11 compiler. The <a href="/playground?package=hqtui">Playground</a> also runs the example.</p>
 <div class="install-line"><pre id="hq-command">tavi -m hqtui</pre><button type="button" data-copy="hq-command">Copy</button></div></details>
 <details><summary>Serve a web app on IPv4 and IPv6</summary>
-<p>Save your program as <code>hello.tavi</code>. Build it and open <a href="http://localhost:8080/">localhost:8080</a>. Press Ctrl+C to stop.</p>
+<p>Save your program as <code>hello.tavi</code>. Build it and open the URL printed by Tavi. Press Ctrl+C to stop.</p>
 <div class="install-line"><pre id="web-command">tavi web hello.tavi
-tavi -m http-server 8080 --directory out/web</pre><button type="button" data-copy="web-command">Copy</button></div>
+tavi -m http-server 0 --directory out/web</pre><button type="button" data-copy="web-command">Copy</button></div>
 <p>Use <code>--bind ::1</code> for IPv6 only. Append <code>--proxy /api=http://127.0.0.1:3000</code> to forward API requests to a local service.</p></details>
 <details><summary>Preview an x402 crawler offer</summary>
-<p>After building your web app, try the <a href="/lib#x402-gateway">Profullstack gateway</a>. The preview runs on loopback and rejects payments.</p>
+<p>Use Tavi 0.2.6+ to try the <a href="/lib#x402-gateway">Profullstack gateway</a>. The preview runs on loopback and rejects payments.</p>
 <div class="install-line"><pre id="x402-command">tavi install @profullstack/x402-gateway
-tavi -m http-server -d out/web --x402-preview</pre><button type="button" data-copy="x402-command">Copy</button></div></details>
+tavi -m http-server --x402-preview</pre><button type="button" data-copy="x402-command">Copy</button></div>
+<p>Open the printed URL for a test offer. To use your app, stop the demo, replace <code>main.tavi</code> with your filename and run</p>
+<div class="install-line"><pre id="custom-command">tavi web main.tavi &amp;&amp;
+tavi -m http-server -d out/web --x402-preview</pre><button type="button" data-copy="custom-command">Copy</button></div></details>
 <details><summary>Run tests and benchmarks</summary>
-<p>After installing the CLI, run these from any directory. Tests require a C11 compiler. The scan benchmark also uses Linux, GCC and Python 3.</p>
+<p>After installing the CLI, run these from any directory. Tests require a C11 compiler. The benchmarks also use Linux, GCC and Python 3. Run tavi bench cli or tavi bench scans to select one suite.</p>
 <div class="install-line"><pre id="test-command">tavi test &amp;&amp; tavi bench</pre><button type="button" data-copy="test-command">Copy</button></div></details>
 <details><summary>Download the source and Git history</summary>
 <p>Run this in a folder where you want to create a new <code>tavi</code> directory.</p>
 <div class="install-line"><pre id="source-command">curl -fLO https://tavi.pit.world/tavi.bundle &amp;&amp;
 git clone tavi.bundle tavi &amp;&amp; cd tavi</pre><button type="button" data-copy="source-command">Copy</button></div>
 <p>With the source checked out, use <code>node test.mjs</code> and <code>python3 bench/run.py</code> to keep build and timing files in <code>out/</code>.</p></details>
-<p>Native builds require a C11 compiler. Use <code>tavi export my-app.tavi</code> to generate projects for the web, Linux desktop, Apple devices and Android.</p>
+<p>Use your own filename in place of <code>my-app.tavi</code>. Run <code>tavi web my-app.tavi</code> to create <code>out/web</code>. Native builds require a C11 compiler. Use <code>tavi export my-app.tavi</code> to generate projects for the web, Linux desktop, Apple devices and Android.</p>
 <div class="links"><a class="action" href="./tavi.zip">Download ZIP ↓</a><a href="./tavi.bundle">Git bundle ↓</a><a href="./SHA256SUMS">Checksums</a></div>
 </section></main><footer><b>Tavi · 0.2</b><a href="./app/">Try the offline app ↗</a></footer>
 <script type="module" src="./book.js"></script><script type="module" src="./site.js"></script></body></html>

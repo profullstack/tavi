@@ -22,16 +22,34 @@ static inline size_t count(const uint8_t *p, size_t n, uint8_t needle) {
 static inline int space(uint8_t b) {
     return b == 32 || (b >= 9 && b <= 13);
 }
+#if defined(__AVX512BW__) && defined(__POPCNT__)
+// The six ASCII delimiters have distinct low nibbles. Shuffle a candidate
+// per byte, then compare the full byte to reject other codes and UTF-8 bytes.
+static inline uint64_t separators(__m512i b) {
+    const __m128i table=_mm_setr_epi8(32,-1,-1,-1,-1,-1,-1,-1,-1,9,10,11,12,13,-1,-1);
+    return _mm512_cmpeq_epi8_mask(b,_mm512_shuffle_epi8(_mm512_broadcast_i32x4(table),b));
+}
+#endif
 static inline size_t words(const uint8_t *p, size_t n) {
     size_t total = 0;
     int prev = 1;
     // Bit i marks a separator. Shift by one, carrying the preceding block's
     // last bit, then count separator -> nonseparator transitions.
 #if defined(__AVX512BW__) && defined(__POPCNT__)
+    while (n >= 256) {
+        uint64_t a=separators(_mm512_loadu_si512(p));
+        uint64_t b=separators(_mm512_loadu_si512(p+64));
+        uint64_t c=separators(_mm512_loadu_si512(p+128));
+        uint64_t d=separators(_mm512_loadu_si512(p+192));
+        total+=__builtin_popcountll(~a & ((a<<1) | (unsigned)prev))
+             + __builtin_popcountll(~b & ((b<<1) | (a>>63)))
+             + __builtin_popcountll(~c & ((c<<1) | (b>>63)))
+             + __builtin_popcountll(~d & ((d<<1) | (c>>63)));
+        prev=(int)(d>>63);
+        p+=256; n-=256;
+    }
     while (n >= 64) {
-        __m512i b = _mm512_loadu_si512(p);
-        uint64_t sep = _mm512_cmpeq_epi8_mask(b, _mm512_set1_epi8(32)) |
-          _mm512_cmple_epu8_mask(_mm512_sub_epi8(b,_mm512_set1_epi8(9)),_mm512_set1_epi8(4));
+        uint64_t sep=separators(_mm512_loadu_si512(p));
         total += __builtin_popcountll(~sep & ((sep<<1) | (unsigned)prev));
         prev = (int)(sep >> 63);
         p += 64; n -= 64;

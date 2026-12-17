@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x402 preview · Tavi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6ec;color:#172722;font:17px/1.55 system-ui,sans-serif}
+main{width:min(640px,92%);margin:9vh auto}small{font:600 13px monospace;text-transform:uppercase;letter-spacing:.1em}
+h1{font-size:clamp(38px,7vw,64px);letter-spacing:-.065em;line-height:1.05;margin:24px 0 14px}
+p{color:#48594e}article{background:#172722;color:white;padding:clamp(18px,5vw,34px);border-radius:20px;margin:28px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap}a{color:inherit;border:1px solid #8ca294;padding:8px 16px;border-radius:30px;text-decoration:none}
+a[aria-current=true]{background:#dcf879;color:#172722;border-color:#dcf879}
+output{display:block;font-size:36px;font-weight:700;letter-spacing:-.05em;margin:24px 0 4px}
+code{overflow-wrap:anywhere;font-size:15px}pre{font:14px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;margin-top:24px}strong{color:#dcf879}
+</style>
+<main>
+<small>Tavi / x402 &nbsp; · &nbsp; Local preview</small>
+<h1>Preview a crawl pass</h1>
+<p>Choose how long a crawler can access your site. The gateway returns a test offer and rejects payments.</p>
+<article>
+<nav aria-label="Pass duration"><a href="/crawl?days=1">1 day</a><a href="/crawl?days=7">7 days</a><a href="/crawl?days=30">30 days</a></nav>
+<output aria-live="polite">Choose a duration</output>
+<strong id="status"></strong>
+<details><summary>Inspect the response</summary><pre></pre></details>
+</article>
+<p>This is the bundled demo. To preview your own app, stop the server with Ctrl+C, replace <code>main.tavi</code> with your file and run</p>
+<pre>tavi web main.tavi &amp;&amp;
+tavi -m http-server -d out/web --x402-preview</pre>
+</main>
+<script>
+const links=[...document.links]
+let current
+async function quote(link){
+  current=link
+  links.forEach(a=>a.setAttribute('aria-current',String(a===link)))
+  const out=document.querySelector('output'), status=document.querySelector('#status')
+  out.textContent='Checking offer…'
+  status.textContent=document.querySelector('pre').textContent=''
+  try{
+    const response=await fetch(link.href,{cache:'no-store'})
+    const data=await response.json()
+    if(current!==link)return
+    const offer=data.accepts?.[0]
+    if(response.status!==402||offer?.payTo!=='PREVIEW_ONLY')throw Error()
+    out.textContent=(Number(offer.amount)/1000000).toFixed(2)+' USDC'
+    status.textContent='HTTP 402 · Preview only'
+    document.querySelector('pre').textContent=JSON.stringify(data,null,2)
+  }catch{if(current===link)out.textContent='Preview unavailable'}
+}
+links.forEach(link=>link.onclick=e=>{e.preventDefault();quote(link)})
+quote(links[1])
+</script>
+</html>

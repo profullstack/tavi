@@ -1,4 +1,4 @@
-// Shares Tavi's reader and output routine. Build with -DCASE=0,1,2.
+// Uses the reference buffered reader and output routine. Build with -DCASE=0,1,2.
 #include "kernel.h"
 #ifdef CPP
 #include <algorithm>

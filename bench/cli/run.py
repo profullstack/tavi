@@ -57,5 +57,6 @@ for i in range(-2,15):
         if i>=0:case['samples'][lang].append(ns)
     if i%4==0:print('completed round',i+1,flush=True)
 for k,v in report['cases'].items():
-    print(k,v['bytes'],{lang:round(median(ns)/1e6,2) for lang,ns in v['samples'].items()})
+    order=sorted(v['samples'],key=lambda name:median(v['samples'][name]))
+    print(k,v['bytes'],'bytes, Tavi rank',order.index('Tavi')+1,'of',len(order),{lang:round(median(v['samples'][lang])/1e6,4) for lang in order})
 P('out/cli-results.json').write_text(json.dumps(report,indent=2)+'\n')

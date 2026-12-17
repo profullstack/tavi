@@ -65,10 +65,11 @@ function show(task){
   const ratio=k=>times[k]/times.Tavi
   const value=k=>full?times[k]/1e6:scans.bytes/times[k]
   const format=k=>ratio(k).toFixed(2)+'×'
-  $('#summary').textContent=descriptions[task]+' Tavi reached '+format('C')+' the speed of C and '+format('Tuned C')+' the speed of tuned C.'
+  const rank=1+Object.values(times).filter(t=>t<times.Tavi).length
+  $('#summary').textContent=descriptions[task]+' Tavi ranked '+rank+' of '+Object.keys(times).length+' and reached '+format('C')+' the speed of C and '+format('Tuned C')+' the speed of tuned C.'
   $('#legend').textContent=(full?'Lower times are better.':'Higher throughput is better.')+' The bar shows relative speed. A Tavi ratio above 1 means Tavi ran faster. Ratios use unrounded medians.'
   $('#method').textContent=data.cpu+' · '+data.platform+'. One logical CPU. '+(full?
-    'Each sample includes launching a fresh process, stdin, computation, stdout and exit. We ran two warmup rounds and 15 measured rounds in shuffled order, checking every output. Startup includes runtime and JIT overhead for managed languages. Compilation was separate. C and C++ use the same I/O code as Tavi. Tuned C calls the same optimized counters as Tavi, while plain C combines its counts in one pass. Rust validates UTF-8 for text.':
+    'Each sample includes launching a fresh process, stdin, computation, stdout and exit. We ran two warmup rounds and 15 measured rounds in shuffled order, checking every output. Startup includes runtime and JIT overhead for managed languages. Compilation was separate. Tavi uses a small static Linux runtime, a 64 KiB input buffer and fused AVX-512 counters. C and C++ use the reference buffered reader and system runtime. Tuned C uses optimized counters in separate passes. This compares complete tools, including their linking and input strategies. Rust validates UTF-8 for text.':
     'Each result uses 27 scans across three processes after five warmups each. This test excludes I/O, process launch and compilation. Tuned C uses vector instructions and population counts. Python allocates a list when splitting words.')+' C, C++ and Tavi use GCC with -O3 -march=native. Rust uses opt-level=3 with the native CPU target.'
   for(const t of Object.keys(descriptions))$('#'+t).setAttribute('aria-pressed',String(t===task))
   const table=$('#table')

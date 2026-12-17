@@ -10,13 +10,13 @@ import {once} from 'node:events'
 const help=`tavi -m http-server [PORT] [options]
   -d, --directory DIR        Serve this folder (default current directory)
   -b, --bind IP              Default 127.0.0.1 and ::1. Use :: for all interfaces.
-  -p, --port PORT            Default 8080. Use 0 for an available port.
+  -p, --port PORT            Omit or pass 0 to select a free port.
   --proxy /api=http://host   Reverse proxy a path prefix. Repeat for more routes.
   --strip-prefix             Remove the matched prefix when forwarding
   --timeout SECONDS          Upstream inactivity timeout (default 30)
   --spa                      Serve index.html for missing HTML navigation routes
   --cert FILE --key FILE     Serve HTTPS using a PEM pair outside the web root
-  --x402-preview             Local crawler offers only, no payments or credentials
+  --x402-preview             Local test offers only. Omit -d to open the bundled demo.
   --x402                     Live gateway using X402_SITE_URL, CRAWL_PAY_TO,
                              COINPAY_X402_KEY and optional X402_PRICE_CENTS
   --quiet                    Suppress request logs
@@ -59,7 +59,7 @@ function parse(args){
   if(!!opts.cert!==!!opts.key)throw Error('Supply both --cert and --key')
   if(opts.strip&&!opts.routes.length)throw Error('--strip-prefix requires --proxy')
   opts.routes.sort((a,b)=>b.prefix.length-a.prefix.length)
-  opts.port??=8080
+  opts.port??=0
   return opts
 }
 const mime=new Map(Object.entries({
@@ -174,10 +174,24 @@ async function serve(req,res,opts){
   if(route)return forward(req,res,opts,route,raw,query)
   return staticFile(req,res,opts,path,raw,query)
 }
-export async function start(args){
+export async function start(args,retries=5){
   if(args.includes('--help')||args.includes('-h')){console.log(help);return}
   const opts=parse(args)
-  opts.root=await realpath(opts.root)
+  const automatic=opts.port===0
+  const preview=opts.gateway==='preview'
+  const demo=new URL('./preview/',import.meta.url)
+  if(preview&&!args.includes('-d')&&!args.includes('--directory'))opts.root=demo
+  try{
+    opts.root=await realpath(opts.root)
+  }catch(e){
+    if(e.code!=='ENOENT')throw e
+    const standard=relative('out/web',opts.root)===''
+    const help=standard?' Run tavi web FILE.tavi first, replacing FILE.tavi with your source path.':' Check --directory and your working directory.'
+    const message='Directory '+opts.root+' does not exist.'+help
+    if(!preview||!standard)throw Error(message)
+    console.warn(message+' Showing the bundled x402 preview instead.')
+    opts.root=await realpath(demo)
+  }
   if(!(await stat(opts.root)).isDirectory())throw Error('Choose a directory to serve')
   const config={requestTimeout:120000,headersTimeout:15000,keepAliveTimeout:5000}
   if(opts.cert){
@@ -216,7 +230,11 @@ export async function start(args){
     }
     if(!servers.length)throw Error('No loopback interface available')
   }catch(e){
-    servers.forEach(server=>server.close())
+    await Promise.all(servers.map(server=>new Promise(done=>server.close(done))))
+    if(e.code==='EADDRINUSE'){
+      if(automatic&&retries>0)return start(args,retries-1)
+      throw Error('Port '+opts.port+' is in use. Omit the port or pass 0 to select a free one.',{cause:e})
+    }
     throw e
   }
   const urls=servers.map(server=>{
@@ -224,6 +242,7 @@ export async function start(args){
     return (opts.cert?'https':'http')+'://'+(isIP(host)===6?'['+host+']':host)+':'+opts.port+'/'
   })
   console.log('Serving '+opts.root+' at '+urls.join(' and '))
+  if(preview)console.log('Preview only. Try '+urls[0]+'crawl?days=7 for a test HTTP 402 response.')
   if(!opts.local)console.warn('Network access enabled. Only serve files and upstreams you intend to share.')
   return servers
 }
