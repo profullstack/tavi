@@ -1,6 +1,13 @@
 const $=s=>document.querySelector(s)
 async function start(){
   const config=await (await fetch('./app.json')).json()
+  if(config.ui?.page){
+    document.open()
+    document.write(config.ui.page)
+    document.close()
+    if('serviceWorker' in navigator)await navigator.serviceWorker.register('./sw.js')
+    return
+  }
   const {instance:{exports:app}}=await WebAssembly.instantiate(await (await fetch('./app.wasm')).arrayBuffer())
   const ui=config.ui||{}
   document.title=$('#title').textContent=config.title

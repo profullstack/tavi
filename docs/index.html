@@ -110,7 +110,7 @@ tavi -m http-server 0 --directory apps/pwa</pre>
 <pre data-label="Inside the monorepo">tavi sync
 tavi run packages/shared/main.tavi -- Hello Tavi</pre>
 <p>Sync preserves your platform shells. It replaces generated kernels, configuration headers, <code>Fields.java</code>, the Wasm module, manifest, service worker and app metadata. Run sync again after changing PWA icons, HTML or JavaScript so offline users get the new cache.</p>
-<h3 id="downloads">All eight downloads</h3>
+<h3 id="downloads">All nine downloads</h3>
 <p>Use <code>tavi new --list</code> to see the starters. Each command needs a fresh destination. <code>tavi install starter app my-app</code> is another way to create the full kit.</p>
 <!--kits-->
 <p><a href="/starters/SHA256SUMS">Verify starter ZIP checksums</a></p>
@@ -118,6 +118,7 @@ tavi run packages/shared/main.tavi -- Hello Tavi</pre>
 
 <section id="ui">
 <h2>Tavi UI</h2>
+<p><strong>Building a form?</strong> <a href="#forms">Start with HTML components</a> or <a href="/playground?package=form">open the live editor</a>. For a native text counter, use the Draft example below.</p>
 <p><a href="/lib#ui">See the code beside a live preview</a> or <a href="/playground?package=ui">edit it in the Playground</a>. This is the entire shared program in <code>packages/shared/main.tavi</code> when you run <code>tavi new app my-app</code>. The bundled <code>ui</code> module requires Tavi 0.2.4 or newer. Use <code>tavi install ui</code> to pin its version.</p>
 <!--example:ui-->
 <p>Each edit to <strong>Your draft</strong> updates the four results. Type <strong>Hello Tavi</strong> for 2 words, 10 characters, 10 UTF-8 bytes and 5% of the 200-character goal. Tap <strong>Try a sample</strong> for 12 words and 35%. Tap <strong>Clear</strong> to reset the counts.</p>
@@ -146,7 +147,7 @@ const words = title.words()
 metric("Words remaining", 8 - words)
 metric("Goal percent", percentUsed(words, 8))
 progressBar("Word goal", words, 8)</pre>
-<p>After eight words the remaining count goes negative. The goal gives feedback and does not limit typing. The current module supports one screen and one input. For custom events, layout or navigation, edit the platform shells and keep the shared calculations in Tavi.</p>
+<p>After eight words the remaining count goes negative. The goal gives feedback and does not limit typing. This native counter supports one input. For multiple fields, use the <a href="#forms">HTML form renderer</a>.</p>
 <h3 id="ui-run">Run a standalone screen</h3>
 <p><a href="/examples/ui.tavi" download="main2.tavi">Download the full Draft example</a> or save the first listing as <code>main2.tavi</code>. Run these commands in that folder. For the headline screen, substitute <code>goal.tavi</code>.</p>
 <pre data-label="Terminal · requires a C11 compiler">tavi run main2.tavi -- Hello Tavi
@@ -156,6 +157,75 @@ tavi build main2.tavi &amp;&amp; ./out/app --sample</pre>
 <pre data-label="Browser · open the printed URL">tavi web main2.tavi &amp;&amp;
 tavi -m http-server 0 -d out/web</pre>
 <p>Using the app starter instead? <a href="#sync">Run tavi sync</a> after editing the shared file, then serve <code>apps/pwa</code>. See <a href="#platforms">platform builds</a> or <a href="#unknown-package">fix Unknown package ui</a>.</p>
+</section>
+
+<section id="forms">
+<h2>Forms and HTML</h2>
+<p><a href="/forms/">Try workshop signup</a> · <a href="/playground?package=form">Edit it in the Playground</a> · <a href="/starters/form.zip" download>Download the five-target starter</a></p>
+<p>In Tavi 0.2.7, import HTML tags by name from <code>ui</code>. Each call creates an element. Put attributes in the first argument, then pass text and nested elements as children. The browser handles keyboard navigation and validation.</p>
+<pre data-label="signup.tavi">import { screen, form, label, input, button } from "ui"
+
+screen("Join the list")
+form(
+  label("Name", input({name: "name", required: true})),
+  label("Email", input({type: "email", name: "email", required: true})),
+  button({type: "submit"}, "Review"),
+  button({type: "reset"}, "Reset")
+)</pre>
+<p>Click Review with an empty field or an invalid email to see browser validation. Supply both values and the form shows its named fields as JSON on this device. Reset restores the initial values.</p>
+<pre data-label="Run the single file">tavi web signup.tavi &amp;&amp;
+tavi -m http-server 0 -d out/web</pre>
+<h3 id="form-starter">Create the full form project</h3>
+<pre data-label="Create and serve workshop signup">tavi upgrade
+tavi new form my-form
+cd my-form
+tavi -m http-server 0 -d apps/pwa</pre>
+<p>Edit <code>packages/shared/main.tavi</code>, run <code>tavi sync</code> and refresh. In a project pinned to ui 0.1.0, run <code>tavi install ui</code> to update it. For an older starter, copy your shared program into a fresh form kit so the native shells include WebView support.</p>
+<!--form-example-->
+<h3 id="input-types">All 22 HTML input types</h3>
+<p>Use <code>input({type: "date", name: "arrival"})</code> to request a date picker. The actual control depends on your browser. Set boolean attributes with <code>true</code> or <code>false</code>. Quote keys with punctuation, such as <code>"aria-label"</code>.</p>
+<!--input-types-->
+<pre data-label="preferences.tavi">import { form, fieldset, legend, label, input, select, option, button } from "ui"
+
+form(
+  fieldset(
+    legend("Preferences"),
+    label("Start", input({type: "date", name: "start", required: true})),
+    label("Level", input({type: "range", name: "level", min: 0, max: 10})),
+    label("Accent", input({type: "color", name: "accent"})),
+    label("Plan", select({name: "plan"}, option("Free"), option("Pro"))),
+    label(input({type: "radio", name: "format", value: "pdf", checked: true}), "PDF"),
+    label(input({type: "radio", name: "format", value: "epub"}), "EPUB")
+  ),
+  button("Review")
+)</pre>
+<h3 id="submission">Submit a form to a server</h3>
+<p>For the local preview, omit <code>action</code>. Repeated names become arrays, unchecked checkboxes are omitted, password values are masked and file fields show filenames only. Use sample data when experimenting.</p>
+<p>For a real submission, give the form an explicit destination. This example requires your own <code>/api/signup</code> endpoint. The static file server does not store signups. In development you can <a href="#http-server">proxy an API</a>.</p>
+<pre data-label="submit.tavi">import { form, label, input, button } from "ui"
+
+form({action: "/api/signup", method: "post"},
+  label("Email", input({name: "email", type: "email", required: true})),
+  button("Sign up")
+)</pre>
+<p>Use HTTPS and validate the request on your server. For files use <code>enctype: "multipart/form-data"</code> with POST. The hosted Playground disables network submissions, scripts and navigation. Test your endpoint in a web build.</p>
+<h3 id="html-elements">HTML element reference</h3>
+<p>The catalog covers the 113 HTML elements in the <a href="https://html.spec.whatwg.org/multipage/indices.html#elements-3">HTML Living Standard index</a> plus the SVG and MathML roots. Tavi escapes child text and attribute values. Use HTML attribute names, including <code>class</code> and <code>for</code>. Void elements like <code>img</code> and <code>input</code> take no children. Tavi checks the calls, while the browser interprets element nesting and attributes.</p>
+<!--html-elements-->
+<pre data-label="overview.tavi">import { screen, nav, a, details, summary, p, meter, table, tr, th, td } from "ui"
+
+screen("Build report")
+nav(a({href: "#tests"}, "Jump to tests"))
+details({open: true}, summary("Coverage"),
+  p("92 percent"), meter({min: 0, max: 100, value: 92}, "92%")
+)
+table({id: "tests"},
+  tr(th("Suite"), th("Passed")),
+  tr(td("Forms"), td(12))
+)</pre>
+<h3 id="html-targets">How HTML runs on each platform</h3>
+<p>The PWA uses the browser. Linux uses GTK 3 with WebKitGTK 4.1. Apple projects use WKWebView and Android uses WebView. The CLI binary writes a standalone HTML document to stdout. Use <code>tavi run signup.tavi &gt; signup.html</code> to save it. Native projects embed the page. Relative API paths, file pickers, permissions and network access can require platform code.</p>
+<p>Use <code>screen</code> for a title and subtitle. HTML screens and the original single-input metric widgets use separate renderers. To supply your own document and skip Tavi’s theme and local form handler, use one top-level <code>html</code> call with <code>head</code> and <code>body</code>. In a trusted local build, <code>style</code> and <code>script</code> accept literal CSS and JavaScript. Treat these as executable source.</p>
 </section>
 
 <section id="platforms">
@@ -330,7 +400,7 @@ tavi -m http-server 0 -d out/web --x402-preview</pre>
 cd tavi
 ./tavi test</pre>
 <p><a href="/tavi.zip" download>Source ZIP</a> · <a href="/tavi.bundle" download>Git bundle</a> · <a href="/SHA256SUMS">Release checksums</a></p>
-<p><a href="/#book">Get the Tavi Cookbook</a> in PDF, EPUB, HTML or Markdown, or download the ZIP with the example files. The website asks for an email address. The repository also includes all formats and 240 runnable examples under <code>cookbook/</code>. The fourth edition covers HQTUI (p. 201), shared UI for five targets (p. 217) and tools and integrations (p. 233). The Draft walkthrough and headline example are on pages 252–253. The field guide starts on page 249 and covers starter kits, automatic ports, IPv6, proxying, live stats, MCP, c0mpute, x402, benchmarks and troubleshooting.</p>
+<p><a href="/#book">Get the Tavi Cookbook</a> in PDF, EPUB, HTML or Markdown, or download the ZIP with the example files. The website asks for an email address. The repository also includes all formats and 240 runnable examples under <code>cookbook/</code>. The fourth edition covers HQTUI (p. 201), shared UI for five targets (p. 217) and tools and integrations (p. 233). The Draft walkthrough and headline example are on pages 252–253. Find the form guide on pages 254–257 and its examples in the ZIP’s <code>forms/</code> folder. The field guide starts on page 249 and covers starter kits, automatic ports, IPv6, proxying, live stats, MCP, c0mpute, x402, benchmarks and troubleshooting.</p>
 <pre data-label="From the repository root">./tavi run cookbook/recipes/99a.tavi --input "Hello Tavi"</pre>
 </section>
 <footer><a href="#top">Back to top ↑</a><a href="/playground">Open playground ↗</a></footer>

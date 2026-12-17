@@ -1,3 +1,5 @@
+// Tavi 0.2.7 adds HTML element calls such as form(label("Name", input({name: "name"}))).
+// Run tavi new form for a complete multi-field app.
 // Use screen(title, subtitle), textInput(label), metric(label, value),
 // progressBar(label, value, maximum), sampleButton(label, text) and
 // clearButton(label) at the top level. The host renders the controls.

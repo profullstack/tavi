@@ -21,7 +21,7 @@ export function dispatch(method,params={}){
     let text='OK'
     if(params.name==='tavi_run'){
       const values=evaluate(module,ir,input)
-      text=ir.outputs.map(({label},i)=>(label?label+': ':'')+values[i]).join('\n')
+      text=ir.ui.page??ir.outputs.map(({label},i)=>(label?label+': ':'')+values[i]).join('\n')
     }
     return {content:[{type:'text',text}]}
   }catch(e){return {isError:true,content:[{type:'text',text:e.message}]}}

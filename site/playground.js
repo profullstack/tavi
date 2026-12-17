@@ -1,8 +1,8 @@
 import {modules} from './modules.mjs'
-import {compile} from './compiler.mjs'
+import {compile,htmlPreview} from './compiler.mjs'
 import {wasm} from './wasm.mjs'
 const $=id=>document.getElementById(id)
-const examples=[{name:'Hello Tavi',example:'const text = await readText()\nprint("Words", text.words())\nprint("Characters", text.length)\n',input:'Hello from Tavi!'},...modules]
+const examples=[{name:'Hello Tavi',example:'const text = await readText()\nprint("Words", text.words())\nprint("Characters", text.length)\n',input:'Hello from Tavi!'},{name:'form',example:modules.find(m=>m.name==='ui').form,input:''},...modules]
 const choices=$('examples')
 const query=new URLSearchParams(location.search)
 for(const item of examples)choices.add(new Option(item.name,item.name))
@@ -12,6 +12,22 @@ function run(){
     const source=$('source').value
     if(source.length>16384)throw Error('Use up to 16,384 source characters.')
     const ir=compile(source)
+    const isPage=!!ir.ui.page
+    const panel=document.querySelector('.panel')
+    panel.classList.toggle('previewing',isPage)
+    panel.querySelector('iframe')?.remove()
+    if(isPage){
+      const frame=document.createElement('iframe')
+      frame.title='Tavi form preview'
+      frame.setAttribute('sandbox','allow-scripts allow-forms')
+      frame.referrerPolicy='no-referrer'
+      frame.srcdoc=htmlPreview(ir.ui)
+      panel.append(frame)
+      $('status').textContent='Local preview'
+      $('output').textContent='Scripts, navigation and network submissions are disabled here.'
+      $('output').className=''
+      return
+    }
     $('input').placeholder=ir.prompt||'Type input here'
     document.querySelector('label[for="input"]').textContent=ir.prompt||'Input'
     if(ir.input&&!ir.outputs.length){
@@ -33,6 +49,8 @@ function run(){
     $('output').textContent=ir.outputs.map((o,i)=>(o.label?o.label+'  ':'')+(o.ref.type==='string'?$('input').value:Number(nums[i].toPrecision(15))+(o.widget?'%':''))).join('\n')
     $('status').textContent='Ran locally'
   }catch(e){
+    document.querySelector('.panel').classList.remove('previewing')
+    document.querySelector('.panel iframe')?.remove()
     $('status').textContent='Check code'
     $('output').className='error'
     $('output').textContent=e.message

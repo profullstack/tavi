@@ -30,6 +30,20 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         setTitle(Fields.title);
+        if(Fields.page.length>0){
+            android.webkit.WebView web=new android.webkit.WebView(this);
+            web.getSettings().setAllowFileAccess(false);
+            web.getSettings().setAllowContentAccess(false);
+            web.getSettings().setJavaScriptEnabled(true);
+            web.setWebViewClient(new android.webkit.WebViewClient());
+            web.setOnApplyWindowInsetsListener((v,insets)->{
+                v.setPadding(0,insets.getSystemWindowInsetTop(),0,insets.getSystemWindowInsetBottom());
+                return insets;
+            });
+            setContentView(web);
+            web.loadData(String.join("",Fields.page),"text/html; charset=utf-8","base64");
+            return;
+        }
         ScrollView scroll=new ScrollView(this);
         scroll.setBackgroundColor(0xfff3f5ef);
         scroll.setOnApplyWindowInsetsListener((v,insets)->{

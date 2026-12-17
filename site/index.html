@@ -71,12 +71,12 @@ print("Bytes", text.bytes().length)</textarea>
 <div class="device"><h3>Try this device</h3><p>Compare Tavi WebAssembly with a JavaScript loop. Both count words, code points and line feeds in the same 264 KiB UTF-8 buffer. The median covers 11 scans after five warmups. Compilation, copying and display time are excluded.</p><button id="runtest">Run local benchmark</button><output id="localresult" aria-live="polite"></output></div>
 </section>
 <section id="book"><div class="jacket"><img src="cover.png" alt="The Tavi Cookbook, fourth edition"></div><div>
-<div class="kicker">Free book &nbsp; / &nbsp; 266-page PDF</div>
-<h2>The Tavi Cookbook</h2><p>Fourth edition for Tavi 0.2.6. Work through 120 recipes and 120 exercises, each with a command and tested output. Build one app for five platforms, monitor your machine with HQTUI and connect MCP tools. Turn to page 249 for setup, troubleshooting and benchmarks.</p>
+<div class="kicker">Free book &nbsp; / &nbsp; 270-page PDF</div>
+<h2>The Tavi Cookbook</h2><p>Fourth edition for Tavi 0.2.7. Work through 120 recipes and 120 exercises, each with a command and tested output. Build one app for five platforms, monitor your machine with HQTUI and connect MCP tools. Build and submit HTML forms on pages 254–257.</p>
 <form method="post" action="./api/cookbook">
 <label for="format">Choose your format</label>
 <select id="format" name="format">
-<option value="pdf">PDF · 266 pages</option>
+<option value="pdf">PDF · 270 pages</option>
 <option value="epub">EPUB · e-readers</option>
 <option value="html">HTML · offline browser</option>
 <option value="md">Markdown · plain text</option>
@@ -95,6 +95,7 @@ print("Bytes", text.bytes().length)</textarea>
 <details><summary>Shell can’t find tavi?</summary>
 <div class="install-line"><pre id="path-command">export PATH="$HOME/.local/bin:$PATH"</pre><button type="button" data-copy="path-command">Copy</button></div></details>
 <h3>One app, five targets</h3>
+<p><strong>New in Tavi 0.2.7</strong> · <a href="/forms/">Try a multi-field form</a>, <a href="/playground?package=form">edit its code</a> or <a href="/docs#forms">browse the HTML controls</a>.</p>
 <p>Try <a href="/starter/">Draft</a>, a live writing counter built with <a href="/lib#ui">Tavi UI</a>. Edit <code>packages/shared/main.tavi</code> and run <code>tavi sync</code> to update iOS, Android, desktop, CLI and PWA together.</p>
 <div class="install-line"><pre id="kit-command">tavi new app my-app
 cd my-app

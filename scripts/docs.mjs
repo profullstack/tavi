@@ -8,7 +8,7 @@ const dest=resolve(process.argv[2]||'out/site')
 const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const kits={app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
+const kits={form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
 const names={ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{
@@ -38,7 +38,12 @@ const starterList=Object.entries(kits).map(([key,name])=>{
   return '<div><b>'+name+'</b><code>tavi new '+key+' '+folder+'</code><a download href="/starters/'+key+'.zip" aria-label="Download '+name+' ZIP">ZIP ↓</a></div>'
 })
 const packages=modules.map(m=>'<a href="/lib#'+m.name+'">'+m.name+'</a>')
+const uiModule=modulesByName.get('ui')
+const tags=values=>'<div class="packages">'+values.map(name=>'<code>'+name+'</code>').join(' ')+'</div>'
 let html=read('docs/index.html')
+  .replace('<!--form-example-->','<pre data-label="workshop.tavi">'+escape(uiModule.form.trim())+'</pre>')
+  .replace('<!--input-types-->',tags(uiModule.inputTypes))
+  .replace('<!--html-elements-->',tags(uiModule.elements.map(name=>name+'()')))
   .replaceAll('{{version}}',json('package.json').version)
   .replaceAll('{{count}}',modules.length)
   .replace('<!--kits-->','<div class="kits">'+starterList.join('')+'</div>')
@@ -60,9 +65,10 @@ assert.ok(blocks.length>=9)
 const ui=modulesByName.get('ui')
 assert.ok(html.includes(escape(ui.example.trim())))
 const reference=html.slice(html.indexOf('id="ui-controls"'),html.indexOf('id="ui-customize"'))
-for(const name of ui.exports)assert.ok(reference.includes('<code>'+name+'('),name)
+for(const name of ui.elements)assert.ok(html.includes('<code>'+name+'()</code>'))
+for(const name of ui.exports.filter(name=>!ui.elements.includes(name)))assert.ok(reference.includes('<code>'+name+'('),name)
 assert.ok(blocks.some(([,name])=>name==='goal.tavi'))
-for(const [,file,source] of blocks)compile(source)
+for(const [,file,source] of blocks)compile(source.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'))
 assert.ok(!html.includes('<!--')&&!html.includes('{{'))
 mkdirSync(join(dest,'docs'),{recursive:true})
 writeFileSync(join(dest,'docs/index.html'),html)

@@ -1,4 +1,73 @@
 import {modules} from './modules.mjs'
+const voidTags=new Set('area base br col embed hr img input link meta source track wbr'.split(' '))
+function escapeUI(text){
+  return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+}
+// Serialized into standalone pages. No host bridge, eval or automatic upload.
+function previewForms(){
+  const reports=new WeakMap()
+  function clear(e){reports.get(Element.prototype.closest.call(e.target,'form'))?.remove()}
+  for(const name of ['input','change','reset'])document.addEventListener(name,clear)
+  document.addEventListener('submit',event=>{
+    const form=event.target
+    if(Element.prototype.hasAttribute.call(form,'action')||event.submitter?.hasAttribute('formaction')||Element.prototype.getAttribute.call(form,'method')?.toLowerCase()==='dialog')return
+    event.preventDefault()
+    const result=Object.create(null)
+    const secret=new Set(Array.from(document.querySelectorAll('input[type=password]'),x=>x.name))
+    const data=new FormData(form)
+    if(event.submitter?.name)data.append(event.submitter.name,event.submitter.value)
+    for(const [key,value] of data){
+      const item=secret.has(key)?'[redacted]':typeof value==='string'?value:value.name
+      result[key]=Object.prototype.hasOwnProperty.call(result,key)?[].concat(result[key],item):item
+    }
+    reports.get(form)?.remove()
+    const report=document.createElement('pre')
+    report.setAttribute('role','status')
+    report.setAttribute('data-tavi-result','')
+    report.textContent=JSON.stringify(result,null,2)
+    Element.prototype.after.call(form,report)
+    reports.set(form,report)
+    report.scrollIntoView({block:'nearest'})
+  })
+}
+const htmlCSS=[
+ '*{box-sizing:border-box}body{margin:0;background:#f5f7ef;color:#172920;font:16px/1.55 system-ui,sans-serif}',
+ '.tavi-page{max-width:740px;margin:auto;padding:clamp(16px,5vw,44px)}h1{font-size:clamp(28px,6vw,44px);line-height:1.1;letter-spacing:-.05em;margin:0 0 .3em}p{color:#435d50;margin:0 0 20px}',
+ 'form{display:grid;gap:16px}fieldset{margin:0;min-width:0;border:1px solid #cad7c8;background:white;border-radius:15px;padding:18px;display:grid;gap:14px}legend{font-size:18px;font-weight:700;padding:0 6px}',
+ 'label{display:block;font-weight:600;font-size:14px}input,select,textarea,button{font:inherit;accent-color:#32633e;color:inherit;max-width:100%}',
+ 'input:not([type=checkbox],[type=radio],[type=hidden],[type=submit],[type=reset],[type=button],[type=image]),textarea,select{display:block;width:100%;min-height:44px;margin-top:5px;border:1px solid #afc3b0;background:#fafbf8;border-radius:8px;padding:9px;font:400 16px/1.4 system-ui,sans-serif}',
+ 'input[type=checkbox],input[type=radio]{margin:0 8px 0 0;vertical-align:middle;width:18px;height:18px}button,input[type=submit],input[type=reset]{cursor:pointer;padding:11px 18px;border:1px solid #173527;background:#173527;color:#e6ffa0;font-weight:650;border-radius:10px;margin:4px 8px 4px 0}',
+ 'button[type=reset],input[type=reset]{background:white;color:#173527;border-color:#b4c7b7}summary{cursor:pointer}summary:focus-visible,:focus-visible{outline:3px solid #609344;outline-offset:3px}pre[data-tavi-result]{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#152d20;color:#dcfa94;border-radius:12px}'
+].join('\n')
+function htmlPage(ui,nonce=''){
+  const title=escapeUI(ui.screen||'Tavi')
+  const intro=(ui.screen?'<h1>'+title+'</h1>':'')+(ui.subtitle?'<p>'+escapeUI(ui.subtitle)+'</p>':'')
+  const helper='<script'+(nonce?' nonce="'+nonce+'"':'')+'>('+previewForms.toString()+')()<'+'/script>'
+  const policy=nonce?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'nonce-'+nonce+'\'; form-action \'none\'; base-uri \'none\'; img-src data:">':''
+  if(/^<html[ >]/.test(ui.body)&&!nonce)return '<!doctype html>'+ui.body
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8">'+policy+
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
+    (nonce?'':'<link rel="manifest" href="./app.webmanifest">')+'<style>'+htmlCSS+'</style>'+helper+
+    '</head><body><main class="tavi-page">'+intro+ui.body+'</main></body></html>'
+}
+
+// No user code runs on the Playground origin. The child frame has a unique
+// origin, no network access and only a nonce for the trusted local helper.
+export function htmlPreview(ui){
+  const nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+  const t=document.createElement('template')
+  t.innerHTML=ui.body
+  for(const el of t.content.querySelectorAll('*')){
+    if(['script','meta','object','embed','iframe','base','link','template','svg','math','noscript'].includes(el.localName)){
+      el.remove()
+      continue
+    }
+    for(const attr of [...el.attributes]){
+      if(/^(on|src|href|target|nonce|action|formaction|formtarget|ping|poster|background|data$)/i.test(attr.name))el.removeAttribute(attr.name)
+    }
+  }
+  return htmlPage({...ui,body:t.innerHTML},nonce)
+}
 // Small recursive-descent parser. The IR holds typed, immutable values.
 // No source text is evaluated or spliced into generated identifiers.
 function parse(source, pins, library=false, lookup) {
@@ -79,6 +148,53 @@ function parse(source, pins, library=false, lookup) {
     return node
   }
   const ui={}
+  // Parse HTML calls separately from numeric expressions. Only imported tags
+  // can create elements. Child text and attribute values are literal data.
+  function element(depth=0){
+    if(depth>=64)fail('Use at most 64 levels of HTML')
+    const tag=name()
+    if(!functions.get(tag)?.element)fail('Import '+tag+' from "ui" before using it as an element',i-1)
+    need('(')
+    let attrs='',body=''
+    if(take('{')){
+      const seen=new Set()
+      while(!take('}')){
+        const key=peek().startsWith('"')?literal():name()
+        if(!/^[a-zA-Z_:][\w:.-]*$/.test(key))fail('Invalid attribute '+key)
+        if(seen.has(key.toLowerCase()))fail('Duplicate attribute '+key)
+        seen.add(key.toLowerCase())
+        need(':')
+        if(take('true'))attrs+=' '+key
+        else if(!take('false')){
+          let value
+          if(peek().startsWith('"'))value=literal()
+          else{
+            const sign=take('-')?'-':''
+            if(!/^\d/.test(peek()))fail('Use a string, number or boolean for '+key)
+            value=sign+tokens[i++][0]
+          }
+          attrs+=' '+key+'="'+escapeUI(value)+'"'
+        }
+        if(peek()!=='}')need(',')
+      }
+      if(peek()!==')')need(',')
+    }
+    const empty=voidTags.has(tag)
+    while(!take(')')){
+      if(empty)fail(tag+' cannot have children')
+      if(peek().startsWith('"')){
+        const value=literal()
+        if(tag==='script'||tag==='style'){
+          if(value.toLowerCase().includes('</'+tag))fail('Unexpected closing '+tag+' tag')
+          body+=value
+        }else body+=escapeUI(value)
+      }else if(/^\d/.test(peek()))body+=tokens[i++][0]
+      else body+=element(depth+1)
+      if(peek()!==')')need(',')
+    }
+    if((tag==='script'||tag==='style')&&body.toLowerCase().includes('</'+tag))fail('Unexpected closing '+tag+' tag')
+    return '<'+tag+attrs+'>'+(empty?'':body+'</'+tag+'>')
+  }
   function binding() {
     const at=i,key=name(),type=annotation()
     need('=')
@@ -108,11 +224,14 @@ function parse(source, pins, library=false, lookup) {
       const spec=requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
-      if(pkg.version && Object.hasOwn(pins,spec) && pins[spec]!==pkg.version)
+      const legacy=spec==="ui" && pins.ui==="0.1.0"
+      if(!legacy && pkg.version && Object.hasOwn(pins,spec) && pins[spec]!==pkg.version)
         fail(spec+' is pinned to '+pins[spec]+', bundled version is '+pkg.version,at)
       const exports=parse(pkg.source,{},true).functions
       for(const name of pkg.builtins??[])exports.set(name,{builtin:true})
+      for(const key of pkg.elements??[])exports.set(key,{builtin:true,element:true})
       for(const key of names){
+        if(legacy && pkg.elements.includes(key))fail('Run tavi install ui to update the 0.1.0 pin for HTML controls',at)
         if(!exports.has(key)) fail(spec+' exports '+pkg.exports.join(', '),at)
         if(functions.has(key)) fail('Duplicate function '+key,at)
         functions.set(key,{...exports.get(key),imported:true,package:spec})
@@ -130,6 +249,9 @@ function parse(source, pins, library=false, lookup) {
       functions.set(key,{params,type,node})
     } else if (library) fail('Packages may only declare functions')
     else if (take('const')) statements.push(binding())
+    else if(functions.get(peek())?.element){
+      ui.body=(ui.body||'')+element()
+    }
     else if(functions.get(peek())?.package==='ui' && functions.get(peek()).builtin){
       const kind=tokens[i++][0]
       if(kind==='textInput')fail('Use const text = await textInput("Label")',at)
@@ -267,7 +389,11 @@ export function compile(source,pins={},lookup,allowStats=false) {
       globals.set(s.key,check(r,s.type,s.at))
     }
   }
-  if (!outputs.length && !input) fail('Add a print statement')
+  if(ui.body){
+    if(statements.length||ui.input||ui.sampleButton||ui.clearButton)fail('Keep HTML elements separate from native input, metrics and print statements',0)
+    ui.page=htmlPage(ui)
+  }
+  if (!ui.body && !outputs.length && !input) fail('Add a print statement')
   if (outputs.length>64) fail('Use up to 64 print statements')
   if((ui.sampleButton||ui.clearButton)&&!ui.input)fail('Buttons need a textInput binding')
   if(stats&&(input||outputs.some(o=>o.tool)))fail('Machine dashboards cannot also read input or serve MCP tools')

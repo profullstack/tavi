@@ -1,6 +1,6 @@
 # The Tavi Cookbook
 
-**Tavi 0.2.6 · Fourth edition · 120 recipes and 120 worked exercises**
+**Tavi 0.2.7 · Fourth edition · 120 recipes and 120 worked exercises**
 
 [Read the documentation](https://tavi.pit.world/docs) · [Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
 
@@ -8,7 +8,7 @@
 
 ### A first run
 
-On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.2.6. Start in a new working folder.
+On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.2.7. Start in a new working folder.
 
 ```sh
 curl -fsSL https://tavi.pit.world/install.sh | sh
@@ -168,7 +168,7 @@ Export can overwrite generated files. To keep custom shells, use tavi new app an
 
 ### Check your results
 
-All 240 numbered programs were checked with Tavi 0.2.6 as native programs and in WebAssembly. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
+All 240 numbered programs were checked with Tavi 0.2.7 as native programs and in WebAssembly. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
 
 ```sh
 tavi test
@@ -7120,7 +7120,7 @@ Run the commands in each section from the directory specified there. The links p
 
 ### Start with the right executable
 
-A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.2.6 for Linux or macOS.
+A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.2.7 for Linux or macOS.
 
 ```sh
 type -a tavi
@@ -7141,7 +7141,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 #### How to tell it worked
 
-Look for ui@0.1.0 in the module details. The module and compiler have separate version numbers. If the bare command still shows an old release, inspect the aliases and executable paths reported by type -a. The absolute path above bypasses both.
+Look for ui@0.2.0 in the module details. The module and compiler have separate version numbers. If the bare command still shows an old release, inspect the aliases and executable paths reported by type -a. The absolute path above bypasses both.
 
 [Online reference](https://tavi.pit.world/docs#unknown-package)
 
@@ -7157,6 +7157,7 @@ tavi new --list
 
 ```sh
 tavi new app my-app
+tavi new form workshop
 tavi new ios my-ios
 tavi new android my-android
 tavi new desktop my-desktop
@@ -7173,7 +7174,7 @@ tavi new c0mpute fleet
 
 The app includes five targets. The desktop folder has Linux and macOS shells. For the full kit, tavi install starter app my-app is an alternative spelling. Run only one of the creation commands for a given name.
 
-If you downloaded the monorepo, unzip it and enter tavi-app. If you ran the first command above, enter my-app. The next three pages assume you are at that project root.
+If you downloaded the monorepo, unzip it and enter tavi-app. If you ran the first command above, enter my-app. For multi-field forms, see pages 254–257.
 
 [Online reference](https://tavi.pit.world/docs#starters)
 
@@ -7284,6 +7285,136 @@ tavi -m http-server 0 -d out/web
 Type nine words. The count drops to −1 and the label reaches 112.5%. The goal does not limit typing. For custom events or navigation, edit the platform shells.
 
 [Online reference](https://tavi.pit.world/docs#ui-controls)
+
+### Build a form in Tavi
+
+Start with Tavi 0.2.7 and ui 0.2.0. Save the following program as signup.tavi. Import each HTML element you use. Its first argument can be an object of attributes. Nested calls become child elements.
+
+```tavi
+import { screen, form, label, input, button } from "ui"
+
+screen("Join the list")
+form(
+  label("Name", input({name: "name", required: true})),
+  label("Email", input({type: "email", name: "email", required: true})),
+  button({type: "submit"}, "Review"),
+  button({type: "reset"}, "Reset")
+)
+```
+
+```sh
+tavi web signup.tavi &&
+tavi -m http-server 0 -d out/web
+```
+
+Open the printed address. Choose Review with an empty name, then enter an invalid email. The browser checks each field before submitting. Try Ada and ada@example.org.
+
+```text
+{"name":"Ada","email":"ada@example.org"}
+```
+
+Without an action, the form displays its named fields as JSON locally. Change either field and the previous result disappears. Reset restores the original values. To make these controls accessible, keep the input inside its label.
+
+[Online reference](https://tavi.pit.world/docs#forms)
+
+### Group related controls
+
+Save this as preferences.tavi. The legend labels a group of fields. The radio buttons share one name so selecting EPUB deselects PDF.
+
+```tavi
+import { form, fieldset, legend, label, input, select, option, button } from "ui"
+
+form(
+  fieldset(
+    legend("Preferences"),
+    label("Start", input({type: "date", name: "start", required: true})),
+    label("Level", input({type: "range", name: "level", min: 0, max: 10})),
+    label("Accent", input({type: "color", name: "accent"})),
+    label("Plan", select({name: "plan"}, option("Free"), option("Pro"))),
+    label(input({type: "radio", name: "format", value: "pdf", checked: true}), "PDF"),
+    label(input({type: "radio", name: "format", value: "epub"}), "EPUB")
+  ),
+  button("Review")
+)
+```
+
+```sh
+tavi web preferences.tavi &&
+tavi -m http-server 0 -d out/web
+```
+
+Select a date, a level and an accent color. Choose Pro and EPUB. Review displays each named value as text. Select Reset to return to the initial choices.
+
+Use true for a boolean attribute and false to omit it. Quote keys such as "aria-label". Use HTML attribute names. An input takes attributes only.
+
+[Online reference](https://tavi.pit.world/docs#input-types)
+
+### Send a submission
+
+For a real signup, set action to the URL of an endpoint you control and request POST. Save this listing as submit.tavi.
+
+```tavi
+import { form, label, input, button } from "ui"
+
+form({action: "/api/signup", method: "post"},
+  label("Email", input({name: "email", type: "email", required: true})),
+  button("Sign up")
+)
+```
+
+#### Test a backend you already run
+
+Suppose your server accepts form submissions at /api/signup on port 3000. Build a web app and proxy the API from the same origin. Verify the response and the stored record on your server.
+
+```sh
+tavi web submit.tavi
+tavi -m http-server 0 -d out/web \
+  --proxy /api=http://127.0.0.1:3000
+```
+
+The static server does not save signups. Validate fields again on the backend and use HTTPS in production. File uploads need multipart/form-data. Test them in a browser. Mobile projects may require additional picker and permission code.
+
+#### Inspect a submission locally
+
+Omit action to display JSON instead. Repeated names become arrays. Unchecked checkboxes are omitted. The preview masks passwords and lists only file names. Use test data. The Playground disables network submission and user scripts.
+
+[Online reference](https://tavi.pit.world/docs#submission)
+
+### Design an HTML screen
+
+Forms share the same syntax as tables, expandable panels and links. Save this screen as overview.tavi. The link jumps to a table and the summary toggles the meter.
+
+```tavi
+import { screen, nav, a, details, summary, p, meter, table, tr, th, td } from "ui"
+
+screen("Build report")
+nav(a({href: "#tests"}, "Jump to tests"))
+details({open: true}, summary("Coverage"),
+  p("92 percent"), meter({min: 0, max: 100, value: 92}, "92%")
+)
+table({id: "tests"},
+  tr(th("Suite"), th("Passed")),
+  tr(td("Forms"), td(12))
+)
+```
+
+```sh
+tavi run overview.tavi > report.html
+```
+
+Open report.html in a browser. The compiled command emits a standalone document. Use style with a CSS string to customize the presentation. Tavi escapes ordinary child text. The browser interprets the markup.
+
+#### Ship the workshop example
+
+```sh
+tavi new form workshop
+cd workshop
+tavi -m http-server 0 -d apps/pwa
+```
+
+Edit packages/shared/main.tavi, stop the server and run tavi sync. The PWA uses your browser. Linux needs GTK 3 and WebKitGTK 4.1. Apple projects use WKWebView and Android uses WebView. Test the controls on each device. The native metric screen uses a separate renderer.
+
+[Online reference](https://tavi.pit.world/docs#html-elements)
 
 ### Build the CLI and desktop apps
 

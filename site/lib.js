@@ -10,6 +10,15 @@ function child(parent,tag,text='',className=''){
 }
 // Generate both sides of the example from the same program as tavi new app.
 function uiGuide(card,m){
+  const forms=child(card,'div','','actions form-links')
+  child(forms,'a','Build a form','primary').href='/playground?package=form'
+  child(forms,'a','Try workshop signup').href='/forms/'
+  child(forms,'a','HTML controls').href='/docs#forms'
+  child(forms,'a','Form starter ZIP').href='/starters/form.zip'
+  const example=child(card,'details')
+  child(example,'summary','Show form source · Tavi 0.2.7+')
+  child(example,'pre',m.form.trim())
+  child(example,'a','Download form.tavi').href='/examples/form.tavi'
   const pair=child(card,'div','','ui-pair')
   const code=child(pair,'div','','ui-code')
   const header=child(code,'div','','row')
@@ -120,7 +129,7 @@ for(const m of modules){
   child(head,'small','v'+m.version)
   child(card,'p',m.description)
   const tags=child(card,'div','','exports')
-  for(const f of m.exports)child(tags,'code',f)
+  for(const f of m.exports.filter(name=>!m.elements?.includes(name)))child(tags,'code',f)
   if(m.name==='ui')uiGuide(card,m)
   else{
     const details=child(card,'details')
@@ -142,7 +151,8 @@ for(const m of modules){
     child(guide,'p','Try --from sample.json before --run for offline data. Public reads use curl. Account commands use your installed c0mpute CLI and may incur charges.')
     child(guide,'a','Browse starter kits').href='#starters'
   }
-  if(m.name==='ui'||m.name==='c0mpute')child(card,'p','Requires Tavi 0.2.4+. If your CLI cannot find this package, run tavi upgrade.')
+  if(m.name==='ui')child(card,'p','Use Tavi 0.2.7+ for HTML. Run tavi upgrade and then tavi install ui to update an older project pin.')
+  if(m.name==='c0mpute')child(card,'p','Requires Tavi 0.2.4+. If your CLI cannot find this package, run tavi upgrade.')
   if(m.name==='hqtui'){
     const stats=child(card,'details')
     stats.open=true
@@ -184,7 +194,7 @@ for(const m of modules){
   }
   if(m.name==='ui')child(actions,'a','Download all five projects').href='/starters/app.zip'
   else child(actions,'a','Try in Playground','primary').href='/playground?package='+m.name
-  rows.push({card,text:[m.name,m.description,...m.exports].join(' ').toLowerCase()})
+  rows.push({card,text:[m.name,m.description,...m.exports,...(m.inputTypes||[])].join(' ').toLowerCase()})
 }
 function filter(){
   const terms=$('search').value.trim().toLowerCase().split(/\s+/)

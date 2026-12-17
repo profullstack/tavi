@@ -2,6 +2,7 @@
 #define TAVI_H
 #include <stddef.h>
 #include <stdint.h>
+const char *tavi_html(void);
 int tavi_fields(void);
 const char *tavi_prompt(void);
 const char *tavi_ui_title(void);

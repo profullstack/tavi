@@ -24,7 +24,9 @@ export function androidFields(engine,ir){
   const ui=ir.ui
   const values={title:ui.screen||'Tavi',subtitle:ui.subtitle,prompt:ui.input||ir.prompt||'Type or paste text',
     sample:ui.sample,action:ui.sampleButton,clear:ui.clearButton}
+  const page=Buffer.from(ui.page||'').toString('base64').match(/.{1,16000}/g)||[]
   const fields=[
+    'String[] page = {'+page.map(str).join(',')+'}',
     ...Object.entries(values).map(([k,v])=>'String '+k+' = '+str(v)),
     'String[] labels = {'+ir.outputs.map(o=>str(o.label)).join(',')+'}',
     'boolean[] text = {'+ir.outputs.map(o=>o.ref.type==='string').join(',')+'}',

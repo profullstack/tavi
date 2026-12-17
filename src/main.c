@@ -22,6 +22,10 @@ static void usage(FILE *dest,const char *name) {
 }
 #endif
 int main(int argc,char **argv) {
+#if TAVI_HTML
+    if(argc>1){ fputs("HTML apps write a document to stdout. Use tavi web for a browser build.\n",stderr);return 2; }
+    return fputs(tavi_html(),stdout)==EOF?1:0;
+#endif
     double out[64];
     uint8_t *p = NULL;
     size_t n=0, cap=0;

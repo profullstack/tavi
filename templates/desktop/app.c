@@ -54,11 +54,29 @@ static void render(Widget buffer,void *ctx){
     g_free(s);
 }
 static void close_app(Widget w,void *ctx){(void)w;(void)ctx;gtk_main_quit();}
+// Load WebKit only for HTML screens. Metric-only binaries still need just GTK.
+#include <dlfcn.h>
+static int html_start(Widget win,int smoke){
+    void *lib=dlopen("libwebkit2gtk-4.1.so.0",RTLD_NOW);
+    if(!lib)lib=dlopen("libwebkit2gtk-4.0.so.37",RTLD_NOW);
+    Widget (*create)(void)=lib?dlsym(lib,"webkit_web_view_new"):NULL;
+    void (*load)(Widget,const char*,const char*)=lib?dlsym(lib,"webkit_web_view_load_html"):NULL;
+    if(!create||!load){fputs("Install WebKitGTK 4.1 to open HTML screens.\n",stderr);return 2;}
+    Widget view=create();
+    gtk_container_add(win,view);
+    g_signal_connect_data(win,"destroy",(Callback)close_app,NULL,NULL,0);
+    load(view,tavi_html(),NULL);
+    gtk_widget_show_all(win);
+    if(smoke){puts("WebKitGTK view created");return 0;}
+    gtk_main();
+    return 0;
+}
 int main(int argc,char **argv){
     gtk_init(&argc,&argv);
     Widget win=gtk_window_new(0),box=gtk_box_new(1,12);
     gtk_window_set_title(win,tavi_ui_title());
     gtk_window_set_default_size(win,560,440);
+    if(*tavi_html())return html_start(win,argc==2&&!strcmp(argv[1],"--smoke"));
     gtk_container_set_border_width(win,24);
     gtk_container_add(win,box);
     if(*tavi_ui_subtitle())gtk_box_pack_start(box,gtk_label_new(tavi_ui_subtitle()),0,0,0);

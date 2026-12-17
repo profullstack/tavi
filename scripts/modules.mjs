@@ -7,6 +7,10 @@ const catalog = readdirSync('modules',{withFileTypes:true}).filter(e=>e.isDirect
   const source=read('index.tavi')
   const exports=[...source.matchAll(/^function (\w+)\(/gm)].map(m=>m[1])
   exports.push(...(meta.builtins??[]))
+  if(name==='ui'){
+    meta.form=readFileSync('examples/form.tavi','utf8')
+    exports.push(...meta.elements)
+  }
   return {...meta,exports,source,example:read('example.tavi')}
 }).sort((a,b)=>a.name.localeCompare(b.name))
 const file='src/modules.mjs'

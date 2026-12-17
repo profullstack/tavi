@@ -6,6 +6,7 @@ export function native(ir) {
   const offsets=ir.outputs.map(o=>{const pos=offset; offset+=Buffer.byteLength(o.label)+1; return pos})
   const lines=[readFileSync(new URL('runtime.c',import.meta.url),'utf8'),
     ...(ir.stats?['#include "machine.h"']:[]),
+    'const char *tavi_html(void) { return '+literal(ir.ui.page||'')+'; }',
     'int tavi_fields(void) { return '+ir.outputs.length+'; }',
     'const char *tavi_prompt(void) { return '+literal(ir.ui.input?ir.ui.input+': ':ir.prompt??'Input: ')+'; }',
     ...Object.entries({title:ir.ui.screen??'Tavi',subtitle:ir.ui.subtitle??'',input:ir.ui.input??ir.prompt??'Type or paste text',sample:ir.ui.sample??'',action:ir.ui.sampleButton??'',clear:ir.ui.clearButton??''})

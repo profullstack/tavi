@@ -4,7 +4,7 @@ import {resolve,join,basename} from 'node:path'
 import {modules} from './modules.mjs'
 
 export function starter(type,args){
-  const types=['app','ios','android','desktop','pwa','cli','mcp','c0mpute']
+  const types=['app','form','ios','android','desktop','pwa','cli','mcp','c0mpute']
   if(type==='--list')return console.log(types.join('\n'))
   if(!(types.includes(type)||type==='ui')||args.length>1)throw Error('Usage: tavi new '+types.join('|')+' [NEW_DIRECTORY]')
   const name=args[0]??'my-'+type

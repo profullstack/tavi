@@ -46,6 +46,26 @@ tavi -m http-server 0 --directory apps/pwa
 
 Open the printed URL. Edit packages/shared/main.tavi and run tavi sync. The generated README includes native build and signing instructions. Each project includes the shared source and generated code. Sync preserves the platform UI shells. Use tavi new --list for individual starters. The command tavi install starter app my-app also creates the monorepo.
 
+### Forms and HTML in Tavi 0.2.7
+
+[Open the workshop form](https://tavi.pit.world/forms/) · [Edit it](https://tavi.pit.world/playground?package=form) · [Browse all HTML controls](https://tavi.pit.world/docs#forms)
+
+~~~js
+import { form, label, input, button } from "ui"
+form(
+  label("Email", input({type: "email", name: "email", required: true})),
+  button("Review")
+)
+~~~
+
+~~~sh
+tavi new form my-form
+cd my-form
+tavi -m http-server 0 -d apps/pwa
+~~~
+
+Edit packages/shared/main.tavi and run tavi sync. The browser validates named fields and shows a local JSON preview. Set an explicit action and method for browser submission. HTML screens use WebKitGTK on Linux, WKWebView on Apple platforms and Android WebView. The CLI emits a standalone HTML document. Use tavi install ui to update an existing project pin. Older native shells need a fresh starter.
+
 ### UI library
 
 [Try Draft next to its source](https://tavi.pit.world/lib#ui) or [look up each UI control](https://tavi.pit.world/docs#ui-controls). Type Hello Tavi to see 2 words and 5% progress. In the app starter, run `tavi run packages/shared/main.tavi -- --sample` to use the sample button from a terminal.
@@ -367,7 +387,7 @@ The c0mpute.toml file defines test and benchmark jobs. Use c0mpute ci list and c
 
 ## Cookbook, website and remote MCP
 
-The [Tavi Cookbook](cookbook/Tavi-Cookbook.md) includes 120 recipes and 120 worked exercises for Tavi 0.2.6. Read the [PDF](cookbook/Tavi-Cookbook.pdf), [EPUB](cookbook/Tavi-Cookbook.epub) or [HTML](cookbook/Tavi-Cookbook.html), or get [all formats and code](cookbook/Tavi-Cookbook.zip). Chapters 13–15 cover HQTUI dashboards, shared user interfaces for five targets, CLI and MCP tools, c0mpute and x402. Chapter 16 starts on page 249 with a field guide to starter kits, serving on a free port, IPv6, proxies, live stats, benchmarks and troubleshooting. Try this dashboard from the repository root.
+The [Tavi Cookbook](cookbook/Tavi-Cookbook.md) includes 120 recipes and 120 worked exercises for Tavi 0.2.7, plus five HTML examples. Read the [PDF](cookbook/Tavi-Cookbook.pdf), [EPUB](cookbook/Tavi-Cookbook.epub) or [HTML](cookbook/Tavi-Cookbook.html), or get [all formats and code](cookbook/Tavi-Cookbook.zip). Chapters 13–15 cover HQTUI dashboards, shared user interfaces for five targets, CLI and MCP tools, c0mpute and x402. Chapter 16 starts on page 249 with a field guide to starter kits, serving on a free port, IPv6, proxies, live stats, benchmarks and troubleshooting. Try this dashboard from the repository root.
 
 ~~~sh
 tavi run cookbook/recipes/99a.tavi

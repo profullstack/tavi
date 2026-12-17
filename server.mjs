@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto'
+import {compile} from './src/compiler.mjs'
 import {modules} from './src/modules.mjs'
 import {createRemote} from './src/remote.mjs'
 const remote=createRemote()
@@ -19,11 +21,13 @@ const prune=db.prepare("DELETE FROM requests WHERE requested < datetime('now','-
 prune.run()
 setInterval(()=>prune.run(),24*3600*1000).unref()
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.css':'text/css','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.gz':'application/gzip','.sh':'text/plain;charset=utf-8','.zip':'application/zip','.bundle':'application/octet-stream'}
-const allow=new Set(['examples/machine.tavi','docs/index.html','docs.css','docs.js','starters/SHA256SUMS',...['app','ios','android','desktop','pwa','cli','mcp','c0mpute'].map(k=>'starters/'+k+'.zip'),...modules.map(m=>'modules/'+m.name+'.tavi'),'index.html','site.js','book.js','design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','results.json','cli-results.json','device.mjs','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS','compiler.mjs','modules.mjs','modules.json','lib/index.html','playground/index.html','tools.css','playground.js','lib.js','wasm.mjs',...['view.js','sw.js','app.json','index.html','icon192.png','icon512.png','app.webmanifest','app.wasm'].flatMap(x=>['app/'+x,'starter/'+x])])
+const allow=new Set(['examples/machine.tavi','examples/ui.tavi','examples/form.tavi','docs/index.html','docs.css','docs.js','starters/SHA256SUMS',...['app','form','ios','android','desktop','pwa','cli','mcp','c0mpute'].map(k=>'starters/'+k+'.zip'),...modules.map(m=>'modules/'+m.name+'.tavi'),'index.html','site.js','book.js','design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','results.json','cli-results.json','device.mjs','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS','compiler.mjs','modules.mjs','modules.json','lib/index.html','playground/index.html','tools.css','playground.js','lib.js','wasm.mjs',...['view.js','sw.js','app.json','index.html','icon192.png','icon512.png','app.webmanifest','app.wasm'].flatMap(x=>['app/'+x,'starter/'+x,'forms/'+x])])
+const formScript=compile(modules.find(m=>m.name==='ui').form).ui.page.split('<script>')[1].split('</script>')[0]
+const scriptHash=createHash('sha256').update(formScript).digest('base64')
 const server=http.createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://pit.world; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-"+scriptHash+"'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://pit.world; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
   const staticOrigin=process.env.TAVI_STATIC_ORIGIN
   const fromStatic=staticOrigin && req.headers.origin===staticOrigin
   const send=(status,body='',mime='text/plain')=>{res.writeHead(status,{'Content-Type':mime});res.end(body)}

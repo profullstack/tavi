@@ -21,6 +21,7 @@ git bundle verify "$dest/tavi.bundle"
  node scripts/docs.mjs "$dest"
  mkdir -p "$dest/examples"
  cp modules/ui/example.tavi "$dest/examples/ui.tavi"
+ cp examples/form.tavi "$dest/examples/"
  cp examples/machine.tavi "$dest/examples/"
  sh scripts/kits.sh "$dest"
  ./tavi export examples/text-stats.tavi --out generated --static

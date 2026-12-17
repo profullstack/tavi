@@ -1,9 +1,34 @@
 import SwiftUI
+import WebKit
+
+#if os(iOS)
+struct HTMLScreen: UIViewRepresentable {
+    func makeUIView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.loadHTMLString(String(cString: tavi_html()), baseURL: nil)
+        return view
+    }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+}
+#else
+struct HTMLScreen: NSViewRepresentable {
+    func makeNSView(context: Context) -> WKWebView {
+        let view = WKWebView()
+        view.loadHTMLString(String(cString: tavi_html()), baseURL: nil)
+        return view
+    }
+    func updateNSView(_ view: WKWebView, context: Context) {}
+}
+#endif
+
 
 @main
 struct TaviApp: App {
     var body: some Scene {
-        WindowGroup { ContentView() }
+        WindowGroup {
+            if tavi_html().pointee != 0 { HTMLScreen() }
+            else { ContentView() }
+        }
     }
 }
 struct ContentView: View {

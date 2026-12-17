@@ -93,6 +93,7 @@ import {createHash} from 'node:crypto'
 import {compile,inspectModule} from './compiler.mjs'
 const digest=data=>createHash('sha256').update(data).digest('hex')
 function builtin(spec){
+  if(spec==='ui@0.1.0')return {...modules.find(m=>m.name==='ui'),version:'0.1.0'}
   const m=modules.find(m=>m.name===spec||m.name+'@'+m.version===spec)
   if(!m)throw Error('Unavailable package '+spec+'. Run tavi search.')
   return m
