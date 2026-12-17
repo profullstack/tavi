@@ -37,11 +37,28 @@ function web(out,ir){
   writeFileSync(sw,readFileSync(sw,'utf8').replace('__VERSION__',hash.digest('hex')))
 
 }
-function main(){
+async function main(){
+  if(command==='--version'||command==='-v'){
+    console.log('Tavi '+JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version)
+    return
+  }
+  if(command==='demo'){
+    const {compile}=await import('./src/compiler.mjs')
+    const source='import { square } from "math"\nprint("Answer", square(6) + 6)'
+    const instance=new WebAssembly.Instance(new WebAssembly.Module(wasm(compile(source))))
+    instance.exports.evaluate(0)
+    console.log(source+'\n\nAnswer: '+new Float64Array(instance.exports.memory.buffer,0,1)[0])
+    return
+  }
+  if(command==='test'||command==='bench'){
+    const {checkRelease}=await import('./scripts/check-release.mjs')
+    return checkRelease(root,command)
+  }
   if(['search','info','install','add','remove','uninstall','list'].includes(command))return packages(command,process.argv.slice(3))
   if(!['run','check','build','web','export'].includes(command)||!file){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
     console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')
+    console.log('       tavi demo | test | bench | --version')
     process.exitCode=command==='--help'?0:1
     return
   }

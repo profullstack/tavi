@@ -9,6 +9,10 @@ trap 'rm -rf "$stage"' EXIT
 git archive --prefix=tavi/ HEAD | tar -x -C "$stage"
 dest="$PWD/out/site"
 mkdir -p "$dest"
+git archive --format=tar.gz --prefix=tavi/ -o "$dest/tavi-cli.tar.gz" HEAD \
+  package.json README.md tavi src templates modules examples scripts bench test.mjs
+digest=$(sha256sum "$dest/tavi-cli.tar.gz" | cut -d' ' -f1)
+sed "s/__TAVI_SHA256__/$digest/" scripts/install.sh > "$dest/install.sh"
 git bundle create "$dest/tavi.bundle" HEAD main
 git bundle verify "$dest/tavi.bundle"
 (
@@ -31,5 +35,5 @@ git bundle verify "$dest/tavi.bundle"
 )
 (cd "$stage" && zip -qr tavi.zip tavi -x 'tavi/out/*')
 mv "$stage/tavi.zip" "$dest/"
-(cd "$dest" && sha256sum tavi.bundle tavi.zip > SHA256SUMS)
+(cd "$dest" && sha256sum tavi.bundle tavi.zip tavi-cli.tar.gz install.sh > SHA256SUMS)
 node scripts/library.mjs

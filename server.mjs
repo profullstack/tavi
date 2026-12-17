@@ -18,8 +18,8 @@ const save=db.prepare("INSERT OR REPLACE INTO requests VALUES(?,datetime('now'))
 const prune=db.prepare("DELETE FROM requests WHERE requested < datetime('now','-90 days')")
 prune.run()
 setInterval(()=>prune.run(),24*3600*1000).unref()
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.css':'text/css','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.zip':'application/zip','.bundle':'application/octet-stream'}
-const allow=new Set([...modules.map(m=>'modules/'+m.name+'.tavi'),'index.html','site.js','book.js','design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','results.json','cli-results.json','device.mjs','tavi.zip','tavi.bundle','SHA256SUMS','compiler.mjs','modules.mjs','modules.json','lib/index.html','playground/index.html','tools.css','playground.js','lib.js','wasm.mjs',...['view.js','sw.js','app.json','index.html','icon192.png','icon512.png','app.webmanifest','app.wasm'].map(x=>'app/'+x)])
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.css':'text/css','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.gz':'application/gzip','.sh':'text/plain;charset=utf-8','.zip':'application/zip','.bundle':'application/octet-stream'}
+const allow=new Set([...modules.map(m=>'modules/'+m.name+'.tavi'),'index.html','site.js','book.js','design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','results.json','cli-results.json','device.mjs','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS','compiler.mjs','modules.mjs','modules.json','lib/index.html','playground/index.html','tools.css','playground.js','lib.js','wasm.mjs',...['view.js','sw.js','app.json','index.html','icon192.png','icon512.png','app.webmanifest','app.wasm'].map(x=>'app/'+x)])
 const server=http.createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')

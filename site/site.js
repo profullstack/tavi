@@ -1,3 +1,20 @@
+for(const button of document.querySelectorAll('[data-copy]')){
+  button.onclick=async()=>{
+    const block=document.getElementById(button.dataset.copy)
+    try{
+      await navigator.clipboard.writeText(block.textContent)
+      button.textContent='Copied'
+    }catch{
+      const range=document.createRange()
+      range.selectNodeContents(block)
+      const selection=getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      button.textContent='Selected'
+    }
+    setTimeout(()=>button.textContent='Copy',1800)
+  }
+}
 import {compile} from './compiler.mjs'
 import {wasm} from './wasm.mjs'
 const $=s=>document.querySelector(s)

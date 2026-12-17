@@ -40,7 +40,7 @@ details{margin:20px 0}summary{font-weight:600;cursor:pointer}small,details{color
 <div><div class="kicker">Language preview &nbsp; / &nbsp; 0.2</div>
 <h1>Readable code.<br>Native binaries.</h1>
 <p class="lead">Write JavaScript-style code with optional types. Compile a standalone command-line app or run it in your browser with WebAssembly.</p>
-<div class="links"><a class="action" href="./tavi.zip" download>Download Tavi ↓</a><a href="/playground">Open playground</a></div>
+<div class="links"><a class="action" href="#start">Install Tavi</a><a href="/playground">Open playground</a></div>
 <small>Source, Linux x86-64 executables and native app projects</small></div>
 <div class="editor"><div class="row"><b>stats.tavi</b><small>Edit &amp; run locally</small></div>
 <textarea spellcheck="false" rows="6" aria-label="Tavi source">const text = await readText()
@@ -88,17 +88,21 @@ print("Bytes", text.bytes().length)</textarea>
 <label><input id="subscribe" type="checkbox"> Also send me the Profullstack newsletter.</label>
 <small>Profullstack keeps your email for up to 90 days to record this download. Newsletter signup is optional and requires confirmation through pit.world.</small>
 <output aria-live="polite"></output></div></section>
-<section id="start"><div class="kicker">Run the preview</div><h2>From source to shell</h2>
-<p>Extract the archive. On Linux x86-64, the included static command runs immediately. To compile your own source, use Node 22+ and a C11 compiler.</p>
-<pre>cd tavi
-printf 'Hello world\n' | ./bin/text-stats
-./tavi build examples/count.tavi
-printf 'first\nsecond\n' | ./out/app</pre>
-<p>Use <code>./tavi export examples/text-stats.tavi</code> for a PWA, Linux GTK, SwiftUI and Android projects. This early compiler accepts one input, numeric results, simple functions and arithmetic. The only async operation is reading input.</p>
-<div class="links"><a class="action" href="./tavi.zip">Download Tavi ↓</a><a href="./tavi.bundle">Git bundle ↓</a><a href="./SHA256SUMS">Checksums</a></div>
-<pre>git clone tavi.bundle tavi
-cd tavi
-node test.mjs
-python3 bench/run.py</pre>
+<section id="start"><div class="kicker">Get started</div><h2>Install Tavi</h2>
+<p>On Linux or macOS, paste this into your terminal from any directory. You’ll need Node.js 22.18 or newer, curl and tar.</p>
+<div class="install-line"><pre id="install-command">curl -fsSL https://tavi.pit.world/install.sh | sh</pre><button type="button" data-copy="install-command">Copy</button></div>
+<p>The installer checks the download, runs a demo that prints <code>Answer: 42</code> and installs <code>~/.local/bin/tavi</code>. Try <code>tavi --help</code> next.</p>
+<details><summary>Shell can’t find tavi?</summary>
+<div class="install-line"><pre id="path-command">export PATH="$HOME/.local/bin:$PATH"</pre><button type="button" data-copy="path-command">Copy</button></div></details>
+<details><summary>Run tests and benchmarks</summary>
+<p>After installing the CLI, run these from any directory. Tests require a C11 compiler. The scan benchmark also uses Linux, GCC and Python 3.</p>
+<div class="install-line"><pre id="test-command">tavi test &amp;&amp; tavi bench</pre><button type="button" data-copy="test-command">Copy</button></div></details>
+<details><summary>Download the source and Git history</summary>
+<p>Run this in a folder where you want to create a new <code>tavi</code> directory.</p>
+<div class="install-line"><pre id="source-command">curl -fLO https://tavi.pit.world/tavi.bundle &amp;&amp;
+git clone tavi.bundle tavi &amp;&amp; cd tavi</pre><button type="button" data-copy="source-command">Copy</button></div>
+<p>With the source checked out, use <code>node test.mjs</code> and <code>python3 bench/run.py</code> to keep build and timing files in <code>out/</code>.</p></details>
+<p>Native builds require a C11 compiler. Use <code>tavi export my-app.tavi</code> to generate projects for the web, Linux desktop, Apple devices and Android.</p>
+<div class="links"><a class="action" href="./tavi.zip">Download ZIP ↓</a><a href="./tavi.bundle">Git bundle ↓</a><a href="./SHA256SUMS">Checksums</a></div>
 </section></main><footer><b>Tavi · 0.2</b><a href="./app/">Try the offline app ↗</a></footer>
 <script type="module" src="./book.js"></script><script type="module" src="./site.js"></script></body></html>

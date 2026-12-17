@@ -12,6 +12,24 @@ print("Words", text.words())
 print("Line breaks", lineBreaks(text))
 ```
 
+## Install the CLI
+
+On Linux or macOS with Node.js 22.18+, curl and tar, run this from any directory.
+
+```sh
+curl -fsSL https://tavi.pit.world/install.sh | sh
+```
+
+The installer verifies the archive, runs the WebAssembly demo and installs the CLI at `~/.local/bin/tavi`. Expect `Answer: 42`. If your shell does not find tavi, run `export PATH="$HOME/.local/bin:$PATH"`. Run the installer again to update. It leaves your shell configuration alone.
+
+Run `tavi test` for the bundled tests or `tavi bench` for the scan benchmarks. Tests and native builds require a C11 compiler. The scan benchmark also needs Linux, GCC and Python 3. Optional language toolchains add comparisons. These commands use temporary directories. To keep raw results, run the benchmark scripts from a source checkout.
+
+## Get the source (optional)
+
+```sh
+curl -fLO https://tavi.pit.world/tavi.bundle && git clone tavi.bundle tavi && cd tavi
+```
+
 ## Start on Linux
 
 The release ZIP includes a portable static x86-64 CLI and a GTK3 desktop binary. No Node installation is needed to run either binary.

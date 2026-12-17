@@ -1,0 +1,56 @@
+#!/bin/sh
+# Tavi user install. The release build pins the archive digest here.
+set -eu
+install_tavi() (
+  umask 077
+  : "${HOME:?Set HOME to your home directory}"
+  for tool in curl tar node mktemp; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "Tavi needs $tool. Install it and retry." >&2; exit 1; }
+  done
+  node -e 'const [major,minor]=process.versions.node.split(".").map(Number);if(major<22||(major===22&&minor<18)){console.error("Tavi needs Node.js 22.18 or newer.");process.exit(1)}'
+  sha='__TAVI_SHA256__'
+  base="$HOME/.local/share/tavi"
+  bin="$HOME/.local/bin"
+  dest="$base/$sha"
+  mkdir -p "$base" "$bin"
+  stage=$(mktemp -d "$base/.install.XXXXXXXX")
+  trap 'rm -rf "$stage"' EXIT
+  trap 'exit 1' HUP INT TERM
+  if [ ! -d "$dest" ]; then
+    echo 'Downloading Tavi…'
+    curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
+      "https://tavi.pit.world/tavi-cli.tar.gz?v=$sha" -o "$stage/cli.tar.gz"
+    node -e '
+      const fs=require("node:fs"), crypto=require("node:crypto")
+      const actual=crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("hex")
+      if(actual!==process.argv[2]){console.error("Tavi archive checksum failed. Installation stopped.");process.exit(1)}
+    ' "$stage/cli.tar.gz" "$sha"
+    tar -xzf "$stage/cli.tar.gz" -C "$stage"
+    "$stage/tavi/tavi" demo >/dev/null
+    node -e 'require("node:fs").renameSync(process.argv[1],process.argv[2])' "$stage/tavi" "$dest"
+  fi
+  "$dest/tavi" --version
+  "$dest/tavi" demo
+  node -e '
+    const fs=require("node:fs"),path=require("node:path")
+    const [base,bin,dest]=process.argv.slice(1)
+    const target=path.join(bin,"tavi"),link=path.join(dest,"tavi")
+    const old=fs.lstatSync(target,{throwIfNoEntry:false})
+    if(old){
+      const prev=old.isSymbolicLink()?fs.readlinkSync(target):""
+      if(!/^[a-f0-9]{64}\/tavi$/.test(path.relative(base,prev))){
+        console.error("Existing command left untouched: "+target);process.exit(1)
+      }
+      if(prev===link)process.exit(0)
+      const tmp=target+".new-"+process.pid
+      fs.symlinkSync(link,tmp)
+      try{fs.renameSync(tmp,target)}finally{fs.rmSync(tmp,{force:true})}
+    }else fs.symlinkSync(link,target)
+  ' "$base" "$bin" "$dest"
+  echo "Installed $bin/tavi"
+  if [ "$(command -v tavi || true)" != "$bin/tavi" ]; then
+    echo 'To use tavi in this shell, run:'
+    echo 'export PATH="$HOME/.local/bin:$PATH"'
+  fi
+)
+install_tavi
