@@ -27,3 +27,7 @@ h1{letter-spacing:-.075em}.hero{padding:74px 0 52px}
 @media(max-width:420px){.editor textarea{font-size:12px}.brand{gap:6px}.metric span{font-size:12px}.entry{font-size:13px}.head{font-size:11px}}
 
 @media(max-width:840px){nav a:nth-child(2){display:block;background:#dcf879;padding:8px 10px;border-radius:7px}header{gap:8px;flex-wrap:wrap}}
+
+#book form label{flex:1 0 100%;margin-top:0}
+#book select{display:block;flex:1 0 100%;width:100%;min-width:0;padding:12px;border-radius:8px;color:#14261f;font:16px system-ui;border:1px solid #bfcebd;background:#fafdf7}
+#book form #format{margin-bottom:6px}

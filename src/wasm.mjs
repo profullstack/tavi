@@ -8,7 +8,12 @@ function leb(n) {
 const section=(tag,data)=>[tag,...leb(data.length),...data]
 const name=s=>[s.length,...new TextEncoder().encode(s)]
 const get=n=>[32,...leb(n)], set=n=>[33,...leb(n)]
-const int=n=>[65,...leb(n),...((leb(n).at(-1)&64)?[0]:[])]
+// i32.const takes signed LEB128. Continue the last group when its sign bit is set.
+function int(n){
+  const b=leb(n)
+  if(b.at(-1)&64){ b[b.length-1]|=128; b.push(0) }
+  return [65,...b]
+}
 function constant(n) {
   const b=new DataView(new ArrayBuffer(8))
   b.setFloat64(0,n,true)

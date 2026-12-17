@@ -46,14 +46,20 @@ const server=http.createServer(async(req,res)=>{
       let body=''
       req.setEncoding('utf8')
       for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413)}
-      let email
-      try{email=JSON.parse(body).email.trim().toLowerCase()}catch{return send(400)}
+      let email,format
+      try{
+        const payload=JSON.parse(body)
+        email=payload.email.trim().toLowerCase()
+        format=payload.format??'pdf'
+      }catch{return send(400)}
+      const books={pdf:'application/pdf',epub:'application/epub+zip',html:'text/html;charset=utf-8',md:'text/markdown;charset=utf-8',zip:'application/zip'}
+      if(typeof format!=='string'||!Object.hasOwn(books,format))return send(422)
       if(email.length>254||!/^[-a-z0-9._+%]{1,64}@[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)+$/i.test(email)||email.includes('..'))return send(422,'Use a valid email')
-      const bytes=await readFile(book).catch(()=>null)
+      const bytes=await readFile(format==='pdf'?book:resolve(book,'../Tavi-Cookbook.'+format)).catch(()=>null)
       if(!bytes)return send(503,'Book unavailable')
       save.run(email)
-      res.setHeader('Content-Disposition','attachment; filename="Tavi-Cookbook.pdf"')
-      return send(200,bytes,'application/pdf')
+      res.setHeader('Content-Disposition','attachment; filename="Tavi-Cookbook.'+format+'"')
+      return send(200,bytes,books[format])
     }
     if(!['GET','HEAD'].includes(req.method))return send(405)
     const route=path==='/' && req.headers.host?.split(':')[0]==='lib.tavi.pit.world'?'/lib':path

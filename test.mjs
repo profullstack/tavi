@@ -101,3 +101,10 @@ try{
   assert.throws(()=>cli('check','app.tavi'),/Unknown package/)
 }finally{rmSync(urlDir,{recursive:true,force:true})}
 console.log('PASS • HTTPS install fixture, offline build, restore, invalid modules, integrity check, uninstall')
+for(const byte of [0,63,64,65,90,123,125,127,128,255]){
+  const ir=compile('const d = await readBytes() print(d.count('+byte+'))')
+  const test=new WebAssembly.Instance(new WebAssembly.Module(wasm(ir))).exports
+  new Uint8Array(test.memory.buffer,1024,256).set(Array.from({length:256},(_,i)=>i))
+  test.evaluate(256)
+  assert.equal(new Float64Array(test.memory.buffer,0,1)[0],1)
+}
