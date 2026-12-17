@@ -18,6 +18,8 @@ for kit in $(./tavi new --list); do
   mv "$tmp/$kit.zip" "$dest/starters/"
 done
 (cd "$dest/starters" && sha256sum ./*.zip > SHA256SUMS)
+mkdir -p "$dest/charts"
+cp -r "$tmp/tavi-charts/apps/pwa/." "$dest/charts/"
 mkdir -p "$dest/forms"
 cp -r "$tmp/tavi-form/apps/pwa/." "$dest/forms/"
 mkdir -p "$dest/starter"

@@ -1,0 +1,7 @@
+import { screen } from "ui"
+import { lineChart, barChart, donutChart } from "charts"
+
+screen("Store report", "Weekly orders and where they came from")
+lineChart("Orders by week", [18, 32, 24, 46, 39, 58, 72])
+barChart("Orders by day", { Mon: 9, Tue: 14, Wed: 11, Thu: 17, Fri: 21 })
+donutChart("Orders by device", { Mobile: 42, Desktop: 24, Tablet: 6 })

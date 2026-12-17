@@ -2,12 +2,17 @@ import {modules} from './modules.mjs'
 import {compile,htmlPreview} from './compiler.mjs'
 import {wasm} from './wasm.mjs'
 const $=id=>document.getElementById(id)
-const examples=[{name:'Hello Tavi',example:'const text = await readText()\nprint("Words", text.words())\nprint("Characters", text.length)\n',input:'Hello from Tavi!'},{name:'form',example:modules.find(m=>m.name==='ui').form,input:''},...modules]
+const examples=[{name:'Hello Tavi',example:'const text = await readText()\nprint("Words", text.words())\nprint("Characters", text.length)\n',input:'Hello from Tavi!'},{name:'form',example:modules.find(m=>m.name==='ui').form,input:''},{name:'chart-input',example:modules.find(m=>m.name==='charts').live,input:'café 🌍'},...modules]
 const choices=$('examples')
 const query=new URLSearchParams(location.search)
 for(const item of examples)choices.add(new Option(item.name,item.name))
 choices.selectedIndex=Math.max(0,examples.findIndex(m=>m.name===query.get('package')))
-function run(){
+let plots,revision=0
+async function run(){
+  const current=++revision
+  plots?.destroy()
+  plots=null
+  document.querySelector('.panel').classList.remove('plot-only')
   try{
     const source=$('source').value
     if(source.length>16384)throw Error('Use up to 16,384 source characters.')
@@ -30,7 +35,7 @@ function run(){
     }
     $('input').placeholder=ir.prompt||'Type input here'
     document.querySelector('label[for="input"]').textContent=ir.prompt||'Input'
-    if(ir.input&&!ir.outputs.length){
+    if(ir.input&&!ir.outputs.length&&!ir.ui.charts){
       $('status').textContent='No print statement'
       $('output').className=''
       $('output').textContent='Add print('+ir.inputName+(ir.input==='bytes'?'.length':'')+') to display the result.'
@@ -46,7 +51,14 @@ function run(){
     app.evaluate(data.length)
     const nums=new Float64Array(app.memory.buffer,0,ir.outputs.length)
     $('output').className=''
-    $('output').textContent=ir.outputs.map((o,i)=>(o.label?o.label+'  ':'')+(o.ref.type==='string'?$('input').value:Number(nums[i].toPrecision(15))+(o.widget?'%':''))).join('\n')
+    if(ir.ui.charts){
+      const {mountCharts}=await import('/charts/chart-view.mjs')
+      if(current!==revision)return
+      panel.classList.toggle('plot-only',!ir.input)
+      plots=mountCharts(panel,ir.ui.charts)
+      plots.draw(nums)
+    }
+    $('output').textContent=ir.outputs.filter(o=>!o.chart).map((o,i)=>(o.label?o.label+'  ':'')+(o.ref.type==='string'?$('input').value:Number(nums[i].toPrecision(15))+(o.widget?'%':''))).join('\n')
     $('status').textContent='Ran locally'
   }catch(e){
     document.querySelector('.panel').classList.remove('previewing')

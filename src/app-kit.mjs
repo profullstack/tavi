@@ -28,16 +28,16 @@ function guide(list){
     'Commit the generated files so each target can build independently. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, app.webmanifest and sw.js where applicable. Edit the other platform files freely. Keep the targets list in tavi.json aligned with the project directories. Native builds need the corresponding SDKs. This kit contains source projects and an installable web app, with no signing credentials.'].join('\n\n')+'\n'
 }
 export function createKit(type,dir){
-  const list=type==='form'||type==='app'||type==='ui'?targets:[type]
+  const list=type==='charts'||type==='form'||type==='app'||type==='ui'?targets:[type]
   if(!list.every(t=>targets.includes(t)))throw Error('Unknown starter')
   const ui=modules.find(m=>m.name==='ui')
   mkdirSync(dir)
   mkdirSync(join(dir,'packages/shared'),{recursive:true})
-  writeFileSync(join(dir,'packages/shared/main.tavi'),type==='form'?ui.form:ui.example)
-  const config={name:basename(dir),version:'0.1.0',dependencies:{ui:ui.version},targets:list}
+  writeFileSync(join(dir,'packages/shared/main.tavi'),type==='charts'?modules.find(m=>m.name==='charts').example:type==='form'?ui.form:ui.example)
+  const config={name:basename(dir),version:'0.1.0',dependencies:{ui:ui.version,...(type==='charts'?{charts:modules.find(m=>m.name==='charts').version}:{})},targets:list}
   writeFileSync(join(dir,'tavi.json'),JSON.stringify(config,null,2)+'\n')
   writeFileSync(join(dir,'.gitignore'),'out/\n.tavi/\n.gradle/\n.idea/\n.cxx/\nbuild/\nlocal.properties\nxcuserdata/\napps/cli/draft\napps/desktop/tavi-desktop\n')
-  writeFileSync(join(dir,'README.md'),type==='form'?read('templates/form.md'):guide(list))
+  writeFileSync(join(dir,'README.md'),type==='charts'?read('templates/charts.md'):type==='form'?read('templates/form.md'):guide(list))
   const copy=(template,name)=>cpSync(join(root,'templates',template),join(dir,'apps',name),{recursive:true})
   for(const t of list){
     if(t==='cli'){
@@ -71,6 +71,13 @@ export function sync(dir){
   if(list.includes('cli'))check('apps/cli/config.h')
   if(list.includes('android'))check('apps/android/app/src/main/java/world/pit/tavi/Fields.java')
   if(list.includes('pwa'))for(const name of ['app.wasm','app.json','app.webmanifest','sw.js'])check('apps/pwa/'+name)
+  if(ir.ui.charts){
+    if(list.includes('pwa'))for(const name of ['charts.js','chart-view.mjs'])check('apps/pwa/'+name)
+    for(const [target,path,token] of [['pwa','pwa/view.js','mountCharts'],['desktop','desktop/app.c','tavi_charts'],['desktop','desktop/macos/App.swift','NativePlot'],['ios','ios/App.swift','NativePlot'],['android','android/app/src/main/bridge.c','layoutChart'],['cli','cli/main.c','TAVI_CHARTS']]){
+      if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
+        throw Error('Older shell in apps/'+path+'. Run tavi new charts in a fresh folder and copy your shared program there.')
+    }
+  }
   if(ir.ui.page){
     for(const [target,path,token] of [['pwa','pwa/view.js','ui?.page'],['desktop','desktop/app.c','tavi_html'],['desktop','desktop/macos/App.swift','HTMLScreen'],['ios','ios/App.swift','HTMLScreen'],['android','android/app/src/main/java/world/pit/tavi/MainActivity.java','Fields.page'],['cli','cli/main.c','TAVI_HTML']]){
       if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
@@ -83,7 +90,7 @@ export function sync(dir){
     writeFileSync(join(dest,'kernel.c'),code)
     writeFileSync(join(dest,'kernel.h'),read('src/kernel.h'))
     if(folder==='cli'){
-      const flags={HTML:+!!ir.ui.page,VERSION:JSON.stringify(version),CLI:+!!ir.cli,TEXT:+(ir.input==='string'),INPUT:+!!ir.input}
+      const flags={CHARTS:+!!ir.ui.charts,HTML:+!!ir.ui.page,VERSION:JSON.stringify(version),CLI:+!!ir.cli,TEXT:+(ir.input==='string'),INPUT:+!!ir.input}
       writeFileSync(join(dest,'config.h'),Object.entries(flags).map(([k,v])=>'#define TAVI_'+k+' '+v+'\n').join(''))
     }
     if(folder.startsWith('android/'))androidFields(dest,ir)

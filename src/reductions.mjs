@@ -1,7 +1,7 @@
 // A sum over byte chunks needs only one bit of carry for a word split at a boundary.
 // Keep the ordinary buffer path for interactive input, text output and expressions.
 export function streamable(ir){
-  return !!ir.input && ir.outputs.length>0 && !ir.cli &&
+  return !ir.ui.charts && !!ir.input && ir.outputs.length>0 && !ir.cli &&
     ir.outputs.every(o=>['words','chars','count','size'].includes(o.ref.op))
 }
 export function stream(ir){

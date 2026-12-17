@@ -2,7 +2,7 @@
 import {cpSync,readFileSync,writeFileSync,mkdirSync,rmSync} from 'node:fs'
 const dest='out/library/'
 mkdirSync(dest,{recursive:true})
-for(const name of ['docs.css','docs.js','modules','starters','starter','forms','examples','app/icon192.png','fonts','tools.css','design.css','modules.mjs','modules.json','compiler.mjs','wasm.mjs','playground.js','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS']){
+for(const name of ['docs.css','docs.js','modules','starters','starter','forms','charts','examples','app/icon192.png','fonts','tools.css','design.css','modules.mjs','modules.json','compiler.mjs','wasm.mjs','playground.js','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS']){
   if(name==='modules')rmSync(dest+name,{recursive:true,force:true})
   cpSync('out/site/'+name,dest+name,{recursive:true})
 }
@@ -13,6 +13,7 @@ for(const [file,out] of [['docs/index.html','docs.html'],['lib/index.html','inde
     .replaceAll('href="/#','href="https://tavi.pit.world/#').replaceAll('href="/examples/','href="https://tavi.pit.world/examples/')
     .replaceAll('href="/results.json"','href="https://tavi.pit.world/results.json"').replaceAll('href="/cli-results.json"','href="https://tavi.pit.world/cli-results.json"')
     .replaceAll('href="/lib"','href="./"').replaceAll('href="/playground"','href="./playground.html"')
+    .replaceAll("'/charts/","'./charts/").replaceAll("'/starters/","'./starters/").replaceAll("'/docs#","'./docs.html#").replaceAll("'/examples/","'./examples/")
     .replaceAll("'/playground?","'./playground.html?").replaceAll("'/modules/","'./modules/")
     .replaceAll('href="/','href="./').replaceAll('src="/','src="./')
   writeFileSync(dest+out,html)

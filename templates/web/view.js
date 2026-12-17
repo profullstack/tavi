@@ -17,7 +17,8 @@ async function start(){
   $('#clear').textContent=ui.clearButton||'Clear'
   $('#clear').hidden=!!ui.input&&!ui.clearButton
   if(!config.input)$('#controls').hidden=input.hidden=true
-  const fields=config.labels.map((label,i)=>{
+  const plots=ui.charts?(await import('./chart-view.mjs')).mountCharts($('section'),ui.charts):null
+  const fields=config.labels.slice(0,config.metrics??config.labels.length).map((label,i)=>{
     const card=document.createElement('article'),number=document.createElement('strong')
     card.append(label,number)
     let bar
@@ -29,14 +30,15 @@ async function start(){
     $('section').append(card)
     return {number,bar}
   })
-  if(!fields.length)$('section').textContent='Add a print statement to display a result.'
+  if(!fields.length&&!plots)$('section').textContent='Add a print statement to display a result.'
   function render(){
     const data=new TextEncoder().encode(input.value)
     const more=data.byteLength+1024-app.memory.buffer.byteLength
     if(more>0)app.memory.grow(Math.ceil(more/65536))
     new Uint8Array(app.memory.buffer,1024).set(data)
     app.evaluate(data.length)
-    const values=new Float64Array(app.memory.buffer,0,fields.length)
+    const values=new Float64Array(app.memory.buffer,0,config.labels.length)
+    plots?.draw(values)
     fields.forEach(({number,bar},i)=>{
       if(bar)bar.value=Number.isFinite(values[i])?Math.max(0,Math.min(100,values[i])):0
       number.textContent=config.textFields[i]?input.value:values[i].toLocaleString(undefined,bar?{maximumFractionDigits:2}:{maximumSignificantDigits:15})+(bar?'%':'')

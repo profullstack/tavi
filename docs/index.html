@@ -110,7 +110,7 @@ tavi -m http-server 0 --directory apps/pwa</pre>
 <pre data-label="Inside the monorepo">tavi sync
 tavi run packages/shared/main.tavi -- Hello Tavi</pre>
 <p>Sync preserves your platform shells. It replaces generated kernels, configuration headers, <code>Fields.java</code>, the Wasm module, manifest, service worker and app metadata. Run sync again after changing PWA icons, HTML or JavaScript so offline users get the new cache.</p>
-<h3 id="downloads">All nine downloads</h3>
+<h3 id="downloads">All ten downloads</h3>
 <p>Use <code>tavi new --list</code> to see the starters. Each command needs a fresh destination. <code>tavi install starter app my-app</code> is another way to create the full kit.</p>
 <!--kits-->
 <p><a href="/starters/SHA256SUMS">Verify starter ZIP checksums</a></p>
@@ -118,6 +118,7 @@ tavi run packages/shared/main.tavi -- Hello Tavi</pre>
 
 <section id="ui">
 <h2>Tavi UI</h2>
+<p><a href="#charts">Draw native charts</a> or <a href="/playground?package=charts">edit a dashboard</a> with the bundled charts module.</p>
 <p><strong>Building a form?</strong> <a href="#forms">Start with HTML components</a> or <a href="/playground?package=form">open the live editor</a>. For a native text counter, use the Draft example below.</p>
 <p><a href="/lib#ui">See the code beside a live preview</a> or <a href="/playground?package=ui">edit it in the Playground</a>. This is the entire shared program in <code>packages/shared/main.tavi</code> when you run <code>tavi new app my-app</code>. The bundled <code>ui</code> module requires Tavi 0.2.4 or newer. Use <code>tavi install ui</code> to pin its version.</p>
 <!--example:ui-->
@@ -157,6 +158,41 @@ tavi build main2.tavi &amp;&amp; ./out/app --sample</pre>
 <pre data-label="Browser · open the printed URL">tavi web main2.tavi &amp;&amp;
 tavi -m http-server 0 -d out/web</pre>
 <p>Using the app starter instead? <a href="#sync">Run tavi sync</a> after editing the shared file, then serve <code>apps/pwa</code>. See <a href="#platforms">platform builds</a> or <a href="#unknown-package">fix Unknown package ui</a>.</p>
+</section>
+
+<section id="charts">
+<h2>Charts</h2>
+<p><a href="/charts/">Open the store report</a> · <a href="/playground?package=charts">Edit the charts</a> · <a href="/starters/charts.zip" download>Download the starter ZIP</a></p>
+<p>Tavi 0.2.8 includes <a href="/lib#charts">charts</a> by default. Import from <code>"charts"</code> or <code>"@profullstack/charts"</code>. Both names use the same module. Use the title to describe your numbers and give the unit when it matters.</p>
+<!--example:charts-->
+<p>Save this as <code>report.tavi</code> or <a href="/examples/charts.tavi" download="report.tavi">download the source</a>. An array plots values in order. A named series adds a label to each point. Use double quotes around labels that contain spaces.</p>
+<pre data-label="Terminal and browser">tavi run report.tavi
+tavi web report.tavi &amp;&amp; tavi -m http-server 0 -d out/web</pre>
+<h3 id="chart-starter">Build for all five targets</h3>
+<pre data-label="Start a dashboard">tavi upgrade
+tavi new charts my-charts
+cd my-charts
+tavi -m http-server 0 -d apps/pwa</pre>
+<p>Open the printed address. Edit <code>packages/shared/main.tavi</code> and run <code>tavi sync</code> to refresh the <a href="#platforms">platform projects</a>. Existing projects can pin the package with <code>tavi install @profullstack/charts</code>. If an old shell lacks chart support, create a fresh kit and copy the shared program into it.</p>
+<h3 id="chart-types">Which chart should I use?</h3>
+<dl>
+<dt><code>lineChart</code></dt><dd>Show how an ordered series changes, such as daily orders.</dd>
+<dt><code>areaChart</code></dt><dd>Fill the area between the line and zero.</dd>
+<dt><code>barChart</code></dt><dd>Compare categories. Negative values extend below zero.</dd>
+<dt><code>scatterChart</code></dt><dd>Show a point for each position in the series. The horizontal axis is the position or category.</dd>
+<dt><code>pieChart</code></dt><dd>Compare nonnegative parts of a total. Use a small number of categories.</dd>
+<dt><code>donutChart</code></dt><dd>Show the same shares in a ring.</dd>
+<dt><code>sparkline</code></dt><dd>Fit a trend into a short strip.</dd>
+</dl>
+<p>The generic call <code>chart("bar", "Sales", [4, 8, 6])</code> accepts line, area, bar, scatter, pie, donut or sparkline. A screen can hold 16 charts with up to 4,096 points apiece. Each computed point shares a 64-value limit with metrics and printed results. Literal points use no result slots.</p>
+<h3 id="live-charts">Plot computed values</h3>
+<!--example:chart-input-->
+<p><a href="/playground?package=chart-input">Try the text inspector</a>. Type <strong>café 🌍</strong> for 2 words, 6 characters and 10 UTF-8 bytes. Choose Run after editing in the Playground. In the generated apps the bars update while you type. The terminal accepts <code>tavi run inspector.tavi -- --sample</code>.</p>
+<h3 id="chart-renderers">How charts render</h3>
+<p>The PWA includes <a href="https://profullstack.com/charts/">@profullstack/charts 0.3.0</a> locally for SVG charts, tooltips and data tables. Only chart projects need the browser bundle. Linux draws with Cairo, Apple with SwiftUI Canvas and Android with Canvas. These native views use a shared C routine for the layout. The CLI prints a compact plot followed by values in source order.</p>
+<p>Use chart calls at the top level with <code>screen</code>, <code>textInput</code> and native metrics. Keep HTML forms on a separate screen. This release supports one series per chart. Advanced JavaScript options, multi-series data and trading charts remain in the upstream library.</p>
+<pre data-label="Measure native layout on your machine">tavi bench charts</pre>
+<p>This measures 1,024 points per call after a warmup. It excludes window creation, drawing and display refresh. Use a device profiler to measure frame time.</p>
 </section>
 
 <section id="forms">
@@ -400,7 +436,7 @@ tavi -m http-server 0 -d out/web --x402-preview</pre>
 cd tavi
 ./tavi test</pre>
 <p><a href="/tavi.zip" download>Source ZIP</a> · <a href="/tavi.bundle" download>Git bundle</a> · <a href="/SHA256SUMS">Release checksums</a></p>
-<p><a href="/#book">Get the Tavi Cookbook</a> in PDF, EPUB, HTML or Markdown, or download the ZIP with the example files. The website asks for an email address. The repository also includes all formats and 240 runnable examples under <code>cookbook/</code>. The fourth edition covers HQTUI (p. 201), shared UI for five targets (p. 217) and tools and integrations (p. 233). The Draft walkthrough and headline example are on pages 252–253. Find the form guide on pages 254–257 and its examples in the ZIP’s <code>forms/</code> folder. The field guide starts on page 249 and covers starter kits, automatic ports, IPv6, proxying, live stats, MCP, c0mpute, x402, benchmarks and troubleshooting.</p>
+<p><a href="/#book">Get the Tavi Cookbook</a> in PDF, EPUB, HTML or Markdown, or download the ZIP with the example files. The website asks for an email address. The repository also includes all formats and 240 runnable examples under <code>cookbook/</code>. The fourth edition covers HQTUI (p. 201), shared UI for five targets (p. 217) and tools and integrations (p. 233). The Draft walkthrough and headline example are on pages 252–253. Find the form guide on pages 254–257 and its examples in the ZIP’s <code>forms/</code> folder. Native charts are on pages 258–259 and in <code>charts/</code>. The field guide starts on page 249 and covers starter kits, automatic ports, IPv6, proxying, live stats, MCP, c0mpute, x402, benchmarks and troubleshooting.</p>
 <pre data-label="From the repository root">./tavi run cookbook/recipes/99a.tavi --input "Hello Tavi"</pre>
 </section>
 <footer><a href="#top">Back to top ↑</a><a href="/playground">Open playground ↗</a></footer>

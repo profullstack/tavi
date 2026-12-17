@@ -36,6 +36,36 @@ export const modules = [
     "example": "import { workers, gpuWorkers, gateways } from \"c0mpute\"\n\nconst rows = await readBytes()\nprint(\"Workers\", workers(rows))\nprint(\"GPU workers\", gpuWorkers(rows))\nprint(\"Gateways\", gateways(rows))\n"
   },
   {
+    "name": "charts",
+    "version": "0.3.0",
+    "description": "Draw line, area, bar, scatter, pie, donut and sparkline charts. Native graphics on Apple, Android and Linux, @profullstack/charts in browsers, and compact plots in the CLI.",
+    "builtins": [
+      "chart",
+      "lineChart",
+      "areaChart",
+      "barChart",
+      "scatterChart",
+      "pieChart",
+      "donutChart",
+      "sparkline"
+    ],
+    "input": "",
+    "expected": [],
+    "live": "import { screen, textInput, sampleButton, clearButton } from \"ui\"\nimport { barChart } from \"@profullstack/charts\"\n\nscreen(\"Text inspector\", \"Edit a sentence to compare its counts.\")\nconst text = await textInput(\"Your text\")\nsampleButton(\"Try Unicode\", \"café 🌍\")\nclearButton(\"Clear\")\nbarChart(\"Size\", { Words: text.words(), Characters: text.length, Bytes: text.bytes().length })\n",
+    "exports": [
+      "chart",
+      "lineChart",
+      "areaChart",
+      "barChart",
+      "scatterChart",
+      "pieChart",
+      "donutChart",
+      "sparkline"
+    ],
+    "source": "// Built into Tavi 0.2.8. No package download or WebView is needed on native targets.\n// lineChart(\"Orders\", [18, 32, 24, 46])\n// barChart(\"Devices\", { Mobile: 42, Desktop: 24 })\n// See https://tavi.pit.world/docs#charts for all seven chart types.\n",
+    "example": "import { screen } from \"ui\"\nimport { lineChart, barChart, donutChart } from \"charts\"\n\nscreen(\"Store report\", \"Weekly orders and where they came from\")\nlineChart(\"Orders by week\", [18, 32, 24, 46, 39, 58, 72])\nbarChart(\"Orders by day\", { Mon: 9, Tue: 14, Wed: 11, Thu: 17, Fri: 21 })\ndonutChart(\"Orders by device\", { Mobile: 42, Desktop: 24, Tablet: 6 })\n"
+  },
+  {
     "name": "cli",
     "version": "0.1.0",
     "description": "Build a native command with positional arguments, files, pipes, prompts and --help. Start with tavi new cli my-cli.",

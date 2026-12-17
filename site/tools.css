@@ -79,4 +79,8 @@ textarea{display:block;width:100%;resize:vertical;color:inherit;border:1px solid
 #ui .form-links{background:#eef5df;padding:16px;border-radius:12px;gap:10px 20px}
 @media(max-width:760px){.work:has(.previewing){grid-template-columns:minmax(0,1fr)}.work:has(.previewing) #source{min-height:335px;font-size:16px}.previewing iframe{height:670px}}
 
-.tools select{height:48px;padding-block:6px}
+.tools select{height:48px;padding-block:6px;font:600 14px/1.3 sans-serif}
+.panel.plot-only>label,.panel.plot-only>textarea{display:none}
+.panel:has(.pfc){min-width:0;padding:12px}
+.work:has(.pfc){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+@media(max-width:760px){.work:has(.pfc){grid-template-columns:minmax(0,1fr)}}

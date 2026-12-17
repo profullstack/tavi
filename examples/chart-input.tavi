@@ -1,0 +1,8 @@
+import { screen, textInput, sampleButton, clearButton } from "ui"
+import { barChart } from "@profullstack/charts"
+
+screen("Text inspector", "Edit a sentence to compare its counts.")
+const text = await textInput("Your text")
+sampleButton("Try Unicode", "café 🌍")
+clearButton("Clear")
+barChart("Size", { Words: text.words(), Characters: text.length, Bytes: text.bytes().length })

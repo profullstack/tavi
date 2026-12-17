@@ -10,6 +10,7 @@ function child(parent,tag,text='',className=''){
 }
 // Generate both sides of the example from the same program as tavi new app.
 function uiGuide(card,m){
+  child(card,'a','Add a native chart →').href='#charts'
   const forms=child(card,'div','','actions form-links')
   child(forms,'a','Build a form','primary').href='/playground?package=form'
   child(forms,'a','Try workshop signup').href='/forms/'
@@ -130,7 +131,17 @@ for(const m of modules){
   child(card,'p',m.description)
   const tags=child(card,'div','','exports')
   for(const f of m.exports.filter(name=>!m.elements?.includes(name)))child(tags,'code',f)
-  if(m.name==='ui')uiGuide(card,m)
+  if(m.name==='charts'){
+    const links=child(card,'div','','actions')
+    child(links,'a','Live dashboard','primary').href='/charts/'
+    child(links,'a','Chart reference').href='/docs#charts'
+    child(links,'a','Starter ZIP').href='/starters/charts.zip'
+    child(card,'pre',m.example.trim())
+    child(card,'p','Bundled in Tavi 0.2.8. Use "charts" or "@profullstack/charts". Literal arrays and named values work on all five targets.')
+    child(card,'pre','tavi new charts my-charts\ncd my-charts\ntavi -m http-server 0 -d apps/pwa')
+    child(card,'a','Plot live text statistics').href='/playground?package=chart-input'
+  }
+  else if(m.name==='ui')uiGuide(card,m)
   else{
     const details=child(card,'details')
     child(details,'summary','Example and source')

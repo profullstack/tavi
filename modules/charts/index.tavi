@@ -1,0 +1,4 @@
+// Built into Tavi 0.2.8. No package download or WebView is needed on native targets.
+// lineChart("Orders", [18, 32, 24, 46])
+// barChart("Devices", { Mobile: 42, Desktop: 24 })
+// See https://tavi.pit.world/docs#charts for all seven chart types.

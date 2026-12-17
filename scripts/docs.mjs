@@ -8,8 +8,8 @@ const dest=resolve(process.argv[2]||'out/site')
 const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const kits={form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
-const names={ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
+const kits={charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
+const names={charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{
   const sorted=[...a].sort((a,b)=>a-b)
@@ -49,7 +49,7 @@ let html=read('docs/index.html')
   .replace('<!--kits-->','<div class="kits">'+starterList.join('')+'</div>')
   .replace('<!--modules-->','<div class="packages">'+packages.join('')+'</div>')
   .replace('<!--score-->',score).replace('<!--benchmarks-->',table)
-  .replace(/<!--example:([\w-]+)-->/g,(_,key)=>'<pre data-label="'+names[key]+'">'+escape(modulesByName.get(key).example.trim())+'</pre>')
+  .replace(/<!--example:([\w-]+)-->/g,(_,key)=>'<pre data-label="'+names[key]+'">'+escape((key==='chart-input'?modulesByName.get('charts').live:modulesByName.get(key).example).trim())+'</pre>')
 const links=[]
 for(const [,id,group,title] of html.matchAll(/<section id="([^"]+)"(?: data-group="([^"]+)")?>\s*<h2>([^<]+)<\/h2>/g)){
   if(group)links.push('<p>'+group+'</p>')

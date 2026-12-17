@@ -38,6 +38,7 @@ function build(out,ir,options=args){
   const exe=join(out,process.platform==='win32'?'app.exe':'app')
   const flags=['-std=c11','-O3','-ffp-contract=off','-DTAVI_INPUT='+Number(!!ir.input),'-I',out,join(out,'kernel.c'),join(root,ir.stats?'src/machine.c':'src/main.c'),'-o',exe]
   if(ir.stats)flags.push('-I',join(root,'src'),'-DTAVI_STATS=1')
+  if(ir.ui.charts)flags.push('-DTAVI_CHARTS=1')
   if(ir.ui.page)flags.push('-DTAVI_HTML=1')
   if(ir.cli)flags.push('-DTAVI_CLI=1','-DTAVI_VERSION='+JSON.stringify(JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version))
   if(ir.input==='string') flags.push('-DTAVI_TEXT=1')
@@ -119,9 +120,9 @@ async function main(){
     console.log('       tavi -m http-server [PORT] [--directory DIR] [--bind IP] [--proxy /api=URL]')
     console.log('       tavi -m hqtui stats [--once | --count N] [--interval SECONDS] [--source]')
     console.log('       tavi -m hqtui [FILE.tavi] [--input TEXT] | tavi build FILE.tavi --hqtui')
-    console.log('       tavi new app|form|ios|android|desktop|pwa|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
+    console.log('       tavi new app|form|charts|ios|android|desktop|pwa|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
     console.log('       tavi mcp [FILE.tavi [--list | --call NAME --input TEXT]]')
-    console.log('       tavi upgrade | demo | test | bench [all|scans|cli] | --version')
+    console.log('       tavi upgrade | demo | test | bench [all|scans|cli|charts] | --version')
     process.exitCode=command==='--help'?0:1
     return
   }

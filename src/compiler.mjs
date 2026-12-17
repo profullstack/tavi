@@ -195,6 +195,34 @@ function parse(source, pins, library=false, lookup) {
     if((tag==='script'||tag==='style')&&body.toLowerCase().includes('</'+tag))fail('Unexpected closing '+tag+' tag')
     return '<'+tag+attrs+'>'+(empty?'':body+'</'+tag+'>')
   }
+  function parseChart(at){
+    const fn=tokens[i++][0]
+    need('(')
+    const kind=fn==='chart'?literal():fn.replace(/Chart$/,'')
+    if(!['line','area','bar','scatter','pie','donut','sparkline'].includes(kind))fail('Unknown chart type '+kind,at)
+    if(fn==='chart')need(',')
+    const title=literal()
+    if(!title.trim())fail('Give the chart a title',at)
+    need(',')
+    const named=take('{'),close=named?'}':']'
+    if(!named)need('[')
+    const labels=[],nodes=[],seen=new Set()
+    while(!take(close)){
+      if(named){
+        const label=peek().startsWith('"')?literal():name()
+        if(!label.trim()||seen.has(label))fail('Use distinct nonempty point labels')
+        seen.add(label)
+        labels.push(label)
+        need(':')
+      }
+      nodes.push(expr())
+      if(nodes.length>4096)fail('Use up to 4096 points per chart',at)
+      if(peek()!==close)need(',')
+    }
+    need(')')
+    if(!nodes.length)fail('Provide at least one chart point',at)
+    statements.push({at,chart:{kind,title,labels,nodes}})
+  }
   function binding() {
     const at=i,key=name(),type=annotation()
     need('=')
@@ -221,7 +249,7 @@ function parse(source, pins, library=false, lookup) {
       while (take(',')) names.push(name())
       need('}'); need('from')
       const requested=literal()
-      const spec=requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested
+      const spec=requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       const legacy=spec==="ui" && pins.ui==="0.1.0"
@@ -249,6 +277,7 @@ function parse(source, pins, library=false, lookup) {
       functions.set(key,{params,type,node})
     } else if (library) fail('Packages may only declare functions')
     else if (take('const')) statements.push(binding())
+    else if(functions.get(peek())?.package==='charts'&&functions.get(peek()).builtin)parseChart(at)
     else if(functions.get(peek())?.element){
       ui.body=(ui.body||'')+element()
     }
@@ -375,7 +404,28 @@ export function compile(source,pins={},lookup,allowStats=false) {
     args.forEach(a=>check(a,'number',at))
     return add(op,args)
   }
+  const chartValues=[]
   for (const s of statements) {
+    if(s.chart){
+      const {kind,title,labels,nodes}=s.chart
+      ui.charts??=[]
+      if(ui.charts.length>=16)fail('Use up to 16 charts per screen',s.at)
+      const values=nodes.map(node=>{
+        let v
+        if(node.op==='num')v=node.v
+        else if(node.op==='-'&&node.args[0].op==='num'&&node.args[0].v===0&&node.args[1].op==='num')v=-node.args[1].v
+        else{
+          const ref=check(lower(node,globals),'number',s.at)
+          const slot={slot:0}
+          chartValues.push({slot,ref,label:title})
+          return slot
+        }
+        if(v<0&&['pie','donut'].includes(kind))fail('Slices cannot be negative',s.at)
+        return v
+      })
+      ui.charts.push({kind,title,labels,values})
+      continue
+    }
     const r=lower(s.node,globals)
     if ('label' in s) {
       if(r.type==='bytes')fail('Print a number or text. For bytes, try .length',s.at)
@@ -393,8 +443,13 @@ export function compile(source,pins={},lookup,allowStats=false) {
     if(statements.length||ui.input||ui.sampleButton||ui.clearButton)fail('Keep HTML elements separate from native input, metrics and print statements',0)
     ui.page=htmlPage(ui)
   }
-  if (!ui.body && !outputs.length && !input) fail('Add a print statement')
-  if (outputs.length>64) fail('Use up to 64 print statements')
+  for(const {slot,ref,label} of chartValues){
+    slot.slot=outputs.length
+    outputs.push({label,ref,chart:true})
+  }
+  if(ui.charts&&(stats||outputs.some(o=>o.tool||o.widget&&o.widget!=='bar')))fail('Keep charts separate from MCP tools and HQTUI dashboards',0)
+  if (!ui.body && !ui.charts && !outputs.length && !input) fail('Add a print statement')
+  if (outputs.length>64) fail('Use up to 64 results including computed chart points')
   if((ui.sampleButton||ui.clearButton)&&!ui.input)fail('Buttons need a textInput binding')
   if(stats&&(input||outputs.some(o=>o.tool)))fail('Machine dashboards cannot also read input or serve MCP tools')
   return {code,input,outputs,prompt,inputName,cli,ui,stats}

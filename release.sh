@@ -21,6 +21,8 @@ git bundle verify "$dest/tavi.bundle"
  node scripts/docs.mjs "$dest"
  mkdir -p "$dest/examples"
  cp modules/ui/example.tavi "$dest/examples/ui.tavi"
+ cp modules/charts/example.tavi "$dest/examples/charts.tavi"
+ cp examples/chart-input.tavi "$dest/examples/"
  cp examples/form.tavi "$dest/examples/"
  cp examples/machine.tavi "$dest/examples/"
  sh scripts/kits.sh "$dest"
@@ -39,7 +41,14 @@ git bundle verify "$dest/tavi.bundle"
  for package in modules/*; do cp "$package/index.tavi" "$dest/modules/$(basename "$package").tavi"; done
  node --input-type=module -e 'import {modules} from "./src/modules.mjs"; console.log(JSON.stringify(modules,null,2))' > "$dest/modules.json"
 )
-(cd "$stage" && zip -qr tavi.zip tavi -x 'tavi/out/*')
+(cd "$stage" && python3 - <<'PYZIP'
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+with ZipFile('tavi.zip','w',compression=ZIP_DEFLATED,compresslevel=6) as out:
+ for p in sorted(Path('tavi').rglob('*')):
+  if p.is_file() and p.parts[1]!='out':out.write(p)
+PYZIP
+)
 mv "$stage/tavi.zip" "$dest/"
 (cd "$dest" && sha256sum tavi.bundle tavi.zip tavi-cli.tar.gz install.sh > SHA256SUMS)
 node scripts/library.mjs

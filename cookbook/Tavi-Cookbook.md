@@ -1,6 +1,6 @@
 # The Tavi Cookbook
 
-**Tavi 0.2.7 · Fourth edition · 120 recipes and 120 worked exercises**
+**Tavi 0.2.8 · Fourth edition · 120 recipes and 120 worked exercises**
 
 [Read the documentation](https://tavi.pit.world/docs) · [Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
 
@@ -8,7 +8,7 @@
 
 ### A first run
 
-On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.2.7. Start in a new working folder.
+On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.2.8. Start in a new working folder.
 
 ```sh
 curl -fsSL https://tavi.pit.world/install.sh | sh
@@ -168,7 +168,7 @@ Export can overwrite generated files. To keep custom shells, use tavi new app an
 
 ### Check your results
 
-All 240 numbered programs were checked with Tavi 0.2.7 as native programs and in WebAssembly. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
+All 240 numbered programs were checked with Tavi 0.2.8 as native programs and in WebAssembly. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
 
 ```sh
 tavi test
@@ -7120,7 +7120,7 @@ Run the commands in each section from the directory specified there. The links p
 
 ### Start with the right executable
 
-A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.2.7 for Linux or macOS.
+A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.2.8 for Linux or macOS.
 
 ```sh
 type -a tavi
@@ -7158,6 +7158,7 @@ tavi new --list
 ```sh
 tavi new app my-app
 tavi new form workshop
+tavi new charts my-charts
 tavi new ios my-ios
 tavi new android my-android
 tavi new desktop my-desktop
@@ -7415,6 +7416,71 @@ tavi -m http-server 0 -d apps/pwa
 Edit packages/shared/main.tavi, stop the server and run tavi sync. The PWA uses your browser. Linux needs GTK 3 and WebKitGTK 4.1. Apple projects use WKWebView and Android uses WebView. Test the controls on each device. The native metric screen uses a separate renderer.
 
 [Online reference](https://tavi.pit.world/docs#html-elements)
+
+### Plot one series three ways
+
+Save this store report as report.tavi. The charts module ships with Tavi 0.2.8. An array preserves point order. A named series attaches a label to every value.
+
+```tavi
+import { screen } from "ui"
+import { lineChart, barChart, donutChart } from "charts"
+
+screen("Store report", "Weekly orders and where they came from")
+lineChart("Orders by week", [18, 32, 24, 46, 39, 58, 72])
+barChart("Orders by day", { Mon: 9, Tue: 14, Wed: 11, Thu: 17, Fri: 21 })
+donutChart("Orders by device", { Mobile: 42, Desktop: 24, Tablet: 6 })
+```
+
+```sh
+tavi run report.tavi
+tavi web report.tavi &&
+tavi -m http-server 0 -d out/web
+```
+
+The last week totals 72 orders. Add the daily bars to get 72. The three device counts should also total 72. Change one value and check how the views disagree. Each chart only knows about its own series.
+
+#### Choose the right chart
+
+Use lineChart or areaChart for a trend, barChart for category comparisons and scatterChart to plot points by position. Use pieChart or donutChart for nonnegative parts of a total. Use sparkline for a compact trend.
+
+The terminal prints a miniature plot and the point values. In the browser, open the data table under the chart to check the numbers.
+
+[Online reference](https://tavi.pit.world/docs#charts)
+
+### Update a chart as you type
+
+Save this program as inspector.tavi. Each edit supplies the same text to three calculations. Importing @profullstack/charts selects the bundled charts module.
+
+```tavi
+import { screen, textInput, sampleButton, clearButton } from "ui"
+import { barChart } from "@profullstack/charts"
+
+screen("Text inspector", "Edit a sentence to compare its counts.")
+const text = await textInput("Your text")
+sampleButton("Try Unicode", "café 🌍")
+clearButton("Clear")
+barChart("Size", { Words: text.words(), Characters: text.length, Bytes: text.bytes().length })
+```
+
+```sh
+tavi run inspector.tavi -- --sample
+tavi web inspector.tavi &&
+tavi -m http-server 0 -d out/web
+```
+
+Choose Try Unicode. The bars show 2 words, 6 code points and 10 UTF-8 bytes. Choose Clear and verify that all three values return to zero.
+
+#### Build the five projects
+
+```sh
+tavi new charts my-charts
+cd my-charts
+tavi -m http-server 0 -d apps/pwa
+```
+
+Edit packages/shared/main.tavi and run tavi sync. The native screens use Cairo on Linux and Canvas on Apple and Android. The PWA bundles the browser library. Run tavi bench charts to time C layout for 1,024 points. This does not measure painting or frame rate.
+
+[Online reference](https://tavi.pit.world/docs#live-charts)
 
 ### Build the CLI and desktop apps
 

@@ -11,6 +11,7 @@ const catalog = readdirSync('modules',{withFileTypes:true}).filter(e=>e.isDirect
     meta.form=readFileSync('examples/form.tavi','utf8')
     exports.push(...meta.elements)
   }
+  if(name==='charts')meta.live=readFileSync('examples/chart-input.tavi','utf8')
   return {...meta,exports,source,example:read('example.tavi')}
 }).sort((a,b)=>a.name.localeCompare(b.name))
 const file='src/modules.mjs'

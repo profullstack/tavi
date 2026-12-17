@@ -1,13 +1,35 @@
 import {fused,stream} from './reductions.mjs'
 import {readFileSync} from 'node:fs'
 const literal=s=>'"'+Array.from(Buffer.from(s),b=>'\\'+b.toString(8).padStart(3,'0')).join('')+'"'
+function chartCode(ir){
+  const kinds=['line','area','bar','scatter','pie','donut','sparkline']
+  const charts=ir.ui.charts||[]
+  const lines=['int tavi_values(void){return '+ir.outputs.length+';}',
+    'int tavi_has_input(void){return '+Number(!!ir.input)+';}']
+  if(!charts.length)return [...lines,'int tavi_charts(void){return 0;}',
+    'int tavi_chart_size(int i){return 0;} int tavi_chart_type(int i){return 0;}',
+    'const char *tavi_chart_title(int i){return "";} const char *tavi_chart_label(int i,int j){return "";}',
+    'void tavi_chart_layout(int i,const double *values,double *buf){}']
+  lines.push('typedef struct{int slot;double number;} TaviPoint;',
+    'typedef struct{int kind,n;const char *title;const char *const *labels;const TaviPoint *points;} TaviSeries;')
+  const entries=charts.map(({kind,title,labels,values},i)=>{
+    if(labels.length)lines.push('static const char *const labels'+i+'[]={'+labels.map(literal).join(',')+'};')
+    const points=values.map(v=>typeof v==='number'?'{-1,'+v.toExponential()+'}':'{'+v.slot+',0}')
+    lines.push('static const TaviPoint points'+i+'[]={'+points.join(',\n')+'};')
+    return '{'+[kinds.indexOf(kind),values.length,literal(title),labels.length?'labels'+i:'NULL','points'+i].join(',')+'}'
+  })
+  lines.push('static const TaviSeries tavi_series[]={'+entries.join(',\n')+'};',
+    readFileSync(new URL('chart.c',import.meta.url),'utf8'))
+  return lines
+}
 export function native(ir) {
   let offset=0
   const offsets=ir.outputs.map(o=>{const pos=offset; offset+=Buffer.byteLength(o.label)+1; return pos})
   const lines=[readFileSync(new URL('runtime.c',import.meta.url),'utf8'),
     ...(ir.stats?['#include "machine.h"']:[]),
     'const char *tavi_html(void) { return '+literal(ir.ui.page||'')+'; }',
-    'int tavi_fields(void) { return '+ir.outputs.length+'; }',
+    ...chartCode(ir),
+    'int tavi_fields(void) { return '+ir.outputs.filter(o=>!o.chart).length+'; }',
     'const char *tavi_prompt(void) { return '+literal(ir.ui.input?ir.ui.input+': ':ir.prompt??'Input: ')+'; }',
     ...Object.entries({title:ir.ui.screen??'Tavi',subtitle:ir.ui.subtitle??'',input:ir.ui.input??ir.prompt??'Type or paste text',sample:ir.ui.sample??'',action:ir.ui.sampleButton??'',clear:ir.ui.clearButton??''})
       .map(([key,value])=>'const char *tavi_ui_'+key+'(void) { return '+literal(value)+'; }'),

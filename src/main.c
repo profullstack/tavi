@@ -129,6 +129,27 @@ output:
 #endif
         printf("%s%s%.15g\n",label,*label?": ":"",out[i]);
     }
+#if TAVI_CHARTS
+    for(int k=0;k<tavi_charts();k++){
+        int size=tavi_chart_size(k),kind=tavi_chart_type(k);
+        double buf[8193];
+        tavi_chart_layout(k,out,buf);
+        printf("%s\n",tavi_chart_title(k));
+        const char *blocks[]={"▁","▂","▃","▄","▅","▆","▇","█"};
+        for(int j=0;j<size;j++){
+            if(size>64 && (j*64/size)==((j+1)*64/size))continue;
+            double ratio=buf[size+j];
+            if((kind==4||kind==5)&&j)ratio-=buf[size+j-1];
+            int level=(int)(ratio*7+0.5);
+            fputs(blocks[level<0?0:level>7?7:level],stdout);
+        }
+        putchar('\n');
+        for(int j=0;j<size;j++){
+            const char *lab=tavi_chart_label(k,j);
+            printf("%s%s%.15g%s",lab,*lab?" ":"",buf[j],j==size-1?"\n":"  ");
+        }
+    }
+#endif
     free(p);
     return 0;
 #endif

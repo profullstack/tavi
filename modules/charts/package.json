@@ -1,0 +1,8 @@
+{
+  "name":"charts",
+  "version":"0.3.0",
+  "description":"Draw line, area, bar, scatter, pie, donut and sparkline charts. Native graphics on Apple, Android and Linux, @profullstack/charts in browsers, and compact plots in the CLI.",
+  "builtins":["chart","lineChart","areaChart","barChart","scatterChart","pieChart","donutChart","sparkline"],
+  "input":"",
+  "expected":[]
+}
