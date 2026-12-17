@@ -1,29 +1,29 @@
 {
   "version": "0.1.0",
-  "tavi": "Tavi 0.2.6",
+  "tavi": "Tavi 0.2.8",
   "measured": "2026-12-17",
   "cpu": "QEMU Virtual CPU version 2.5+",
   "cpus": 16,
-  "load": 45.3,
+  "load": 26.8,
   "rounds": 10,
   "check_ms": {
-    "median": 255.587,
-    "fastest": 196.886,
-    "spread": 0.105
+    "median": 215.102,
+    "fastest": 169.762,
+    "spread": 0.074
   },
   "build_ms": {
-    "median": 512.596,
-    "fastest": 414.119,
-    "spread": 0.157
+    "median": 457.293,
+    "fastest": 367.016,
+    "spread": 0.1
   },
   "run_ms": {
-    "median": 3.377,
-    "fastest": 2.034,
-    "spread": 0.349
+    "median": 4.087,
+    "fastest": 2.245,
+    "spread": 0.408
   },
-  "floor_ms": 1.751,
+  "floor_ms": 2.001,
   "tokens": 30,
-  "executable_bytes": 16592,
+  "executable_bytes": 16936,
   "wasm_bytes": 143,
   "outputs_verified": 2
 }

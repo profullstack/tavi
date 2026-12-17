@@ -51,9 +51,14 @@ for m in modules:
     try:
         timed(['./tavi', 'build', file, '--out', out / name, '--plain'])
         _, r = timed([out / name / 'app'], data)
-        got = [float(line.split(': ')[-1]) for line in r.stdout.decode().strip().splitlines()]
-        if len(got) != len(m['expected']) or any(abs(a - b) > 1e-10 for a, b in zip(got, m['expected'])):
-            raise RuntimeError('printed ' + str(got) + ', expected ' + str(m['expected']))
+        if m['expected']:
+            got = [float(line.split(': ')[-1]) for line in r.stdout.decode().strip().splitlines()]
+            if len(got) != len(m['expected']) or any(abs(a - b) > 1e-10 for a, b in zip(got, m['expected'])):
+                raise RuntimeError('printed ' + str(got) + ', expected ' + str(m['expected']))
+        else:
+            # A module with no expected numbers draws its output. It must still run and print.
+            got = []
+            if not r.stdout.strip(): raise RuntimeError('printed nothing')
     except (RuntimeError, ValueError) as e:
         report['skipped'][name] = str(e).strip().splitlines()[-1]
         continue

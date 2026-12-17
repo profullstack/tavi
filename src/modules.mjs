@@ -18,30 +18,30 @@ export const modules = [
     "example": "import { utf8Size, kibibytes } from \"bytes\"\n\nconst message = await readText()\nprint(\"UTF-8 bytes\", utf8Size(message))\nprint(\"KiB\", kibibytes(2048))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 247.087,
-        "fastest": 199.744,
-        "spread": 0.119
+        "median": 208.352,
+        "fastest": 183.767,
+        "spread": 0.06
       },
       "build_ms": {
-        "median": 610.041,
-        "fastest": 507.086,
-        "spread": 0.108
+        "median": 573.261,
+        "fastest": 476.38,
+        "spread": 0.124
       },
       "run_ms": {
-        "median": 4.338,
-        "fastest": 1.768,
-        "spread": 0.335
+        "median": 4.841,
+        "fastest": 2.144,
+        "spread": 0.523
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 33,
-      "executable_bytes": 17264,
+      "executable_bytes": 17608,
       "wasm_bytes": 105,
       "outputs_verified": 2
     }
@@ -65,30 +65,30 @@ export const modules = [
     "example": "import { workers, gpuWorkers, gateways } from \"c0mpute\"\n\nconst rows = await readBytes()\nprint(\"Workers\", workers(rows))\nprint(\"GPU workers\", gpuWorkers(rows))\nprint(\"Gateways\", gateways(rows))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 284.338,
-        "fastest": 226.115,
-        "spread": 0.122
+        "median": 213.599,
+        "fastest": 162.089,
+        "spread": 0.208
       },
       "build_ms": {
-        "median": 1334.422,
-        "fastest": 1191.507,
-        "spread": 0.074
+        "median": 1095.704,
+        "fastest": 991.671,
+        "spread": 0.049
       },
       "run_ms": {
-        "median": 3.726,
-        "fastest": 1.847,
-        "spread": 0.19
+        "median": 5.516,
+        "fastest": 2.409,
+        "spread": 0.37
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 44,
-      "executable_bytes": 24992,
+      "executable_bytes": 25336,
       "wasm_bytes": 253,
       "outputs_verified": 3
     }
@@ -122,7 +122,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.2.8. No package download or WebView is needed on native targets.\n// lineChart(\"Orders\", [18, 32, 24, 46])\n// barChart(\"Devices\", { Mobile: 42, Desktop: 24 })\n// See https://tavi.pit.world/docs#charts for all seven chart types.\n",
     "example": "import { screen } from \"ui\"\nimport { lineChart, barChart, donutChart } from \"charts\"\n\nscreen(\"Store report\", \"Weekly orders and where they came from\")\nlineChart(\"Orders by week\", [18, 32, 24, 46, 39, 58, 72])\nbarChart(\"Orders by day\", { Mon: 9, Tue: 14, Wed: 11, Thu: 17, Fri: 21 })\ndonutChart(\"Orders by device\", { Mobile: 42, Desktop: 24, Tablet: 6 })\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.3.0",
+      "tavi": "Tavi 0.2.8",
+      "measured": "2026-12-17",
+      "cpu": "QEMU Virtual CPU version 2.5+",
+      "cpus": 16,
+      "load": 26.8,
+      "rounds": 10,
+      "check_ms": {
+        "median": 204.272,
+        "fastest": 178.815,
+        "spread": 0.091
+      },
+      "build_ms": {
+        "median": 629.637,
+        "fastest": 568.029,
+        "spread": 0.058
+      },
+      "run_ms": {
+        "median": 3.33,
+        "fastest": 2.258,
+        "spread": 0.298
+      },
+      "floor_ms": 2.001,
+      "tokens": 86,
+      "executable_bytes": 17280,
+      "wasm_bytes": 57,
+      "outputs_verified": 0
+    }
   },
   {
     "name": "cli",
@@ -144,30 +172,30 @@ export const modules = [
     "example": "import { readArgs, inputBytes } from \"cli\"\n\nconst text = await readArgs(\"Text: \")\nprint(\"Words\", text.words())\nprint(\"Bytes\", inputBytes(text))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 258.97,
-        "fastest": 203.195,
-        "spread": 0.186
+        "median": 195.525,
+        "fastest": 172.08,
+        "spread": 0.042
       },
       "build_ms": {
-        "median": 721.238,
-        "fastest": 634.095,
-        "spread": 0.113
+        "median": 554.25,
+        "fastest": 518.209,
+        "spread": 0.061
       },
       "run_ms": {
-        "median": 4.984,
-        "fastest": 2.377,
-        "spread": 0.365
+        "median": 3.63,
+        "fastest": 2.016,
+        "spread": 0.38
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 35,
-      "executable_bytes": 17584,
+      "executable_bytes": 17936,
       "wasm_bytes": 148,
       "outputs_verified": 2
     }
@@ -190,30 +218,30 @@ export const modules = [
     "example": "import { rectangleArea, triangleArea } from \"geometry\"\n\nprint(\"Floor area\", rectangleArea(8, 12))\nprint(\"Gable area\", triangleArea(8, 3))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 264.292,
-        "fastest": 184.739,
-        "spread": 0.1
+        "median": 214.969,
+        "fastest": 171.149,
+        "spread": 0.13
       },
       "build_ms": {
-        "median": 496.229,
-        "fastest": 445.355,
-        "spread": 0.081
+        "median": 439.865,
+        "fastest": 406.737,
+        "spread": 0.038
       },
       "run_ms": {
-        "median": 5.028,
-        "fastest": 1.974,
-        "spread": 0.478
+        "median": 3.437,
+        "fastest": 1.906,
+        "spread": 0.275
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 30,
-      "executable_bytes": 16592,
+      "executable_bytes": 16936,
       "wasm_bytes": 147,
       "outputs_verified": 2
     }
@@ -258,30 +286,30 @@ export const modules = [
     "example": "import { meter, progress } from \"hqtui\"\n\nconst text = await readText(\"Write a headline: \")\nprint(\"Words\", text.words())\nprint(\"Character budget\", meter(text.length, 40))\nprint(\"Word target\", progress(text.words(), 8))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 286.748,
-        "fastest": 182.93,
-        "spread": 0.152
+        "median": 216.847,
+        "fastest": 175.946,
+        "spread": 0.134
       },
       "build_ms": {
-        "median": 716.896,
-        "fastest": 550.014,
-        "spread": 0.087
+        "median": 574.416,
+        "fastest": 485.666,
+        "spread": 0.129
       },
       "run_ms": {
-        "median": 4.641,
-        "fastest": 2.219,
-        "spread": 0.328
+        "median": 4.069,
+        "fastest": 2.545,
+        "spread": 0.055
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 54,
-      "executable_bytes": 17296,
+      "executable_bytes": 17640,
       "wasm_bytes": 358,
       "outputs_verified": 3
     }
@@ -304,30 +332,30 @@ export const modules = [
     "example": "import { square, lerp } from \"math\"\n\nprint(\"Square\", square(12))\nprint(\"Quarter point\", lerp(10, 30, 0.25))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 255.587,
-        "fastest": 196.886,
-        "spread": 0.105
+        "median": 215.102,
+        "fastest": 169.762,
+        "spread": 0.074
       },
       "build_ms": {
-        "median": 512.596,
-        "fastest": 414.119,
-        "spread": 0.157
+        "median": 457.293,
+        "fastest": 367.016,
+        "spread": 0.1
       },
       "run_ms": {
-        "median": 3.377,
-        "fastest": 2.034,
-        "spread": 0.349
+        "median": 4.087,
+        "fastest": 2.245,
+        "spread": 0.408
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 30,
-      "executable_bytes": 16592,
+      "executable_bytes": 16936,
       "wasm_bytes": 143,
       "outputs_verified": 2
     }
@@ -352,30 +380,30 @@ export const modules = [
     "example": "import { tool, requestBytes } from \"mcp\"\n\nconst text = await readText()\ntool(\"count_words\", \"Count words in the supplied text.\", text.words())\ntool(\"count_bytes\", \"Measure the UTF-8 size in bytes.\", requestBytes(text))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 259.673,
-        "fastest": 210.533,
-        "spread": 0.066
+        "median": 230.518,
+        "fastest": 162.125,
+        "spread": 0.22
       },
       "build_ms": {
-        "median": 666.084,
-        "fastest": 597.051,
-        "spread": 0.066
+        "median": 576.789,
+        "fastest": 543.277,
+        "spread": 0.055
       },
       "run_ms": {
-        "median": 3.615,
-        "fastest": 2.138,
-        "spread": 0.203
+        "median": 5.107,
+        "fastest": 1.985,
+        "spread": 0.415
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 38,
-      "executable_bytes": 17376,
+      "executable_bytes": 17720,
       "wasm_bytes": 148,
       "outputs_verified": 2
     }
@@ -398,30 +426,30 @@ export const modules = [
     "example": "import { percentOf } from \"percent\"\n\nconst meal = 80\nconst tip = percentOf(meal, 20)\nprint(\"Tip\", tip)\nprint(\"Total\", meal + tip)\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 254.763,
-        "fastest": 184.513,
-        "spread": 0.166
+        "median": 227.636,
+        "fastest": 173.019,
+        "spread": 0.171
       },
       "build_ms": {
-        "median": 507.84,
-        "fastest": 450.679,
-        "spread": 0.057
+        "median": 475.071,
+        "fastest": 377.363,
+        "spread": 0.135
       },
       "run_ms": {
-        "median": 3.898,
-        "fastest": 2.471,
-        "spread": 0.296
+        "median": 3.55,
+        "fastest": 2.193,
+        "spread": 0.144
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 33,
-      "executable_bytes": 16592,
+      "executable_bytes": 16936,
       "wasm_bytes": 125,
       "outputs_verified": 2
     }
@@ -444,30 +472,30 @@ export const modules = [
     "example": "import { mean, nextMean, weightedMean } from \"stats\"\n\nconst average = mean(240, 3)\nprint(\"New average\", nextMean(average, 3, 100))\nprint(\"Final grade\", weightedMean(80, 3, 100, 1))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 226.638,
-        "fastest": 194.245,
-        "spread": 0.128
+        "median": 225.728,
+        "fastest": 171.94,
+        "spread": 0.17
       },
       "build_ms": {
-        "median": 520.801,
-        "fastest": 445.013,
-        "spread": 0.081
+        "median": 489.61,
+        "fastest": 409.363,
+        "spread": 0.145
       },
       "run_ms": {
-        "median": 2.939,
-        "fastest": 2.009,
-        "spread": 0.294
+        "median": 4.341,
+        "fastest": 1.826,
+        "spread": 0.537
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 47,
-      "executable_bytes": 16592,
+      "executable_bytes": 16936,
       "wasm_bytes": 242,
       "outputs_verified": 2
     }
@@ -492,30 +520,30 @@ export const modules = [
     "example": "import { words, characters, lineBreaks } from \"text\"\n\nconst note = await readText()\nprint(\"Words\", words(note))\nprint(\"Characters\", characters(note))\nprint(\"Line breaks\", lineBreaks(note))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 283.049,
-        "fastest": 190.813,
-        "spread": 0.252
+        "median": 239.325,
+        "fastest": 173.955,
+        "spread": 0.163
       },
       "build_ms": {
-        "median": 845.826,
-        "fastest": 703.342,
-        "spread": 0.055
+        "median": 766.339,
+        "fastest": 670.825,
+        "spread": 0.118
       },
       "run_ms": {
-        "median": 4.123,
-        "fastest": 2.539,
-        "spread": 0.276
+        "median": 4.472,
+        "fastest": 2.009,
+        "spread": 0.335
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 44,
-      "executable_bytes": 21472,
+      "executable_bytes": 21816,
       "wasm_bytes": 271,
       "outputs_verified": 3
     }
@@ -539,30 +567,30 @@ export const modules = [
     "example": "import { minutes, seconds, toSeconds } from \"time\"\n\nconst timeout = minutes(2) + seconds(30)\nprint(\"Timeout in ms\", timeout)\nprint(\"Seconds\", toSeconds(timeout))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 262.99,
-        "fastest": 160.318,
-        "spread": 0.12
+        "median": 221.713,
+        "fastest": 171.219,
+        "spread": 0.092
       },
       "build_ms": {
-        "median": 542.298,
-        "fastest": 455.032,
-        "spread": 0.145
+        "median": 507.924,
+        "fastest": 403.252,
+        "spread": 0.185
       },
       "run_ms": {
-        "median": 2.881,
-        "fastest": 2.232,
-        "spread": 0.2
+        "median": 4.643,
+        "fastest": 2.487,
+        "spread": 0.417
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 37,
-      "executable_bytes": 16592,
+      "executable_bytes": 16936,
       "wasm_bytes": 154,
       "outputs_verified": 2
     }
@@ -855,31 +883,31 @@ export const modules = [
     "source": "// Tavi 0.2.7 adds HTML element calls such as form(label(\"Name\", input({name: \"name\"}))).\n// Run tavi new form for a complete multi-field app.\n// Use screen(title, subtitle), textInput(label), metric(label, value),\n// progressBar(label, value, maximum), sampleButton(label, text) and\n// clearButton(label) at the top level. The host renders the controls.\nfunction percentUsed(value: number, maximum: number): number {\n  return value / maximum * 100\n}\n",
     "example": "import { screen, textInput, metric, progressBar, sampleButton, clearButton } from \"ui\"\n\nscreen(\"Draft\", \"A quiet place to write. Everything stays on this device.\")\nconst text = await textInput(\"Your draft\")\nsampleButton(\"Try a sample\", \"A short walk before breakfast always helps me find the first sentence.\")\nclearButton(\"Clear\")\n\nmetric(\"Words\", text.words())\nmetric(\"Characters\", text.length)\nmetric(\"UTF-8 bytes\", text.bytes().length)\nprogressBar(\"200 character goal\", text.length, 200)\n",
     "benchmark": {
-      "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "version": "0.2.0",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 244.495,
-        "fastest": 201.654,
-        "spread": 0.114
+        "median": 219.289,
+        "fastest": 185.315,
+        "spread": 0.152
       },
       "build_ms": {
-        "median": 806.312,
-        "fastest": 724.905,
-        "spread": 0.048
+        "median": 704.964,
+        "fastest": 584.735,
+        "spread": 0.063
       },
       "run_ms": {
-        "median": 3.656,
-        "fastest": 2.377,
-        "spread": 0.296
+        "median": 2.988,
+        "fastest": 1.981,
+        "spread": 0.311
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 80,
-      "executable_bytes": 21712,
+      "executable_bytes": 22064,
       "wasm_bytes": 324,
       "outputs_verified": 4
     }
@@ -903,30 +931,30 @@ export const modules = [
     "example": "import { fahrenheit, kilometers } from \"units\"\n\nprint(\"Degrees F\", fahrenheit(20))\nprint(\"Kilometers\", kilometers(5))\n",
     "benchmark": {
       "version": "0.1.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 258.353,
-        "fastest": 195.176,
-        "spread": 0.133
+        "median": 218.736,
+        "fastest": 190.151,
+        "spread": 0.111
       },
       "build_ms": {
-        "median": 537.563,
-        "fastest": 417.565,
-        "spread": 0.125
+        "median": 459.521,
+        "fastest": 405.716,
+        "spread": 0.089
       },
       "run_ms": {
-        "median": 3.245,
-        "fastest": 2.223,
-        "spread": 0.259
+        "median": 4.602,
+        "fastest": 2.002,
+        "spread": 0.291
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 26,
-      "executable_bytes": 16592,
+      "executable_bytes": 16936,
       "wasm_bytes": 165,
       "outputs_verified": 2
     }
@@ -950,30 +978,30 @@ export const modules = [
     "example": "import { passCents, usdcUnits, passMinutes } from \"x402-gateway\"\n\nconst days = 7\nconst total = passCents(100, days)\nprint(\"Cents\", total)\nprint(\"USDC units\", usdcUnits(total))\nprint(\"Minutes\", passMinutes(days))\n",
     "benchmark": {
       "version": "0.22.0",
-      "tavi": "Tavi 0.2.6",
+      "tavi": "Tavi 0.2.8",
       "measured": "2026-12-17",
       "cpu": "QEMU Virtual CPU version 2.5+",
       "cpus": 16,
-      "load": 45.3,
+      "load": 26.8,
       "rounds": 10,
       "check_ms": {
-        "median": 242.934,
-        "fastest": 194.439,
-        "spread": 0.073
+        "median": 210.237,
+        "fastest": 187.071,
+        "spread": 0.077
       },
       "build_ms": {
-        "median": 538.943,
-        "fastest": 467.763,
-        "spread": 0.071
+        "median": 447.414,
+        "fastest": 374.02,
+        "spread": 0.136
       },
       "run_ms": {
-        "median": 4.851,
-        "fastest": 2.144,
-        "spread": 0.519
+        "median": 4.379,
+        "fastest": 2.125,
+        "spread": 0.177
       },
-      "floor_ms": 1.751,
+      "floor_ms": 2.001,
       "tokens": 47,
-      "executable_bytes": 16592,
+      "executable_bytes": 16936,
       "wasm_bytes": 143,
       "outputs_verified": 3
     }

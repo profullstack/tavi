@@ -134,7 +134,7 @@ function showBenchmark(m){
   const head=child(dialog,'div','','row')
   child(head,'h2',m.name+' benchmark').id='bench-title'
   child(head,'small','v'+b.version)
-  child(dialog,'p','Measured through the package example. '+b.outputs_verified+' printed values matched before timing.')
+  child(dialog,'p','Measured through the package example. '+(b.outputs_verified?b.outputs_verified+' printed values matched before timing.':'It draws its output, so it ran successfully before timing.'))
   const table=child(dialog,'table')
   const top=child(child(table,'thead'),'tr')
   for(const text of ['Step','Median','Fastest','Spread'])child(top,'th',text)

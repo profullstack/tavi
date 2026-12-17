@@ -15,7 +15,7 @@ function benchmark(name, version) {
   if (b.version !== version) throw Error('Module ' + name + ' ' + version + ' has a benchmark for ' + b.version + fix)
   for (const key of ['check_ms', 'build_ms', 'run_ms'])
     if (!(b[key]?.median > 0 && b[key].fastest > 0)) throw Error('Module ' + name + ' has an incomplete benchmark' + fix)
-  if (!(b.executable_bytes > 0 && b.outputs_verified > 0 && b.rounds > 0 && b.measured)) throw Error('Module ' + name + ' has an incomplete benchmark' + fix)
+  if (!(b.executable_bytes > 0 && b.outputs_verified >= 0 && b.rounds > 0 && b.measured)) throw Error('Module ' + name + ' has an incomplete benchmark' + fix)
   return b
 }
 const catalog = readdirSync('modules',{withFileTypes:true}).filter(e=>e.isDirectory()).map(({name})=>{

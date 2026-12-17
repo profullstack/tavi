@@ -127,6 +127,8 @@ The git, ci, hosting, apps, storage and job subcommands forward arguments to the
 
 ### Deploy and build on c0mpute
 
+Tavi 0.2.9 adds `tavi deploy`, builds on c0mpute CI, `tavi publish`, the browser extension and watch starters, and a required benchmark for every module.
+
 ~~~sh
 tavi deploy --dry-run
 tavi deploy main.tavi --name my-app --domain app.example.org
