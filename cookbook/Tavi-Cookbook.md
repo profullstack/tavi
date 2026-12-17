@@ -7207,6 +7207,84 @@ Keep the shared program and the platform shells under version control. Sync repl
 
 [Online reference](https://tavi.pit.world/docs#sync)
 
+### Read a whole Tavi screen
+
+Here is the complete Draft starter. Open packages/shared/main.tavi in a fresh app, or save this listing as main.tavi in an empty folder.
+
+```tavi
+import { screen, textInput, metric, progressBar,
+  sampleButton, clearButton } from "ui"
+
+screen("Draft",
+  "A quiet place to write. Everything stays on this device.")
+const text = await textInput("Your draft")
+sampleButton("Try a sample",
+  "A short walk before breakfast always helps me find the first sentence.")
+clearButton("Clear")
+
+metric("Words", text.words())
+metric("Characters", text.length)
+metric("UTF-8 bytes", text.bytes().length)
+progressBar("200 character goal", text.length, 200)
+```
+
+#### Follow one edit
+
+The screen call sets the title and optional subtitle. Bind textInput once with await. Type Hello Tavi and each metric reads the same text. You get two words, ten Unicode code points and ten UTF-8 bytes. The bar divides ten by 200 and displays 5%.
+
+Try a sample replaces the text with the supplied sentence. Clear replaces it with an empty string. Both actions update every result. You can use either button or both, once each.
+
+#### Run the sample from a terminal
+
+```sh
+tavi run main.tavi -- Hello Tavi
+tavi run main.tavi -- --sample
+```
+
+The second command passes --sample to the program. Expect 12 words, 70 characters, 70 bytes and 35 for the percentage. Clear is a graphical action.
+
+[Online reference](https://tavi.pit.world/docs#ui)
+
+### Turn a draft into a headline
+
+Save this eight-word counter as goal.tavi.
+
+```tavi
+import { screen, textInput, sampleButton, clearButton } from "ui"
+import { metric, progressBar, percentUsed } from "ui"
+screen("Headline")
+const title = await textInput("Your headline")
+sampleButton("Try a title", "Hello Tavi")
+clearButton("Clear")
+const words = title.words()
+metric("Words remaining", 8 - words)
+metric("Goal percent", percentUsed(words, 8))
+progressBar("Word goal", words, 8)
+```
+
+```sh
+tavi run goal.tavi -- --sample
+```
+
+```text
+Words remaining: 6
+Goal percent: 25
+Word goal: 25
+```
+
+#### Pick the output you need
+
+metric shows text or a number. percentUsed accepts a computed, nonzero maximum. progressBar needs a positive number literal. Put labels in double quotes.
+
+```sh
+tavi web goal.tavi &&
+tavi -m http-server 0 -d out/web
+```
+
+Type nine words. The count drops to −1 and the label reaches 112.5%. The goal does not limit typing. For custom events or navigation, edit the platform shells.
+
+[Online reference](https://tavi.pit.world/docs#ui-controls)
+
 ### Build the CLI and desktop apps
 
 Start at the root of the full app kit. Sync after each change to the Tavi program. A C11 compiler builds the native command. Once built, the executable runs without Node.js or Tavi on a compatible system.

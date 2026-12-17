@@ -393,6 +393,11 @@ starter kit</a></li>
 <li><a href="#change-one-screen-everywhere"
 id="toc-change-one-screen-everywhere">Change one screen
 everywhere</a></li>
+<li><a href="#read-a-whole-tavi-screen"
+id="toc-read-a-whole-tavi-screen">Read a whole Tavi screen</a></li>
+<li><a href="#turn-a-draft-into-a-headline"
+id="toc-turn-a-draft-into-a-headline">Turn a draft into a
+headline</a></li>
 <li><a href="#build-the-cli-and-desktop-apps"
 id="toc-build-the-cli-and-desktop-apps">Build the CLI and desktop
 apps</a></li>
@@ -4411,6 +4416,66 @@ preserves the hand-edited interface shells. Run sync again after
 changing PWA HTML, JavaScript or icons so the offline cache gets a new
 version.</p>
 <p><a href="https://tavi.pit.world/docs#sync">Online reference</a></p>
+<h3 id="read-a-whole-tavi-screen">Read a whole Tavi screen</h3>
+<p>Here is the complete Draft starter. Open packages/shared/main.tavi in
+a fresh app, or save this listing as main.tavi in an empty folder.</p>
+<pre class="tavi"><code>import { screen, textInput, metric, progressBar,
+  sampleButton, clearButton } from &quot;ui&quot;
+
+screen(&quot;Draft&quot;,
+  &quot;A quiet place to write. Everything stays on this device.&quot;)
+const text = await textInput(&quot;Your draft&quot;)
+sampleButton(&quot;Try a sample&quot;,
+  &quot;A short walk before breakfast always helps me find the first sentence.&quot;)
+clearButton(&quot;Clear&quot;)
+
+metric(&quot;Words&quot;, text.words())
+metric(&quot;Characters&quot;, text.length)
+metric(&quot;UTF-8 bytes&quot;, text.bytes().length)
+progressBar(&quot;200 character goal&quot;, text.length, 200)</code></pre>
+<h4 id="follow-one-edit">Follow one edit</h4>
+<p>The screen call sets the title and optional subtitle. Bind textInput
+once with await. Type Hello Tavi and each metric reads the same text.
+You get two words, ten Unicode code points and ten UTF-8 bytes. The bar
+divides ten by 200 and displays 5%.</p>
+<p>Try a sample replaces the text with the supplied sentence. Clear
+replaces it with an empty string. Both actions update every result. You
+can use either button or both, once each.</p>
+<h4 id="run-the-sample-from-a-terminal">Run the sample from a
+terminal</h4>
+<pre class="sh"><code>tavi run main.tavi -- Hello Tavi
+tavi run main.tavi -- --sample</code></pre>
+<p>The second command passes --sample to the program. Expect 12 words,
+70 characters, 70 bytes and 35 for the percentage. Clear is a graphical
+action.</p>
+<p><a href="https://tavi.pit.world/docs#ui">Online reference</a></p>
+<h3 id="turn-a-draft-into-a-headline">Turn a draft into a headline</h3>
+<p>Save this eight-word counter as goal.tavi.</p>
+<pre class="tavi"><code>import { screen, textInput, sampleButton, clearButton } from &quot;ui&quot;
+import { metric, progressBar, percentUsed } from &quot;ui&quot;
+screen(&quot;Headline&quot;)
+const title = await textInput(&quot;Your headline&quot;)
+sampleButton(&quot;Try a title&quot;, &quot;Hello Tavi&quot;)
+clearButton(&quot;Clear&quot;)
+const words = title.words()
+metric(&quot;Words remaining&quot;, 8 - words)
+metric(&quot;Goal percent&quot;, percentUsed(words, 8))
+progressBar(&quot;Word goal&quot;, words, 8)</code></pre>
+<pre class="sh"><code>tavi run goal.tavi -- --sample</code></pre>
+<pre class="text"><code>Words remaining: 6
+Goal percent: 25
+Word goal: 25</code></pre>
+<h4 id="pick-the-output-you-need">Pick the output you need</h4>
+<p>metric shows text or a number. percentUsed accepts a computed,
+nonzero maximum. progressBar needs a positive number literal. Put labels
+in double quotes.</p>
+<pre class="sh"><code>tavi web goal.tavi &amp;&amp;
+tavi -m http-server 0 -d out/web</code></pre>
+<p>Type nine words. The count drops to −1 and the label reaches 112.5%.
+The goal does not limit typing. For custom events or navigation, edit
+the platform shells.</p>
+<p><a href="https://tavi.pit.world/docs#ui-controls">Online
+reference</a></p>
 <h3 id="build-the-cli-and-desktop-apps">Build the CLI and desktop
 apps</h3>
 <p>Start at the root of the full app kit. Sync after each change to the

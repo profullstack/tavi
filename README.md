@@ -48,6 +48,8 @@ Open the printed URL. Edit packages/shared/main.tavi and run tavi sync. The gene
 
 ### UI library
 
+[Try Draft next to its source](https://tavi.pit.world/lib#ui) or [look up each UI control](https://tavi.pit.world/docs#ui-controls). Type Hello Tavi to see 2 words and 5% progress. In the app starter, run `tavi run packages/shared/main.tavi -- --sample` to use the sample button from a terminal.
+
 Use tavi install ui to pin the library in an existing project. The first release supports one text field, two preset actions, metrics and percentage bars. The native shells use SwiftUI on iOS and macOS, Android views and GTK 3 on Linux. The browser runs WebAssembly. The CLI reads arguments or stdin and supports --sample. No shared navigation or custom event handlers yet.
 
 ~~~js

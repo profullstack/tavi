@@ -8,6 +8,110 @@ function child(parent,tag,text='',className=''){
   parent.append(e)
   return e
 }
+// Generate both sides of the example from the same program as tavi new app.
+function uiGuide(card,m){
+  const pair=child(card,'div','','ui-pair')
+  const code=child(pair,'div','','ui-code')
+  const header=child(code,'div','','row')
+  child(header,'span','main.tavi')
+  const copy=child(header,'button','Copy code')
+  const source=child(code,'pre')
+  const raw=m.example.trim()
+  for(const part of raw.split(/("(?:[^"\\]|\\.)*"|\b(?:import|from|await|const)\b|\b\d+\b)/g)){
+    if(!part)continue
+    if(/^"/.test(part))child(source,'span',part,'string')
+    else if(/^(import|from|await|const|\d+)$/.test(part))child(source,'span',part,'keyword')
+    else source.append(part)
+  }
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(raw+'\n')
+      copy.textContent='Copied'
+    }catch{
+      const range=document.createRange()
+      range.selectNodeContents(source)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      copy.textContent='Selected'
+    }
+    setTimeout(()=>copy.textContent='Copy code',1700)
+  }
+  const panel=child(pair,'div','','ui-preview')
+  child(panel,'div','Live preview','kicker')
+  renderDraft(panel,m).catch(()=>{
+    panel.replaceChildren()
+    child(panel,'p','The preview needs WebAssembly. You can still copy the code or run it locally.')
+    child(panel,'a','Open Draft').href='/starter/'
+  })
+  const links=child(card,'div','','actions')
+  child(links,'a','Edit in Playground','primary').href='/playground?package=ui'
+  child(links,'a','Download main.tavi').href='/examples/ui.tavi'
+  links.lastChild.download='main.tavi'
+  child(links,'a','UI reference').href='/docs#ui-controls'
+  child(links,'a','Open Draft').href='/starter/'
+  const steps=child(card,'div','','ui-steps')
+  const explain=child(steps,'div')
+  child(explain,'h3','How the screen works')
+  child(explain,'p','screen sets the heading. textInput reads one field. Each edit recalculates the metrics and progress bar. Try a sample fills the field and Clear empties it.')
+  child(explain,'p','Type Hello Tavi for 2 words, 10 characters and 5% of the goal. Change 200 to 100 in the code to double the percentage. Update the label too.')
+  const run=child(steps,'div')
+  child(run,'h3','Run the starter')
+  child(run,'pre','tavi new app my-app\ncd my-app\ntavi -m http-server 0 --directory apps/pwa')
+  child(run,'p','Open the printed URL. Stop with Ctrl+C. Edit packages/shared/main.tavi and run tavi sync to refresh all five targets.')
+  const details=child(card,'details')
+  child(details,'summary','Run main.tavi on its own')
+  child(details,'p','Save the download as main.tavi. A native run requires a C11 compiler. The CLI prints 5 for 5%.')
+  child(details,'pre','tavi run main.tavi -- Hello Tavi\ntavi run main.tavi -- --sample\ntavi web main.tavi &&\ntavi -m http-server 0 -d out/web')
+  child(details,'p','The six controls are built into Tavi. The module source also defines percentUsed(value, maximum) for calculating a number without a bar.')
+  child(details,'a','View the helper source').href='/modules/ui.tavi'
+}
+async function renderDraft(panel,m){
+  const [{compile},{wasm}]=await Promise.all([import('./compiler.mjs'),import('./wasm.mjs')])
+  const ir=compile(m.example),ui=ir.ui
+  const {instance:{exports:app}}=await WebAssembly.instantiate(wasm(ir))
+  child(panel,'h3',ui.screen)
+  child(panel,'p',ui.subtitle)
+  child(panel,'label',ui.input).htmlFor='draft-text'
+  const input=child(panel,'textarea')
+  input.id='draft-text'
+  input.rows=2
+  input.value=m.input
+  const actions=child(panel,'div','','actions')
+  const sample=child(actions,'button',ui.sampleButton)
+  const clear=child(actions,'button',ui.clearButton)
+  const metrics=child(panel,'div','','ui-metrics')
+  metrics.setAttribute('aria-live','polite')
+  const fields=ir.outputs.map(o=>{
+    const block=child(metrics,'div')
+    child(block,'span',o.label)
+    const number=child(block,'strong')
+    let bar
+    if(o.widget==='bar'){
+      block.className='ui-goal'
+      bar=child(block,'progress')
+      bar.max=100
+      bar.setAttribute('aria-label',o.label)
+    }
+    return {bar,number}
+  })
+  function update(){
+    const data=new TextEncoder().encode(input.value)
+    const extra=1024+data.byteLength-app.memory.buffer.byteLength
+    if(extra>0)app.memory.grow(Math.ceil(extra/65536))
+    new Uint8Array(app.memory.buffer,1024,data.length).set(data)
+    app.evaluate(data.length)
+    const values=new Float64Array(app.memory.buffer,0,fields.length)
+    fields.forEach(({bar,number},i)=>{
+      number.textContent=values[i].toLocaleString(undefined,{maximumFractionDigits:2})+(bar?'%':'')
+      if(bar)bar.value=values[i]
+    })
+  }
+  function replace(text){input.value=text;update();input.focus()}
+  sample.onclick=()=>replace(ui.sample)
+  clear.onclick=()=>replace('')
+  input.oninput=update
+  update()
+}
 for(const m of modules){
   const card=child($('catalog'),'article')
   card.id=m.name
@@ -17,23 +121,25 @@ for(const m of modules){
   child(card,'p',m.description)
   const tags=child(card,'div','','exports')
   for(const f of m.exports)child(tags,'code',f)
-  const details=child(card,'details')
-  child(details,'summary','Example and source')
-  child(details,'pre',m.example.trim())
-  child(details,'pre',m.source.trim())
-  child(details,'a','View .tavi source').href='/modules/'+m.name+'.tavi'
+  if(m.name==='ui')uiGuide(card,m)
+  else{
+    const details=child(card,'details')
+    child(details,'summary','Example and source')
+    child(details,'pre',m.example.trim())
+    child(details,'pre',m.source.trim())
+    child(details,'a','View .tavi source').href='/modules/'+m.name+'.tavi'
+  }
   if(m.name==='cli'||m.name==='mcp'){
     const guide=child(card,'details')
     child(guide,'summary','Create a starter project')
     child(guide,'pre',m.name==='cli'?'tavi new cli my-cli\ntavi run my-cli/main.tavi -- Hello Tavi\ntavi build my-cli/main.tavi':'tavi new mcp my-tools\ntavi mcp my-tools/main.tavi --list\ntavi mcp my-tools/main.tavi --call count_words --input "Hello Tavi"')
     child(guide,'p',m.name==='cli'?'Run the compiled program with ./out/app --help.':'Your generated mcp.json contains the local stdio client configuration.')
   }
-  if(m.name==='c0mpute'||m.name==='ui'){
+  if(m.name==='c0mpute'){
     const guide=child(card,'details')
-    const cloud=m.name==='c0mpute'
-    child(guide,'summary',cloud?'Read the network from Tavi':'Create a shared screen')
-    child(guide,'pre',cloud?'tavi new c0mpute fleet\ncd fleet\ntavi -m c0mpute nodes --run main.tavi':'tavi new app my-app\ncd my-app\ntavi sync\ntavi -m http-server 0 --directory apps/pwa')
-    child(guide,'p',cloud?'Try --from sample.json before --run for offline data. Public reads use curl. Account commands use your installed c0mpute CLI and may incur charges.':'Run one input, sample and clear actions, live metrics and progress bars. Edit packages/shared/main.tavi and run tavi sync to refresh generated files.')
+    child(guide,'summary','Read the network from Tavi')
+    child(guide,'pre','tavi new c0mpute fleet\ncd fleet\ntavi -m c0mpute nodes --run main.tavi')
+    child(guide,'p','Try --from sample.json before --run for offline data. Public reads use curl. Account commands use your installed c0mpute CLI and may incur charges.')
     child(guide,'a','Browse starter kits').href='#starters'
   }
   if(m.name==='ui'||m.name==='c0mpute')child(card,'p','Requires Tavi 0.2.4+. If your CLI cannot find this package, run tavi upgrade.')
@@ -76,7 +182,8 @@ for(const m of modules){
       selection.addRange(range)
     }
   }
-  child(actions,'a','Try in Playground','primary').href='/playground?package='+m.name
+  if(m.name==='ui')child(actions,'a','Download all five projects').href='/starters/app.zip'
+  else child(actions,'a','Try in Playground','primary').href='/playground?package='+m.name
   rows.push({card,text:[m.name,m.description,...m.exports].join(' ').toLowerCase()})
 }
 function filter(){

@@ -118,13 +118,44 @@ tavi run packages/shared/main.tavi -- Hello Tavi</pre>
 
 <section id="ui">
 <h2>Tavi UI</h2>
-<p><a href="/lib#ui">The ui module</a> shares one text field, two preset actions, live metrics and progress bars. It ships with Tavi 0.2.4 and newer. Pin it with <code>tavi install ui</code> inside a project.</p>
+<p><a href="/lib#ui">See the code beside a live preview</a> or <a href="/playground?package=ui">edit it in the Playground</a>. This is the entire shared program in <code>packages/shared/main.tavi</code> when you run <code>tavi new app my-app</code>. The bundled <code>ui</code> module requires Tavi 0.2.4 or newer. Use <code>tavi install ui</code> to pin its version.</p>
 <!--example:ui-->
-<p><a href="/starter/">Try Draft</a> or <a href="/playground?package=ui">edit the example in the playground</a>. Save the code above as <code>main2.tavi</code> to build it outside the monorepo.</p>
-<pre data-label="From the folder containing main2.tavi">tavi build ./main2.tavi &amp;&amp; ./out/app --sample
-tavi web ./main2.tavi &amp;&amp;
+<p>Each edit to <strong>Your draft</strong> updates the four results. Type <strong>Hello Tavi</strong> for 2 words, 10 characters, 10 UTF-8 bytes and 5% of the 200-character goal. Tap <strong>Try a sample</strong> for 12 words and 35%. Tap <strong>Clear</strong> to reset the counts.</p>
+<h3 id="ui-controls">UI controls and functions</h3>
+<p>Import the names you use from <code>"ui"</code>. Write the controls at the top level. Use double-quoted strings for labels and sample text. The platform provides the layout.</p>
+<dl>
+<dt><code>screen(title, subtitle)</code></dt><dd>Set the window or page title and an optional subtitle. Use once per screen. You can omit the subtitle, as in <code>screen("Notes")</code>.</dd>
+<dt><code>textInput(label)</code></dt><dd>Bind one text field with <code>const text = await textInput("Draft")</code>. Reuse the same string in every calculation. In the CLI this reads arguments, a pipe or a prompt.</dd>
+<dt><code>sampleButton(label, text)</code></dt><dd>Replace the field with a fixed example and recalculate. The compiled CLI accepts <code>--sample</code>.</dd>
+<dt><code>clearButton(label)</code></dt><dd>Empty the field and recalculate. Both buttons need a text input. You can use either or both, once each.</dd>
+<dt><code>metric(label, value)</code></dt><dd>Show text or a number. Repeat for each result. For <strong>café 🌍</strong>, <code>text.length</code> counts 6 Unicode code points and <code>text.bytes().length</code> counts 10 bytes.</dd>
+<dt><code>progressBar(label, value, maximum)</code></dt><dd>Show the percentage of a goal. Supply a positive number literal such as <code>200</code> for the maximum. The browser caps the bar at full but still shows percentages over 100. The CLI prints a number.</dd>
+<dt><code>percentUsed(value, maximum)</code></dt><dd>Return a number without drawing a bar. Use a nonzero maximum. This helper can take a computed goal.</dd>
+</dl>
+<h3 id="ui-customize">Change the goal to eight words</h3>
+<p>Here is a smaller screen. Enter <strong>Hello Tavi</strong> to get 25% and 6 words remaining. The two calculations share the same input. Change the button text or the sample and run it again.</p>
+<pre data-label="goal.tavi">import { screen, textInput, sampleButton, clearButton } from "ui"
+import { metric, progressBar, percentUsed } from "ui"
+
+screen("Headline")
+const title = await textInput("Your headline")
+sampleButton("Try a title", "Hello Tavi")
+clearButton("Clear")
+
+const words = title.words()
+metric("Words remaining", 8 - words)
+metric("Goal percent", percentUsed(words, 8))
+progressBar("Word goal", words, 8)</pre>
+<p>After eight words the remaining count goes negative. The goal gives feedback and does not limit typing. The current module supports one screen and one input. For custom events, layout or navigation, edit the platform shells and keep the shared calculations in Tavi.</p>
+<h3 id="ui-run">Run a standalone screen</h3>
+<p><a href="/examples/ui.tavi" download="main2.tavi">Download the full Draft example</a> or save the first listing as <code>main2.tavi</code>. Run these commands in that folder. For the headline screen, substitute <code>goal.tavi</code>.</p>
+<pre data-label="Terminal · requires a C11 compiler">tavi run main2.tavi -- Hello Tavi
+tavi run main2.tavi -- --sample
+tavi build main2.tavi &amp;&amp; ./out/app --sample</pre>
+<p>The first <code>--</code> passes the rest of the arguments to your program. A compiled binary accepts <code>--sample</code> directly.</p>
+<pre data-label="Browser · open the printed URL">tavi web main2.tavi &amp;&amp;
 tavi -m http-server 0 -d out/web</pre>
-<p>The CLI prints the percentage as a number. Graphical controls update as you type. The bar takes a positive literal maximum. Custom event handlers and navigation between screens are not supported yet.</p>
+<p>Using the app starter instead? <a href="#sync">Run tavi sync</a> after editing the shared file, then serve <code>apps/pwa</code>. See <a href="#platforms">platform builds</a> or <a href="#unknown-package">fix Unknown package ui</a>.</p>
 </section>
 
 <section id="platforms">
@@ -299,7 +330,7 @@ tavi -m http-server 0 -d out/web --x402-preview</pre>
 cd tavi
 ./tavi test</pre>
 <p><a href="/tavi.zip" download>Source ZIP</a> · <a href="/tavi.bundle" download>Git bundle</a> · <a href="/SHA256SUMS">Release checksums</a></p>
-<p><a href="/#book">Get the Tavi Cookbook</a> in PDF, EPUB, HTML or Markdown, or download the ZIP with the example files. The website asks for an email address. The repository also includes all formats and 240 runnable examples under <code>cookbook/</code>. The fourth edition covers HQTUI (p. 201), shared UI for five targets (p. 217) and tools and integrations (p. 233). The field guide starts on page 249 and covers starter kits, automatic ports, IPv6, proxying, live stats, MCP, c0mpute, x402, benchmarks and troubleshooting.</p>
+<p><a href="/#book">Get the Tavi Cookbook</a> in PDF, EPUB, HTML or Markdown, or download the ZIP with the example files. The website asks for an email address. The repository also includes all formats and 240 runnable examples under <code>cookbook/</code>. The fourth edition covers HQTUI (p. 201), shared UI for five targets (p. 217) and tools and integrations (p. 233). The Draft walkthrough and headline example are on pages 252–253. The field guide starts on page 249 and covers starter kits, automatic ports, IPv6, proxying, live stats, MCP, c0mpute, x402, benchmarks and troubleshooting.</p>
 <pre data-label="From the repository root">./tavi run cookbook/recipes/99a.tavi --input "Hello Tavi"</pre>
 </section>
 <footer><a href="#top">Back to top ↑</a><a href="/playground">Open playground ↗</a></footer>
