@@ -8,11 +8,7 @@ For a local MCP server, run ./tavi mcp. In Claude Code, register the clone once 
 claude mcp add --transport stdio --scope user tavi -- "$PWD/tavi" mcp
 ```
 
-For remote check and run tools, use the following command. Send only code suitable for a remote server.
-
-```sh
-claude mcp add --transport http --scope user tavi-web https://tavi.pit.world/mcp
-```
+For a single-command setup, use curl -fsSL https://tavi.pit.world/claude.sh | sh. It installs tavi-next and registers the local server at user scope. Other MCP clients can launch $HOME/.local/bin/tavi-next with the argument mcp. The ChatGPT plugin uses its own managed authentication.
 
 ## Move a release between machines
 

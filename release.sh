@@ -21,6 +21,7 @@ git bundle verify "$dest/tavi.bundle"
  cd "$stage/tavi"
  node test.mjs
  node scripts/docs.mjs "$dest"
+ cp AGENTS.md scripts/claude.sh scripts/handoff.sh scripts/agent-release.sh "$dest/"
  mkdir -p "$dest/examples"
  cp modules/stl/example.tavi "$dest/examples/stl.tavi"
  cp modules/ui/example.tavi "$dest/examples/ui.tavi"

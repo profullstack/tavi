@@ -9,7 +9,9 @@ install_tavi() (
   done
   node -e 'const [major,minor]=process.versions.node.split(".").map(Number);if(major<22||(major===22&&minor<18)){console.error("Tavi needs Node.js 22.18 or newer.");process.exit(1)}'
   sha='__TAVI_SHA256__'
-  base="$HOME/.local/share/tavi"
+  command_name=tavi
+  channel=
+  base="$HOME/.local/share/$command_name"
   bin="$HOME/.local/bin"
   dest="$base/$sha"
   mkdir -p "$base" "$bin"
@@ -19,7 +21,7 @@ install_tavi() (
   if [ ! -d "$dest" ]; then
     echo 'Downloading Tavi…'
     curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
-      "https://tavi.pit.world/tavi-cli.tar.gz?v=$sha" -o "$stage/cli.tar.gz"
+      "https://tavi.pit.world/${channel}tavi-cli.tar.gz?v=$sha" -o "$stage/cli.tar.gz"
     node -e '
       const fs=require("node:fs"), crypto=require("node:crypto")
       const actual=crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("hex")
@@ -53,13 +55,13 @@ install_tavi() (
         process.exit(1)
       }
     }
-  ' "$dest" "$bin/tavi"
+  ' "$dest" "$bin/$command_name"
   "$dest/tavi" --version
   "$dest/tavi" demo
   node -e '
     const fs=require("node:fs"),path=require("node:path")
-    const [base,bin,dest]=process.argv.slice(1)
-    const target=path.join(bin,"tavi"),link=path.join(dest,"tavi")
+    const [base,bin,dest,commandName]=process.argv.slice(1)
+    const target=path.join(bin,commandName),link=path.join(dest,"tavi")
     const old=fs.lstatSync(target,{throwIfNoEntry:false})
     if(old){
       const prev=old.isSymbolicLink()?fs.readlinkSync(target):""
@@ -71,10 +73,10 @@ install_tavi() (
       fs.symlinkSync(link,tmp)
       try{fs.renameSync(tmp,target)}finally{fs.rmSync(tmp,{force:true})}
     }else fs.symlinkSync(link,target)
-  ' "$base" "$bin" "$dest"
-  echo "Installed $bin/tavi"
-  if [ "$(command -v tavi || true)" != "$bin/tavi" ]; then
-    echo 'To use tavi in this shell, run:'
+  ' "$base" "$bin" "$dest" "$command_name"
+  echo "Installed $bin/$command_name"
+  if [ "$(command -v "$command_name" || true)" != "$bin/$command_name" ]; then
+    echo "To use $command_name in this shell, run:"
     echo 'export PATH="$HOME/.local/bin:$PATH"'
   fi
 )
