@@ -1,0 +1,5 @@
+// Compiler-backed operations are listed in package.json.
+// Import them from "stl" or use methods on numeric arrays.
+function average(values: number[]): number {
+  return values.mean()
+}

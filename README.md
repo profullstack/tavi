@@ -46,6 +46,19 @@ tavi -m http-server 0 --directory apps/pwa
 
 Open the printed URL. Edit packages/shared/main.tavi and run tavi sync. The generated README includes native build and signing instructions. Each project includes the shared source and generated code. Sync preserves the platform UI shells. Use tavi new --list for individual starters. The command tavi install starter app my-app also creates the monorepo.
 
+### STL preview and coding agents
+
+[Try the standard library](https://tavi.pit.world/playground?package=stl) · [Reference](https://tavi.pit.world/docs#stl) · [Build and release with Claude Code or a shell](AGENTS.md)
+
+```tavi
+import { uniq, sortBy } from "stl"
+const prices: number[] = [8, 15, 8, 20, 5]
+print("Second lowest", sortBy(uniq(prices))[1])
+print("Large sales", prices.filter(x => x >= 10).sum())
+```
+
+Use numeric arrays of up to 128 slots. Helpers are immutable. Record keys and array bounds are static. Use reductions for dynamic selections. The catalog lists the supported Lodash-style operations.
+
 ### Native charts in Tavi 0.2.8
 
 [Live report](https://tavi.pit.world/charts/) · [Playground](https://tavi.pit.world/playground?package=charts) · [Reference](https://tavi.pit.world/docs#charts)

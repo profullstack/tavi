@@ -160,6 +160,35 @@ tavi -m http-server 0 -d out/web</pre>
 <p>Using the app starter instead? <a href="#sync">Run tavi sync</a> after editing the shared file, then serve <code>apps/pwa</code>. See <a href="#platforms">platform builds</a> or <a href="#unknown-package">fix Unknown package ui</a>.</p>
 </section>
 
+<section id="stl">
+<h2>Standard library · STL</h2>
+<p><a href="/playground?package=stl">Run this example</a> · <a href="/lib#stl">Package</a> · <a href="/examples/stl.tavi">Source</a></p>
+<p>Use the preview compiler for these examples. It installs alongside the stable CLI.</p>
+<pre data-label="Install the preview">curl -fsSL https://tavi.pit.world/next/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+tavi-next info stl</pre>
+<!--example:stl-->
+<p>The total is 28. Each helper returns a new value. Use the original array again to compute the average of all five prices. Indexes start at zero. Import from <code>"stl"</code> or its alias <code>"lodash"</code>. The library is built in.</p>
+<h3>Chain operations on live input</h3>
+<pre data-label="orders.tavi">const text = await readText()
+const orders: number[] = [text.words(), 5, 12]
+const large = orders.filter(n =&gt; n &gt;= 5)
+print("Units", large.map(n =&gt; n * 2).sum())</pre>
+<p>Filter keeps the values that pass the test. Map transforms each value. Sum adds the results. A callback can use its index as a second parameter. Comparisons produce 1 or 0.</p>
+<h3>Records, groups and charts</h3>
+<pre data-label="groups.tavi">import { groupBy, get, sumBy } from "stl"
+import { barChart } from "charts"
+const orders = [{ store: 1, amount: 8 }, { store: 2, amount: 5 }, { store: 1, amount: 3 }]
+const stores = groupBy(orders, "store")
+print("Store 1", sumBy(get(stores, 1), "amount"))
+barChart("Order sizes", orders.map(row =&gt; get(row, "amount")).sort())</pre>
+<p>Keys and group membership must be known when compiling. Use <code>get(record, "user.age", 0)</code> for nested fields with a default. Text literals here act as keys and sort directions.</p>
+<h3>Limits and behavior</h3>
+<p>Each array has up to 128 slots. Numbers can come from input. Use reductions on filtered arrays of variable length. Printing a whole numeric array and charting it need a fixed length and at most 64 output slots for computed values. Larger computations can reach the compiler limit of 4,096 instructions first. Use constant indexes, slice bounds and range endpoints. Sort is numeric and stable. <code>orderBy(values, x =&gt; x, "desc")</code> accepts one key. Zip needs equal lengths. Index searches return -1 on a miss. Value searches default to 0 or take a third argument. Empty literal means and extrema are errors. Dynamically empty selections reduce to 0 for these operations.</p>
+<p>These functions follow Lodash naming with Tavi types. There is no JavaScript runtime dependency. Object mutation, timers and arbitrary JavaScript callbacks are outside the API.</p>
+<!--stl-helpers-->
+</section>
+
 <section id="charts">
 <h2>Charts</h2>
 <p><a href="/charts/">Open the store report</a> · <a href="/playground?package=charts">Edit the charts</a> · <a href="/starters/charts.zip" download>Download the starter ZIP</a></p>
@@ -336,6 +365,8 @@ tavi build machine.tavi &amp;&amp; ./out/app --once</pre>
 <h3 id="headline">Build a headline meter</h3>
 <p>Run <code>tavi -m hqtui</code> for the one-shot example. Type a headline and press Enter. Entering <strong>hello</strong> uses 5 of 40 characters and 1 of 8 words, so both meters read 12.5%.</p>
 <!--example:hqtui-->
+<p><a href="https://hqtui.com/docs#tavi">HQTUI’s native Tavi demo</a> uses the shared collectors and renderer. Run with CMake and C/C++ build tools.</p>
+<pre data-label="Native dashboard">curl -fsSL https://hqtui.com/demo.sh | sh -s -- --system tavi</pre>
 <pre data-label="Run your own dashboard">tavi run dashboard.tavi --input "Tavi makes terminals bright"</pre>
 <p><a href="/playground?package=hqtui">Try the calculations in the playground</a>. Native output renders the bars. Use <code>--plain</code> for numbers or set <code>NO_COLOR=1</code> for a monochrome terminal.</p>
 </section>
@@ -348,6 +379,11 @@ cd my-tools
 tavi mcp main.tavi --list
 tavi mcp main.tavi --call count_words --input "Hello Tavi"</pre>
 <!--example:mcp-->
+<h3 id="agents">Claude Code and other MCP clients</h3>
+<pre data-label="Claude Code · available in all projects">claude mcp add --transport http --scope user tavi-web https://tavi.pit.world/mcp</pre>
+<p>For a local server, use the command below. With other MCP clients set the command to the absolute path of <code>tavi-next</code> and the argument to <code>mcp</code>. Local execution keeps your source on your machine.</p>
+<pre data-label="Claude Code · local">claude mcp add --transport stdio --scope user tavi -- "$HOME/.local/bin/tavi-next" mcp</pre>
+<p>Ask the client to call <code>tavi_check</code> or <code>tavi_run</code>. To build the site independently, clone the full source and read AGENTS.md for release commands.</p>
 <p>The call returns <code>2</code>. Run <code>tavi mcp main.tavi</code> to wait for JSON-RPC messages. Copy the <code>mcpServers</code> entry from the generated <code>mcp.json</code> into your client. For the ZIP or a moved project, set the absolute path to <code>main.tavi</code>. The client needs <code>tavi</code> on its PATH.</p>
 <p>Run <code>tavi mcp</code> without a filename for the built-in <code>tavi_check</code> and <code>tavi_run</code> tools. The hosted MCP endpoint at <code>https://tavi.pit.world/mcp</code> serves the built-in tools. Your local tools stay on your machine.</p>
 </section>

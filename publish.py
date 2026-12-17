@@ -17,7 +17,7 @@ if __name__=='__main__':
     api=os.environ.get('TAVI_COOKBOOK_URL','')
     if not api.startswith('https://') or not api.endswith('/api/cookbook'):
         sys.exit('Set TAVI_COOKBOOK_URL to the HTTPS download endpoint first. A static site cannot store private emails.')
-    paths=['design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','book.js','index.html','site.js','compiler.mjs','modules.mjs','modules.json','lib/index.html','playground/index.html','tools.css','playground.js','lib.js','wasm.mjs','results.json','cli-results.json','device.mjs','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS']
+    paths=['design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','book.js','index.html','site.js','compiler.mjs','stl.mjs','modules.mjs','modules.json','lib/index.html','playground/index.html','tools.css','playground.js','lib.js','wasm.mjs','results.json','cli-results.json','device.mjs','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS']
     paths+=[str(x.relative_to(root)) for x in (root/'modules').glob('*.tavi')]
     paths+=['app/'+s for s in ['index.html','app.json','app.wasm','app.webmanifest','icon192.png','icon512.png','sw.js','view.js']]
     files=[]

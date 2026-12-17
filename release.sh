@@ -12,7 +12,9 @@ mkdir -p "$dest"
 git archive --format=tar.gz --prefix=tavi/ -o "$dest/tavi-cli.tar.gz" HEAD \
   package.json README.md tavi src templates modules examples scripts bench test.mjs
 digest=$(sha256sum "$dest/tavi-cli.tar.gz" | cut -d' ' -f1)
-sed "s/__TAVI_SHA256__/$digest/" scripts/install.sh > "$dest/install.sh"
+origin=${TAVI_RELEASE_ORIGIN:-https://tavi.pit.world}
+printf '%s\n' "$origin" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$' || exit 1
+sed -e "s/__TAVI_SHA256__/$digest/" -e "s|https://tavi.pit.world|$origin|g" scripts/install.sh > "$dest/install.sh"
 git bundle create "$dest/tavi.bundle" HEAD main
 git bundle verify "$dest/tavi.bundle"
 (
@@ -20,6 +22,7 @@ git bundle verify "$dest/tavi.bundle"
  node test.mjs
  node scripts/docs.mjs "$dest"
  mkdir -p "$dest/examples"
+ cp modules/stl/example.tavi "$dest/examples/stl.tavi"
  cp modules/ui/example.tavi "$dest/examples/ui.tavi"
  cp modules/charts/example.tavi "$dest/examples/charts.tavi"
  cp examples/chart-input.tavi "$dest/examples/"
@@ -36,7 +39,7 @@ git bundle verify "$dest/tavi.bundle"
  cp -r generated/web "$dest/app-copy"
  if [ -d "$dest/app" ]; then mv "$dest/app" "$stage/old-app"; fi
  mv "$dest/app-copy" "$dest/app"
- cp -r site/* src/wasm.mjs src/compiler.mjs src/modules.mjs bench/results.json bench/cli-results.json "$dest/"
+ cp -r site/* src/stl.mjs src/wasm.mjs src/compiler.mjs src/modules.mjs bench/results.json bench/cli-results.json "$dest/"
  mkdir -p "$dest/modules"
  for package in modules/*; do cp "$package/index.tavi" "$dest/modules/$(basename "$package").tavi"; done
  node --input-type=module -e 'import {modules} from "./src/modules.mjs"; console.log(JSON.stringify(modules,null,2))' > "$dest/modules.json"

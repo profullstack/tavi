@@ -131,6 +131,10 @@ for(const m of modules){
   child(card,'p',m.description)
   const tags=child(card,'div','','exports')
   for(const f of m.exports.filter(name=>!m.elements?.includes(name)))child(tags,'code',f)
+  if(m.name==='stl'){
+    child(card,'p','Preview · use tavi-next or try it directly in the Playground.')
+    child(card,'a','Read the STL guide').href='/docs#stl'
+  }
   if(m.name==='charts'){
     const links=child(card,'div','','actions')
     child(links,'a','Live dashboard','primary').href='/charts/'
@@ -186,7 +190,7 @@ for(const m of modules){
     child(guide,'p','Try /crawl?days=7 at the printed address. Preview rejects payments. Playground calculates a quote. Live settlement requires --x402 and server credentials. See README.md in the release for configuration.')
   }
   const actions=child(card,'div','','row')
-  const cmd='tavi install '+m.name
+  const cmd=m.name==='stl'?'curl -fsSL https://tavi.pit.world/next/install.sh | sh':'tavi install '+m.name
   const copy=child(actions,'button',cmd,'copy')
   copy.title='Copy install command'
   copy.setAttribute('aria-label','Copy '+cmd)

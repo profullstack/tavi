@@ -8,7 +8,7 @@ const tools=['check','run'].map(action=>({
   inputSchema:{type:'object',properties:{source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
 export function dispatch(method,params={}){
-  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.2.6'}}
+  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.2.9-dev.1'}}
   if(method==='ping')return {}
   if(method==='tools/list')return {tools}
   if(method!=='tools/call')return null

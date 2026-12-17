@@ -47,6 +47,7 @@ function build(out,ir,options=args){
     flags.push('-DTAVI_HQTUI=1','-I',join(hq,'include'),join(root,'src/dashboard.c'),
       ...['buffer','color','diff','layout','surface','theme','unicode'].map(n=>join(hq,'src',n+'.c')),'-lm')
   }
+  if(ir.code.some(r=>['sqrt','floor','ceil','trunc','%'].includes(r.op)))flags.push('-lm')
   if(options.includes('--static')) flags.push('-static')
   if(options.includes('--native')) flags.push('-march=native')
   if(streamable(ir)&&!options.includes('--hqtui'))flags.push('-DTAVI_STREAM=1')

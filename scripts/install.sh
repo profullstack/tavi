@@ -35,8 +35,9 @@ install_tavi() (
     const read=folder=>JSON.parse(fs.readFileSync(path.join(folder,"package.json"),"utf8")).version
     const version=read(dir)
     const parts=v=>{
-      if(!/^\d+\.\d+\.\d+$/.test(v))throw Error("Invalid Tavi version")
-      return v.split(".").map(Number)
+      const match=/^(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?$/.exec(v)
+      if(!match)throw Error("Invalid Tavi version")
+      return [...match.slice(1,4).map(Number),Number(match[4]??Infinity)]
     }
     const next=parts(version)
     const installed=[process.env.TAVI_CURRENT_VERSION]

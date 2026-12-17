@@ -44,7 +44,7 @@ export function createKit(type,dir){
       const dest=join(dir,'apps/cli')
       mkdirSync(dest,{recursive:true})
       writeFileSync(join(dest,'main.c'),'#include "config.h"\n'+read('src/main.c'))
-      writeFileSync(join(dest,'build.sh'),'#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\ncc -std=c11 -O3 -ffp-contract=off main.c kernel.c -o draft\n',{mode:0o755})
+      writeFileSync(join(dest,'build.sh'),'#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\ncc -std=c11 -O3 -ffp-contract=off main.c kernel.c -lm -o draft\n',{mode:0o755})
     }else copy(t==='ios'?'apple':t==='pwa'?'web':t,t)
     if(t==='desktop')copy('apple','desktop/macos')
   }

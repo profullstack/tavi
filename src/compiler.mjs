@@ -1,3 +1,4 @@
+import {standardLibrary,methods} from './stl.mjs'
 import {modules} from './modules.mjs'
 const voidTags=new Set('area base br col embed hr img input link meta source track wbr'.split(' '))
 function escapeUI(text){
@@ -71,7 +72,7 @@ export function htmlPreview(ui){
 // Small recursive-descent parser. The IR holds typed, immutable values.
 // No source text is evaluated or spliced into generated identifiers.
 function parse(source, pins, library=false, lookup) {
-  const tokens = [...source.matchAll(/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|[A-Za-z_]\w*|\d+(?:\.\d+)?|./g)]
+  const tokens = [...source.matchAll(/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|=>|===?|!==?|<=|>=|&&|\|\||[A-Za-z_]\w*|\d+(?:\.\d+)?|./g)]
     .filter(([s]) => !/^\s|^\/\//.test(s))
   tokens.push(Object.assign(['<end>'], {index:source.length}))
   const functions = new Map(), statements = []
@@ -98,7 +99,9 @@ function parse(source, pins, library=false, lookup) {
   function annotation() {
     if (!take(':')) return null
     if (!['string','bytes','number'].includes(peek())) fail('Expected string, bytes or number')
-    return name()
+    const type=name()
+    if(type==='number'&&take('[')){need(']');return 'number[]'}
+    return type
   }
   function list(item) {
     const items = []
@@ -108,12 +111,46 @@ function parse(source, pins, library=false, lookup) {
     }
     return items
   }
-  const precedence = new Map([['+',1],['-',1],['*',2],['/',2]])
+  const precedence = new Map([['||',0],['&&',1],...['==','===','!=','!==','<','>','<=','>='].map(k=>[k,2]),['+',3],['-',3],['*',4],['/',4],['%',4]])
   function expr(min=0) {
     const at = i
     let node
-    if (take('(')) { node = expr(); need(')') }
-    else if (take('-')) node = {at,op:'-',args:[{at,op:'num',v:0},expr(3)]}
+    if(take('[')){
+      const args=[]
+      while(!take(']')){
+        args.push(expr())
+        if(peek()!==']')need(',')
+      }
+      node={at,op:'array',args}
+    }else if(take('{')){
+      const args=[],keys=[]
+      while(!take('}')){
+        const key=peek().startsWith('"')?literal():name()
+        if(keys.includes(key))fail('Duplicate key '+key)
+        keys.push(key);need(':');args.push(expr())
+        if(peek()!=='}')need(',')
+      }
+      node={at,op:'record',keys,args}
+    }else if(peek().startsWith('"'))node={at,op:'key',v:literal()}
+    else if(take('!'))node={at,op:'!',args:[expr(5)]}
+    else if(tokens[i+1]?.[0]==='=>'){
+      const params=[name()]
+      need('=>')
+      return {at,op:'lambda',params,args:[expr()]}
+    }else if (take('(')){
+      const start=i
+      if(/^[A-Za-z_]\w*$/.test(peek())){
+        const params=[name()]
+        while(take(','))params.push(name())
+        if(take(')')&&take('=>')){
+          if(new Set(params).size!==params.length)fail('Duplicate callback parameter',at)
+          return {at,op:'lambda',params,args:[expr()]}
+        }
+        i=start
+      }
+      node=expr();need(')')
+    }
+    else if (take('-')) node = {at,op:'-',args:[{at,op:'num',v:0},expr(5)]}
     else if (/^\d/.test(peek())) {
       const v=Number(tokens[i++][0])
       if (!Number.isFinite(v)) fail('Number too large',at)
@@ -122,8 +159,19 @@ function parse(source, pins, library=false, lookup) {
       const key = name()
       node = take('(') ? {at,op:'call',key,args:list(()=>expr())} : {at,op:'ref',key}
     }
-    while (take('.')) {
+    while(peek()==='.'||peek()==='['){
+      if(take('[')){
+        const index=expr();need(']')
+        node={at,op:'index',args:[node,index]}
+        continue
+      }
+      need('.')
       const pos=i, key=name()
+      if(methods.has(key)){
+        need('(')
+        node={at:pos,op:'helper',key,args:[node,...list(()=>expr())]}
+        continue
+      }
       let value
       if (key!=='length') {
         need('(')
@@ -204,6 +252,11 @@ function parse(source, pins, library=false, lookup) {
     const title=literal()
     if(!title.trim())fail('Give the chart a title',at)
     need(',')
+    if(!['[','{'].includes(peek())){
+      const series=expr();need(')')
+      statements.push({at,chart:{kind,title,labels:[],series}})
+      return
+    }
     const named=take('{'),close=named?'}':']'
     if(!named)need('[')
     const labels=[],nodes=[],seen=new Set()
@@ -249,7 +302,7 @@ function parse(source, pins, library=false, lookup) {
       while (take(',')) names.push(name())
       need('}'); need('from')
       const requested=literal()
-      const spec=requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested
+      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       const legacy=spec==="ui" && pins.ui==="0.1.0"
@@ -361,10 +414,26 @@ export function compile(source,pins={},lookup,allowStats=false) {
   }
   let stats=false
   let steps=0
+  let location=0,work=0
+  const stl=standardLibrary({add,fail:msg=>fail(msg,location),check:(a,t)=>check(a,t,location),
+    tick:()=>{if(++work>100000)fail('STL expression too large',location)},
+    invoke:(fn,args)=>{
+      if(fn?.type==='key')return stl.run('get',[args[0],fn])
+      if(fn?.type!=='callback')fail('Expected a callback such as x => x * 2',location)
+      return fn.run(...args)
+    }})
   function lower(n,env,origin) {
     if(++steps>16384) fail('Too many expanded expressions',origin??n.at)
     const {op,key}=n
     const at=origin??n.at
+    location=at
+    if(op==='lambda')return {type:'callback',run:(...args)=>{
+      if(n.params.length>args.length)fail('Too many callback parameters',at)
+      const local=new Map(env)
+      n.params.forEach((p,i)=>local.set(p,args[i]))
+      return lower(n.args[0],local,origin)
+    }}
+    if(op==='key')return stl.key(n.v)
     if (op==='input') {
       if (input) fail('Read input once and reuse the value',at)
       input=n.type
@@ -372,19 +441,38 @@ export function compile(source,pins={},lookup,allowStats=false) {
       cli=n.cli
       return add('input',[],0,input)
     }
-    if (op==='ref') return env.get(key)??fail('Unknown name '+key,at)
-    if (op==='num') return add('num',[],n.v)
+    if(op==='ref'){
+      if(env.has(key))return env.get(key)
+      if(functions.has(key))return {type:'callback',run:(...args)=>{
+        const f=functions.get(key)
+        const count=f.params?.length??(['add','subtract','multiply','divide','gt','lt','eq','gte','lte'].includes(key)?2:1)
+        if(count>args.length)fail('Too few callback arguments',at)
+        return lower({op:'call',key,at,args:args.slice(0,count).map((value,i)=>({op:'ref',key:i,at}))},new Map(args.map((v,i)=>[i,v])),origin)
+      }}
+      fail('Unknown name '+key,at)
+    }
+    if (op==='num') return stl.num(n.v)
     if (op==='method') {
       const base=lower(n.base,env,origin)
-      if (key==='length' && base.type!=='number') return add(base.type==='bytes'?'size':'chars',[base])
+      if(key==='length'&&base.items)return stl.run('size',[base])
+      if(key==='length'&&base.type==='key')return stl.num([...base.v].length)
+      if (key==='length' && ['bytes','string'].includes(base.type)) return add(base.type==='bytes'?'size':'chars',[base])
       if (key==='bytes') return add('bytes',[check(base,'string',at)],0,'bytes')
       if (key==='words') return add('words',[check(base,'string',at)])
       if (key==='count') return add('count',[check(base,'bytes',at)],n.value)
       fail('Unknown property '+key+' on '+base.type,at)
     }
     const args=n.args.map(a=>lower(a,env,origin))
+    location=at
+    if(op==='array')return stl.list(args)
+    if(op==='record')return stl.record(n.keys.map((k,i)=>[k,args[i]]))
+    if(op==='index')return stl.run(args[0].fields?'get':'nth',args)
+    if(op==='helper')return stl.run(key,args)
+    if(op==='!')return stl.binary('==',stl.truth(args[0]),stl.num(0))
+    if(op==='&&'||op==='||')return stl.choose(stl.truth(args[0]),op==='&&'?stl.truth(args[1]):stl.num(1),op==='&&'?stl.num(0):stl.truth(args[1]))
     if (op==='call') {
       const f=functions.get(key)
+      if(f?.builtin&&f.package==='stl')return stl.run(key,args)
       if(f?.builtin&&f.package==='hqtui'){
         if(!allowStats)fail('Machine statistics require tavi run or tavi build on Linux or macOS',at)
         if(args.length)fail(key+' takes no arguments',at)
@@ -402,7 +490,7 @@ export function compile(source,pins={},lookup,allowStats=false) {
       return r
     }
     args.forEach(a=>check(a,'number',at))
-    return add(op,args)
+    return stl.binary(op==='==='?'==':op==='!=='?'!=':op,...args)
   }
   const chartValues=[]
   for (const s of statements) {
@@ -410,12 +498,14 @@ export function compile(source,pins={},lookup,allowStats=false) {
       const {kind,title,labels,nodes}=s.chart
       ui.charts??=[]
       if(ui.charts.length>=16)fail('Use up to 16 charts per screen',s.at)
-      const values=nodes.map(node=>{
+      const series=s.chart.series?stl.fixed(lower(s.chart.series,globals)):null
+      if(series&&!series.length)fail('Provide at least one chart point',s.at)
+      const values=(series??nodes).map(node=>{
         let v
         if(node.op==='num')v=node.v
         else if(node.op==='-'&&node.args[0].op==='num'&&node.args[0].v===0&&node.args[1].op==='num')v=-node.args[1].v
         else{
-          const ref=check(lower(node,globals),'number',s.at)
+          const ref=check(series?node:lower(node,globals),'number',s.at)
           const slot={slot:0}
           chartValues.push({slot,ref,label:title})
           return slot
@@ -428,6 +518,13 @@ export function compile(source,pins={},lookup,allowStats=false) {
     }
     const r=lower(s.node,globals)
     if ('label' in s) {
+      if(r.items&&!s.tool&&!s.bar){
+        const items=stl.fixed(r)
+        if(!items.length)fail('Print size() for an empty array',s.at)
+        items.forEach((ref,i)=>outputs.push({label:(s.label||'Item')+'['+i+']',ref:check(ref,'number',s.at)}))
+        continue
+      }
+      if(!['number','string','bytes'].includes(r.type))fail('Print a numeric result or a fixed numeric array',s.at)
       if(r.type==='bytes')fail('Print a number or text. For bytes, try .length',s.at)
       const fn=s.node.op==='call'&&functions.get(s.node.key)
       const widget=s.bar?'bar':fn?.package==='hqtui'&&!fn.builtin?s.node.key:null

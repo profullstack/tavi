@@ -28,6 +28,18 @@ export function wasm(ir) {
     if(r.type!=='number') continue
     if(r.op==='num') push(constant(r.v))
     else if(r.op==='size') push(get(0),184)
+    else if(r.op==='select'){
+      const [p,a,b]=r.args
+      push(value(a),value(b),value(p),constant(0),98,value(p),value(p),97,113,27)
+    }
+    else if(['==','!=','<','>','<=','>='].includes(r.op))
+      push(value(r.args[0]),value(r.args[1]),{'==':97,'!=':98,'<':99,'>':100,'<=':101,'>=':102}[r.op],183)
+    else if(['abs','ceil','floor','trunc','sqrt'].includes(r.op))
+      push(value(r.args[0]),{abs:153,ceil:155,floor:156,trunc:157,sqrt:159}[r.op])
+    else if(r.op==='%'){
+      const [a,b]=r.args
+      push(value(a),value(a),value(b),163,157,value(b),162,161)
+    }
     else if(r.args.length===2) push(value(r.args[0]),value(r.args[1]),{'+':160,'-':161,'*':162,'/':163}[r.op])
     else {
       push(int(0),set(1),int(0),set(2),int(1),set(3))

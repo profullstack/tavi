@@ -44,7 +44,11 @@ export function native(ir) {
   if(combined)lines.push(...combined)
   for (const r of ir.code) {
     if(r.type!=='number') continue
-    const expr = r.op==='stat'?'machine.'+r.v:r.op==='num'?String(r.v):r.op==='size'?'n':
+    const [a,b,c]=r.args.map(x=>'v'+x.id)
+    const expr = r.op==='select'?'('+a+' != 0 && '+a+' == '+a+' ? '+b+' : '+c+')':
+      r.op==='%'?'('+a+' - __builtin_trunc('+a+' / '+b+') * '+b+')':
+      ['trunc','floor','ceil','abs','sqrt'].includes(r.op)?'__builtin_'+(r.op==='abs'?'fabs':r.op)+'('+a+')':
+      r.op==='stat'?'machine.'+r.v:r.op==='num'?(Math.abs(r.v)>Number.MAX_SAFE_INTEGER?r.v.toExponential():String(r.v)):r.op==='size'?'n':
       r.op==='count'?'count(p,n,'+r.v+')':
       r.args.length===2?'v'+r.args[0].id+' '+r.op+' v'+r.args[1].id:r.op+'(p,n)'
     const normal='  const double v'+r.id+' = '+expr+';'

@@ -1,6 +1,7 @@
 // Build static documentation from the same modules and measurements as the CLI release.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve,join} from 'node:path'
+import {helpers} from '../src/stl.mjs'
 import {modules} from '../src/modules.mjs'
 import {compile} from '../src/compiler.mjs'
 import assert from 'node:assert/strict'
@@ -9,7 +10,7 @@ const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const kits={charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
-const names={charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
+const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{
   const sorted=[...a].sort((a,b)=>a-b)
@@ -42,6 +43,7 @@ const uiModule=modulesByName.get('ui')
 const tags=values=>'<div class="packages">'+values.map(name=>'<code>'+name+'</code>').join(' ')+'</div>'
 let html=read('docs/index.html')
   .replace('<!--form-example-->','<pre data-label="workshop.tavi">'+escape(uiModule.form.trim())+'</pre>')
+  .replace('<!--stl-helpers-->',Object.entries(helpers).map(([title,names])=>'<h3>'+title+'</h3>'+tags(names.split(' ').concat(title==='Math'?['average']:[]))).join(''))
   .replace('<!--input-types-->',tags(uiModule.inputTypes))
   .replace('<!--html-elements-->',tags(uiModule.elements.map(name=>name+'()')))
   .replaceAll('{{version}}',json('package.json').version)
