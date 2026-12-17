@@ -22,6 +22,7 @@ export function project(dir=process.cwd()){
 export async function packages(command,args){
   if(command==='uninstall')command='remove'
   if(args[0]==='plugin'&&['add','install','remove'].includes(command))args=args.slice(1)
+  args=args.map(spec=>spec.replace(/^@profullstack\/x402-gateway(?=@|$)/,'x402-gateway'))
   const [query='']=args
   if(command==='search'){
     const results=modules.filter(m=>[m.name,m.description,...m.exports].join(' ').toLowerCase().includes(query.toLowerCase()))

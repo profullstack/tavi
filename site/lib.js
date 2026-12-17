@@ -22,6 +22,12 @@ for(const m of modules){
   child(details,'pre',m.example.trim())
   child(details,'pre',m.source.trim())
   child(details,'a','View .tavi source').href='/modules/'+m.name+'.tavi'
+  if(m.name==='x402-gateway'){
+    const guide=child(card,'details')
+    child(guide,'summary','Serve a local 402 offer')
+    child(guide,'pre','tavi install @profullstack/x402-gateway\ntavi -m http-server -d out/web --x402-preview')
+    child(guide,'p','After building your web app, try /crawl?days=7 on localhost:8080. Preview rejects payments. Playground calculates a quote. Live settlement requires --x402 and server credentials. See README.md in the release for configuration.')
+  }
   const actions=child(card,'div','','row')
   const cmd='tavi install '+m.name
   const copy=child(actions,'button',cmd,'copy')

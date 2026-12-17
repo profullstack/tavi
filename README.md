@@ -24,6 +24,48 @@ The installer verifies the archive, runs the WebAssembly demo and installs the C
 
 Run `tavi test` for the bundled tests or `tavi bench` for the scan benchmarks. Tests and native builds require a C11 compiler. The scan benchmark also needs Linux, GCC and Python 3. Optional language toolchains add comparisons. These commands use temporary directories. To keep raw results, run the benchmark scripts from a source checkout.
 
+## Serve a web build
+
+Save the first example as hello.tavi. Open http://localhost:8080/ after running these commands.
+
+```sh
+tavi run hello.tavi --input 'hello world'
+tavi web hello.tavi
+tavi -m http-server 8080 --directory out/web
+```
+
+The server tries both IPv4 and IPv6 loopback by default. Stop with Ctrl+C. Each line below is a separate way to start it.
+
+```sh
+tavi -m http-server -d out/web --bind ::1
+tavi -m http-server -d out/web --proxy /api=http://127.0.0.1:3000
+tavi -m http-server -d out/web --cert cert.pem --key key.pem
+```
+
+Use http://[::1]:8080/ for IPv6. Binding to :: exposes the server to the network. Serve a dedicated folder with trusted files. Keep private keys outside that folder. Static responses support GET, HEAD, conditional requests, single byte ranges and WebAssembly. Add --spa for HTML navigation fallback.
+
+Repeat --proxy for multiple fixed HTTP or HTTPS upstreams. The longest matching path prefix wins. Paths and queries are preserved by default. Use --strip-prefix to remove the matched prefix. The default upstream timeout is 30 seconds. WebSocket upgrades and CONNECT are unsupported. See `tavi -m http-server --help`.
+
+## x402 crawler gateway
+
+```sh
+tavi install @profullstack/x402-gateway
+tavi -m http-server -d out/web --x402-preview
+```
+
+Both the scoped name and x402-gateway pin the bundled version in tavi.json. The preview works on loopback, uses a placeholder destination, rejects payment proofs and makes no network calls for payments. Visit http://localhost:8080/crawl?days=7 to see the 402 offer. Stop the preview with Ctrl+C.
+
+The native and browser helpers are arithmetic for estimates. Use whole days from 1 to 30 and whole cents. The server calculates and verifies its own offers.
+
+```tavi
+import { passCents, usdcUnits } from "x402-gateway"
+print("USDC units", usdcUnits(passCents(100, 7)))
+```
+
+For live sales only, set X402_SITE_URL to your canonical HTTPS origin without a trailing slash, CRAWL_PAY_TO to your receiving EVM address and COINPAY_X402_KEY to a server-side scoped key with payments:create. X402_PRICE_CENTS defaults to 100 per day. Keep secrets outside the web root and use HTTPS or a trusted TLS terminator. Run `tavi -m http-server -d out/web --x402` to enable real payments. Configuration changes require a restart.
+
+The optional server adapter loads [@profullstack/x402-gateway](https://github.com/profullstack/x402-gateway) 0.22.0 and its keys dependency from src/vendor. It screens static files and proxy routes before forwarding, with no initial free quota for recognized training bots. The hosted checkout is disabled. Ordinary readers and some public resources are free. Crawler recognition cannot enforce access control for confidential content. Use application authentication for that. The adapter takes the IP from the socket, so behind a reverse proxy it sees the proxy address. Disable shared caching for screened paths.
+
 ## Get the source (optional)
 
 ```sh
@@ -39,7 +81,7 @@ printf 'one two\n' | bin/text-stats
 bin/text-stats-desktop
 ```
 
-To build from source, use Node 22.18+ or 24+ and a C11 compiler. The compiler has no npm dependencies. The optional static build requires static libc. The default output directory is out. Use --out to select another directory. Generated projects are overwritten on export, so keep any native edits elsewhere.
+To build from source, use Node 22.18+ or 24+ and a C11 compiler. The compiler needs no package installation. The optional static build requires static libc. The default output directory is out. Use --out to select another directory. Generated projects are overwritten on export, so keep any native edits elsewhere.
 
 ```sh
 ./tavi check examples/text-stats.tavi
@@ -53,7 +95,7 @@ node web-test.mjs
 
 ## Bundled modules
 
-[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time and units. Named imports work offline on all targets.
+[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time, units and x402-gateway. Named imports work offline on all targets.
 
 ```js
 import { percentOf } from "percent"
@@ -85,7 +127,7 @@ Each modules/ directory contains index.tavi with independent typed functions, ex
 | Linux desktop | Run out/desktop/build.sh with GTK3 installed, then run out/desktop/tavi-desktop. |
 | macOS and iOS | Open out/apple/Tavi.xcodeproj in Xcode. Select a Mac or iOS simulator, then Run. Set a development team and a unique bundle ID for devices. |
 | Android | Open out/android in Android Studio with Java 17, Gradle 8.9, SDK 35, NDK and CMake. Run gradle :app:assembleDebug from the project, or use Android Studio. |
-| PWA | Run python3 -m http.server 8080 --directory out/web and open http://localhost:8080. Use HTTPS for remote installation. The service worker caches the program and app shell. |
+| PWA | Run tavi -m http-server 8080 --directory out/web and open http://localhost:8080. Use HTTPS for remote installation. The service worker caches the program and app shell. |
 | MCP | Use an absolute path to the tavi executable with argument mcp as a local stdio server. The tools tavi_check and tavi_run accept source and optional input. Execution uses WebAssembly with no host imports. |
 
 The ZIP includes generated projects under generated/. The Apple and Android projects require their respective toolchains, testing and signing before distribution. Each native shell calls the same C interface. The web UI and native apps have one text editor and numeric output fields. The preview has no general UI layout language.

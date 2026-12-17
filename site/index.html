@@ -94,6 +94,15 @@ print("Bytes", text.bytes().length)</textarea>
 <p>The installer checks the download, runs a demo that prints <code>Answer: 42</code> and installs <code>~/.local/bin/tavi</code>. Try <code>tavi --help</code> next.</p>
 <details><summary>Shell can’t find tavi?</summary>
 <div class="install-line"><pre id="path-command">export PATH="$HOME/.local/bin:$PATH"</pre><button type="button" data-copy="path-command">Copy</button></div></details>
+<details><summary>Serve a web app on IPv4 and IPv6</summary>
+<p>Save your program as <code>hello.tavi</code>. Build it and open <a href="http://localhost:8080/">localhost:8080</a>. Press Ctrl+C to stop.</p>
+<div class="install-line"><pre id="web-command">tavi web hello.tavi
+tavi -m http-server 8080 --directory out/web</pre><button type="button" data-copy="web-command">Copy</button></div>
+<p>Use <code>--bind ::1</code> for IPv6 only. Append <code>--proxy /api=http://127.0.0.1:3000</code> to forward API requests to a local service.</p></details>
+<details><summary>Preview an x402 crawler offer</summary>
+<p>After building your web app, try the <a href="/lib#x402-gateway">Profullstack gateway</a>. The preview runs on loopback and rejects payments.</p>
+<div class="install-line"><pre id="x402-command">tavi install @profullstack/x402-gateway
+tavi -m http-server -d out/web --x402-preview</pre><button type="button" data-copy="x402-command">Copy</button></div></details>
 <details><summary>Run tests and benchmarks</summary>
 <p>After installing the CLI, run these from any directory. Tests require a C11 compiler. The scan benchmark also uses Linux, GCC and Python 3.</p>
 <div class="install-line"><pre id="test-command">tavi test &amp;&amp; tavi bench</pre><button type="button" data-copy="test-command">Copy</button></div></details>

@@ -1,0 +1,11 @@
+function passCents(dailyCents: number, days: number): number {
+  return dailyCents * days
+}
+
+function usdcUnits(cents: number): number {
+  return cents * 10000
+}
+
+function passMinutes(days: number): number {
+  return days * 1440
+}

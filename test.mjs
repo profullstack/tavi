@@ -63,6 +63,10 @@ try{
   writeFileSync(dir+'/src/main.tavi','import {square} from "math" import {percentOf} from "percent" print(percentOf(square(5),40))')
   assert.match(cli('search','square'),/math@/)
   assert.match(cli('info','time'),/minutes/)
+  cli('install','plugin','@profullstack/x402-gateway')
+  assert.match(cli('list'),/x402-gateway@0.22.0/)
+  writeFileSync(dir+'/src/week.tavi','import {passCents} from "@profullstack/x402-gateway" print(passCents(100,7))')
+  assert.equal(cli('run','src/week.tavi').trim(),'700')
   cli('add','math@0.1.0','percent')
   assert.equal(cli('run','src/main.tavi').trim(),'10')
   assert.throws(()=>cli('add','units','math@9.9.9'))
@@ -108,3 +112,11 @@ for(const byte of [0,63,64,65,90,123,125,127,128,255]){
   test.evaluate(256)
   assert.equal(new Float64Array(test.memory.buffer,0,1)[0],1)
 }
+
+const runCount=(...args)=>execFileSync('./tavi',['run','examples/count.tavi',...args],{encoding:'utf8',stdio:'pipe'}).trim()
+assert.equal(runCount('--input','hello'),'Line breaks: 0')
+assert.equal(runCount('--hex','4100420a'),'Line breaks: 1')
+writeFileSync('out/test/binary.in',Buffer.from([0,10,255,10]))
+assert.equal(runCount('--input-file','out/test/binary.in'),'Line breaks: 2')
+assert.throws(()=>runCount('--hex','FFF'),/two digits/)
+await import('./scripts/http-test.mjs')

@@ -10,15 +10,15 @@ import {spawnSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 const root=fileURLToPath(new URL('.',import.meta.url))
 const [command,file,...args]=process.argv.slice(2)
-function build(out,ir){
+function build(out,ir,options=args){
   mkdirSync(out,{recursive:true})
   const c=native(ir)
   writeFileSync(join(out,'kernel.c'),c)
   cpSync(join(root,'src/kernel.h'),join(out,'kernel.h'))
   const exe=join(out,process.platform==='win32'?'app.exe':'app')
   const flags=['-std=c11','-O3','-ffp-contract=off','-DTAVI_INPUT='+Number(!!ir.input),'-I',out,join(out,'kernel.c'),join(root,'src/main.c'),'-o',exe]
-  if(args.includes('--static')) flags.push('-static')
-  if(args.includes('--native')) flags.push('-march=native')
+  if(options.includes('--static')) flags.push('-static')
+  if(options.includes('--native')) flags.push('-march=native')
   const cc=spawnSync(process.env.CC||'cc',flags,{stdio:'inherit'})
   if(cc.status!==0)throw Error(cc.error?.message||'Native build failed')
   return exe
@@ -37,7 +37,20 @@ function web(out,ir){
   writeFileSync(sw,readFileSync(sw,'utf8').replace('__VERSION__',hash.digest('hex')))
 
 }
+function exampleInput(args){
+  if(!args.length)return
+  if(args.length!==2)throw Error('Use --input TEXT, --hex HEX or --input-file PATH')
+  const [mode,value]=args
+  if(mode==='--input')return Buffer.from(value)
+  if(mode==='--input-file')return readFileSync(value)
+  if(mode==='--hex'&&/^(?:[0-9a-f]{2})*$/i.test(value))return Buffer.from(value,'hex')
+  throw Error('Use --input TEXT, --hex HEX (two digits per byte) or --input-file PATH')
+}
 async function main(){
+  if(command==='-m'){
+    if(file!=='http-server')throw Error('Available module: http-server')
+    return (await import('./src/http-server.mjs')).main(args)
+  }
   if(command==='--version'||command==='-v'){
     console.log('Tavi '+JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version)
     return
@@ -58,16 +71,31 @@ async function main(){
   if(!['run','check','build','web','export'].includes(command)||!file){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
     console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')
+    console.log('       tavi run FILE.tavi [--input TEXT | --hex HEX | --input-file PATH]')
+    console.log('       tavi -m http-server [PORT] [--directory DIR] [--bind IP] [--proxy /api=URL]')
     console.log('       tavi demo | test | bench | --version')
     process.exitCode=command==='--help'?0:1
     return
   }
   const ir=compileProject(file)
-  const dest=resolve(args.includes('--out')?args[args.indexOf('--out')+1]:'out')
+  const dest=resolve(command!=='run'&&args.includes('--out')?args[args.indexOf('--out')+1]:'out')
   if(command==='check'){ wasm(ir); console.log('OK '+file);return }
   if(command==='run'){
+    const options=[],values=[]
+    for(let i=0;i<args.length;i++){
+      if(['--native','--static'].includes(args[i]))options.push(args[i])
+      else{
+        if(i+1>=args.length)throw Error('Missing value for '+args[i])
+        values.push(args[i],args[++i])
+      }
+    }
+    const input=exampleInput(values)
     const tmp=mkdtempSync(join(tmpdir(),'tavi-'))
-    try{ process.exitCode=spawnSync(build(tmp,ir),[],{stdio:'inherit'}).status??1 }
+    try{
+      const r=spawnSync(build(tmp,ir,options),[],input===undefined?{stdio:'inherit'}:{input,stdio:['pipe','inherit','inherit']})
+      if(r.error)throw r.error
+      process.exitCode=r.status??1
+    }
     finally{rmSync(tmp,{recursive:true,force:true})}
     return
   }

@@ -98,7 +98,8 @@ function parse(source, pins, library=false, lookup) {
       const names=[name()]
       while (take(',')) names.push(name())
       need('}'); need('from')
-      const spec=literal()
+      const requested=literal()
+      const spec=requested==='@profullstack/x402-gateway'?'x402-gateway':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       if(pkg.version && Object.hasOwn(pins,spec) && pins[spec]!==pkg.version)

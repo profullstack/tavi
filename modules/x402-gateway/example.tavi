@@ -1,0 +1,7 @@
+import { passCents, usdcUnits, passMinutes } from "x402-gateway"
+
+const days = 7
+const total = passCents(100, days)
+print("Cents", total)
+print("USDC units", usdcUnits(total))
+print("Minutes", passMinutes(days))

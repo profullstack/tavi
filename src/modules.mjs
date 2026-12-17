@@ -139,5 +139,23 @@ export const modules = [
     ],
     "source": "function celsius(fahrenheit: number): number {\n  return (fahrenheit - 32) * 5 / 9\n}\n\nfunction fahrenheit(celsius: number): number {\n  return celsius * 9 / 5 + 32\n}\n\nfunction kilometers(miles: number): number {\n  return miles * 1.609344\n}\n\nfunction miles(kilometers: number): number {\n  return kilometers / 1.609344\n}\n",
     "example": "import { fahrenheit, kilometers } from \"units\"\n\nprint(\"Degrees F\", fahrenheit(20))\nprint(\"Kilometers\", kilometers(5))\n"
+  },
+  {
+    "name": "x402-gateway",
+    "version": "0.22.0",
+    "description": "Quote crawl passes in Tavi. Use @profullstack/x402-gateway in the HTTP server with --x402-preview or --x402.",
+    "input": "",
+    "expected": [
+      700,
+      7000000,
+      10080
+    ],
+    "exports": [
+      "passCents",
+      "usdcUnits",
+      "passMinutes"
+    ],
+    "source": "function passCents(dailyCents: number, days: number): number {\n  return dailyCents * days\n}\n\nfunction usdcUnits(cents: number): number {\n  return cents * 10000\n}\n\nfunction passMinutes(days: number): number {\n  return days * 1440\n}\n",
+    "example": "import { passCents, usdcUnits, passMinutes } from \"x402-gateway\"\n\nconst days = 7\nconst total = passCents(100, days)\nprint(\"Cents\", total)\nprint(\"USDC units\", usdcUnits(total))\nprint(\"Minutes\", passMinutes(days))\n"
   }
 ]

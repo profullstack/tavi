@@ -1,0 +1,7 @@
+{
+  "name": "x402-gateway",
+  "version": "0.22.0",
+  "description": "Quote crawl passes in Tavi. Use @profullstack/x402-gateway in the HTTP server with --x402-preview or --x402.",
+  "input": "",
+  "expected": [700, 7000000, 10080]
+}
