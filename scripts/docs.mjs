@@ -1,0 +1,64 @@
+// Build static documentation from the same modules and measurements as the CLI release.
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {resolve,join} from 'node:path'
+import {modules} from '../src/modules.mjs'
+import {compile} from '../src/compiler.mjs'
+import assert from 'node:assert/strict'
+const dest=resolve(process.argv[2]||'out/site')
+const read=name=>readFileSync(name,'utf8')
+const json=name=>JSON.parse(read(name))
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const kits={app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
+const names={ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
+const modulesByName=new Map(modules.map(m=>[m.name,m]))
+const median=a=>{
+  const sorted=[...a].sort((a,b)=>a-b)
+  assert.ok(sorted.length&&sorted.every(t=>Number.isFinite(t)&&t>0))
+  const mid=Math.floor(sorted.length/2)
+  return (sorted[mid]+sorted[sorted.length-mid-1])/2
+}
+const cases=json('bench/cli-results.json').cases
+const scans=json('bench/results.json')
+const titles={startup:'Tiny input',unicode:'UTF-8 text',logs:'Access logs',binary:'Binary data',count:'Line feeds',words:'Words'}
+let fastest=0,plain=0,tuned=0
+const rows=Object.entries(titles).map(([key,name])=>{
+  const raw=cases[key]?.samples??scans.samples[key]
+  const times=Object.fromEntries(Object.entries(raw).map(([lang,values])=>[lang,median(values)]))
+  const rank=1+Object.values(times).filter(n=>n<times.Tavi).length
+  if(rank===1)fastest++
+  if(times.C/times.Tavi>=1.59)plain++
+  if(times['Tuned C']/times.Tavi>=1.59)tuned++
+  const cells=['Tavi','C','Tuned C','C++','Rust','Go','.NET'].map(lang=>'<td>'+(times[lang]/1e6).toFixed(4)+'</td>')
+  return '<tr><th scope="row">'+name+'</th><td>'+rank+' / '+Object.keys(times).length+'</td>'+cells.join('')+'</tr>'
+})
+const score='Tavi ranked first by median time in <strong>'+fastest+' of '+rows.length+'</strong> tests. It reached the 1.59× speed target against ordinary C in '+plain+' and against tuned C in '+tuned+'.'
+const table='<div class="scroll" tabindex="0" role="region" aria-label="Benchmark table, scroll for more columns"><table><caption>'+escape(scans.cpu)+' · '+escape(scans.platform)+'</caption><thead><tr>'+['Workload','Rank','Tavi','C','Tuned C','C++','Rust','Go','.NET'].map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'
+const starterList=Object.entries(kits).map(([key,name])=>{
+  const folder={cli:'my-cli',mcp:'my-tools',c0mpute:'fleet'}[key]||'my-'+key
+  return '<div><b>'+name+'</b><code>tavi new '+key+' '+folder+'</code><a download href="/starters/'+key+'.zip" aria-label="Download '+name+' ZIP">ZIP ↓</a></div>'
+})
+const packages=modules.map(m=>'<a href="/lib#'+m.name+'">'+m.name+'</a>')
+let html=read('docs/index.html')
+  .replaceAll('{{version}}',json('package.json').version)
+  .replaceAll('{{count}}',modules.length)
+  .replace('<!--kits-->','<div class="kits">'+starterList.join('')+'</div>')
+  .replace('<!--modules-->','<div class="packages">'+packages.join('')+'</div>')
+  .replace('<!--score-->',score).replace('<!--benchmarks-->',table)
+  .replace(/<!--example:([\w-]+)-->/g,(_,key)=>'<pre data-label="'+names[key]+'">'+escape(modulesByName.get(key).example.trim())+'</pre>')
+const links=[]
+for(const [,id,group,title] of html.matchAll(/<section id="([^"]+)"(?: data-group="([^"]+)")?>\s*<h2>([^<]+)<\/h2>/g)){
+  if(group)links.push('<p>'+group+'</p>')
+  links.push('<a href="#'+id+'">'+title+'</a>')
+}
+html=html.replace('<!--contents-->',links.join('\n'))
+assert.equal(links.filter(link=>link.startsWith('<a')).length,html.match(/<section /g).length)
+const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])
+assert.equal(ids.length,new Set(ids).size)
+for(const [,id] of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(id),id)
+const blocks=[...html.matchAll(/<pre data-label="([a-z0-9\/-]+\.tavi)"[^>]*>([^<]+)<\/pre>/g)]
+assert.ok(blocks.length>=8)
+for(const [,file,source] of blocks)compile(source)
+assert.ok(!html.includes('<!--')&&!html.includes('{{'))
+mkdirSync(join(dest,'docs'),{recursive:true})
+writeFileSync(join(dest,'docs/index.html'),html)
+console.log('Docs • '+blocks.length+' checked Tavi examples, '+Object.keys(kits).length+' starters, '+rows.length+' benchmarks')

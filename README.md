@@ -1,5 +1,7 @@
 # Tavi 0.2
 
+[Documentation](https://tavi.pit.world/docs) · [Troubleshooting](https://tavi.pit.world/docs#troubleshooting) · [Starter kits](https://tavi.pit.world/docs#starters)
+
 Write small, typed programs with familiar JavaScript syntax. Compile to a native executable or an import-free WebAssembly module. This is an experimental language for single-input numeric and text utilities.
 
 ```js
@@ -271,7 +273,7 @@ node web-test.mjs
 
 ## Bundled modules
 
-[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, cli, geometry, math, mcp, percent, stats, text, time, units, hqtui and x402-gateway. Named imports work offline on all targets.
+[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, c0mpute, cli, geometry, hqtui, math, mcp, percent, stats, text, time, ui, units and x402-gateway. Bundled functions are available offline. Machine counters require a native target.
 
 ```js
 import { percentOf } from "percent"
@@ -354,6 +356,8 @@ Tavi emits C. Single-byte scans use 64 counters widened every 255 steps. AVX-512
 The C and C++ CLI implementations use the reference buffered reader and normal system startup. Tuned C uses optimized counters in separate passes. This comparison includes differences in startup and buffering. The standalone scan tests remove both. Tavi, C and C++ use GCC with -O3 -march=native -ffp-contract=off. Rust uses optimization level 3 and the native CPU target. Managed runtimes include initialization in CLI timings.
 
 ## Publishing
+
+Edit docs/index.html, site/docs.css and site/docs.js to update /docs. Run node scripts/docs.mjs to validate the examples and regenerate out/site/docs/index.html. The release script runs this step automatically.
 
 Run ./release.sh from a clean Git checkout on Linux x86-64 to build out/site, including a browser editor, the PWA, a Git bundle, binaries and SHA-256 checksums. Serve the directory via localhost for development. From a bundle, run git clone tavi.bundle tavi. To create a public c0mpute remote on a machine you control, run c0mpute git install and c0mpute git init tavi --remote network --public, then git push network main. Keep your owner key private.
 

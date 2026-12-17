@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tavi Docs · From your first command to a native app</title>
+<meta name="description" content="Install Tavi, build a native CLI, share one UI across five targets and serve a PWA. Includes live HQTUI stats, MCP, c0mpute, x402 and benchmark results.">
+<link rel="canonical" href="https://tavi.pit.world/docs">
+<link rel="icon" href="/app/icon192.png">
+<link rel="stylesheet" href="/design.css">
+<link rel="stylesheet" href="/docs.css">
+<script type="module" src="/docs.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#install">Skip to installation</a>
+<header><a href="/" class="brand"><img src="/app/icon192.png" alt="" width="34" height="34">Tavi</a>
+<nav aria-label="Site"><a href="/docs" aria-current="page">Docs</a><a href="/playground">Playground</a><a href="/lib">Modules</a><a href="/#bench">Benchmarks</a><a href="/#book">Cookbook</a></nav></header>
+<div class="layout">
+<aside>
+<div class="finder">
+<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15L21 21"/></svg>
+<input id="query" type="search" placeholder="Search docs" aria-label="Search documentation" autocomplete="off" aria-controls="results"><kbd>/</kbd></div>
+<button id="menu" type="button" aria-controls="contents" aria-expanded="false">Topics <span>⌄</span></button>
+<div id="results" hidden aria-label="Search results"></div>
+</div>
+<div id="contents"><!--contents--></div>
+</aside>
+<main>
+<div class="intro">
+<div class="eyebrow"><span></span> Language preview &nbsp; / &nbsp; v{{version}}</div>
+<h1>Tavi docs</h1>
+<p>Start with a small program. Run it in a terminal, compile a standalone binary, or share a screen across five platforms.</p>
+<div class="shortcuts"><a href="#first-program">Try an example <span>↗</span></a><a href="#starters">Get a starter kit</a><a href="#troubleshooting">Fix a problem</a></div>
+</div>
+
+<section id="install" data-group="Get started">
+<h2>Install Tavi</h2>
+<p>On Linux or macOS, use Node.js 22.18 or newer, curl and tar. A C11 compiler such as GCC or Clang is required for native builds and <code>tavi run</code>. The <a href="/playground">browser playground</a> works without installation.</p>
+<pre data-label="Terminal">curl -fsSL https://tavi.pit.world/install.sh | sh</pre>
+<p>The installer verifies the archive and puts the command in <code>~/.local/bin</code>. Check your installation with the built-in demo.</p>
+<pre data-label="Terminal">export PATH="$HOME/.local/bin:$PATH"
+tavi --version
+tavi demo</pre>
+<p>For this release, expect <code>Tavi {{version}}</code> and <code>Answer: 42</code>. Already installed? Run <code>tavi upgrade</code>. If an older release only prints usage, rerun the installer above.</p>
+</section>
+
+<section id="first-program">
+<h2>Your first program</h2>
+<p>Save this as <code>hello.tavi</code>. Change the input below to run the same code in your browser using WebAssembly.</p>
+<pre data-label="hello.tavi" id="hello">const text = await readText("Your text: ")
+print("Words", text.words())
+print("Characters", text.length)
+print("UTF-8 bytes", text.bytes().length)</pre>
+<div class="sandbox" hidden><label for="demo">Try the input</label><input id="demo" maxlength="4096" value="Hello Tavi"><output for="demo" aria-live="polite"></output></div>
+<p>Run these commands in the folder containing <code>hello.tavi</code>. Type <strong>Hello Tavi</strong> and press Enter at the prompt.</p>
+<pre data-label="Terminal">tavi check hello.tavi
+tavi run hello.tavi</pre>
+<p>The program reports 2 words, 10 characters and 10 bytes. <code>readText()</code> reads one line in a terminal. A pipe supplies all input, including any trailing newline. A <code>const</code> binding reads the value silently. Use <code>print</code> to display it.</p>
+<pre data-label="Supply input without a prompt">tavi run hello.tavi --input "Hello Tavi"
+printf 'Hello Tavi' | tavi run hello.tavi</pre>
+</section>
+
+<section id="language">
+<h2>Language basics</h2>
+<p>Use <code>const</code> for immutable values. Functions take named parameters and return one expression. You can annotate parameters and results with <code>number</code>, <code>string</code> or <code>bytes</code>.</p>
+<pre data-label="reading.tavi">function minutes(words: number, pace: number): number {
+  return words / pace
+}
+
+const article = await readText()
+print("Minutes", minutes(article.words(), 200))</pre>
+<p>Use one top-level <code>await</code> input per program and reuse it. This preview supports arithmetic, imports, input and outputs. General promises, mutable state, loops, recursive functions and arbitrary JavaScript are outside the current language.</p>
+<dl>
+<dt><code>number</code></dt><dd>64-bit floating point. Use <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> and parentheses.</dd>
+<dt><code>string</code></dt><dd>UTF-8 text. Length counts Unicode code points. Words are separated by ASCII space, tab and the remaining ASCII whitespace bytes 10–13.</dd>
+<dt><code>bytes</code></dt><dd>For arbitrary files, use <code>await readBytes()</code>. Count one byte with <code>data.count(10)</code> or measure size with <code>data.length</code>.</dd>
+</dl>
+<pre data-label="lines.tavi">const data = await readBytes()
+print("Line feeds", data.count(10))
+print("Bytes", data.length)</pre>
+<pre data-label="Test a three-byte input">tavi run lines.tavi --hex 410a42</pre>
+</section>
+
+<section id="build" data-group="Build an app">
+<h2>Build and export</h2>
+<p>Use <a href="#first-program">hello.tavi</a> or substitute the path to your source. Each build command produces different files.</p>
+<dl>
+<dt><code>tavi check</code></dt><dd>Validate the program before running it.</dd>
+<dt><code>tavi build</code></dt><dd>Compile a native executable at <code>out/app</code>. You can distribute it to compatible machines without Tavi or Node.js.</dd>
+<dt><code>tavi web</code></dt><dd>Write the PWA and WebAssembly module to <code>out/web</code>.</dd>
+<dt><code>tavi export</code></dt><dd>Generate the native binary, web app and Linux, Apple and Android projects. Export replaces generated project files. Use <a href="#starters">a starter and sync</a> for projects you plan to customize.</dd>
+</dl>
+<pre data-label="Native executable">tavi build hello.tavi
+printf 'Hello Tavi' | ./out/app</pre>
+<pre data-label="Web app on a free port">tavi web hello.tavi &amp;&amp;
+tavi -m http-server 0 --directory out/web</pre>
+<pre data-label="Generate projects in a separate directory">tavi export hello.tavi --out dist</pre>
+<p>Use <code>--static</code> with a compatible static toolchain. Use <code>--native</code> for the current CPU. A native-tuned executable can require instructions absent on other machines.</p>
+</section>
+
+<section id="starters">
+<h2>Starter kits</h2>
+<p>The <a href="/starter/">Draft demo</a> uses one Tavi program for iOS, Android, desktop, CLI and PWA. Create a new directory or <a href="/starters/app.zip" download>download the monorepo ZIP</a>.</p>
+<pre data-label="Create the monorepo">tavi new app my-app
+cd my-app
+tavi -m http-server 0 --directory apps/pwa</pre>
+<p>Open the address Tavi prints. Stop the server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. If you downloaded the ZIP, enter the extracted <code>tavi-app</code> folder and run just the server command. If you are already in <code>my-app</code>, skip the first two commands too.</p>
+<h3 id="sync">Edit once and sync</h3>
+<p>Edit <code>packages/shared/main.tavi</code>. From the project root, run the following commands to rebuild the shared code and check the example.</p>
+<pre data-label="Inside the monorepo">tavi sync
+tavi run packages/shared/main.tavi -- Hello Tavi</pre>
+<p>Sync preserves your platform shells. It replaces generated kernels, configuration headers, <code>Fields.java</code>, the Wasm module, manifest, service worker and app metadata. Run sync again after changing PWA icons, HTML or JavaScript so offline users get the new cache.</p>
+<h3 id="downloads">All eight downloads</h3>
+<p>Use <code>tavi new --list</code> to see the starters. Each command needs a fresh destination. <code>tavi install starter app my-app</code> is another way to create the full kit.</p>
+<!--kits-->
+<p><a href="/starters/SHA256SUMS">Verify starter ZIP checksums</a></p>
+</section>
+
+<section id="ui">
+<h2>Tavi UI</h2>
+<p><a href="/lib#ui">The ui module</a> shares one text field, two preset actions, live metrics and progress bars. It ships with Tavi 0.2.4 and newer. Pin it with <code>tavi install ui</code> inside a project.</p>
+<!--example:ui-->
+<p><a href="/starter/">Try Draft</a> or <a href="/playground?package=ui">edit the example in the playground</a>. Save the code above as <code>main2.tavi</code> to build it outside the monorepo.</p>
+<pre data-label="From the folder containing main2.tavi">tavi build ./main2.tavi &amp;&amp; ./out/app --sample
+tavi web ./main2.tavi &amp;&amp;
+tavi -m http-server 0 -d out/web</pre>
+<p>The CLI prints the percentage as a number. Graphical controls update as you type. The bar takes a positive literal maximum. Custom event handlers and navigation between screens are not supported yet.</p>
+</section>
+
+<section id="platforms">
+<h2>Platform projects</h2>
+<p>Start in the monorepo root after <a href="#sync">syncing the shared program</a>. The ZIP contains buildable source projects. You supply the platform SDKs, app identifiers and signing credentials.</p>
+<h3 id="pwa">Installable PWA</h3>
+<pre data-label="Serve the existing PWA">tavi -m http-server 0 --directory apps/pwa</pre>
+<p>Open the printed URL, wait for <strong>Offline ready</strong> and reload with networking off. Deploy the contents of <code>apps/pwa</code> to an HTTPS origin for remote installation. A different port gives the app a new browser origin. Pick a fixed available port to reuse one local installation.</p>
+<h3 id="desktop">Linux and macOS desktop</h3>
+<pre data-label="Linux · GTK 3 and a C11 compiler">sh apps/desktop/build.sh &amp;&amp; apps/desktop/tavi-desktop</pre>
+<p>For macOS 13 or newer, open <code>apps/desktop/macos/Tavi.xcodeproj</code> in Xcode and select My Mac.</p>
+<h3 id="ios">iOS</h3>
+<p>Open <code>apps/ios/Tavi.xcodeproj</code> in Xcode. Choose an iOS 16+ simulator and run. For hardware, select a development team and a unique bundle identifier in Signing &amp; Capabilities.</p>
+<h3 id="android">Android</h3>
+<p>Open <code>apps/android</code> in Android Studio with JDK 17, SDK 35, NDK and CMake. Sync Gradle and select a device. With the SDK configured, build the debug APK from the monorepo root.</p>
+<pre data-label="Android · debug build">(cd apps/android &amp;&amp; ./gradlew :app:assembleDebug)</pre>
+<p>The APK goes into <code>apps/android/app/build/outputs/apk/debug</code>. Configure release signing before distribution. The Apple and Android projects still need verification in their native toolchains.</p>
+<h3 id="monorepo-cli">Standalone CLI</h3>
+<pre data-label="From the monorepo root">sh apps/cli/build.sh &amp;&amp; apps/cli/draft --sample</pre>
+</section>
+
+<section id="http-server" data-group="Tools and services">
+<h2>HTTP server</h2>
+<p>Omit the port or pass <code>0</code> to let the operating system choose a free port in Tavi 0.2.6+. Explicit <code>0</code> also works in older releases. Use the printed address for IPv4 or IPv6. The default listener stays on loopback.</p>
+<pre data-label="Existing app starter">tavi -m http-server 0 -d apps/pwa</pre>
+<pre data-label="Standalone file">tavi web ./main2.tavi &amp;&amp;
+tavi -m http-server 0 --directory out/web</pre>
+<p>Choose one of the following commands from a folder containing a web build. A fixed port must be unused. Binding to <code>::</code> exposes the server to the network. Keep private files outside the directory you serve.</p>
+<pre data-label="IPv6 loopback">tavi -m http-server 0 -d out/web --bind ::1</pre>
+<pre data-label="Proxy /api to an existing backend">tavi -m http-server 0 -d out/web --proxy /api=http://127.0.0.1:3000</pre>
+<pre data-label="HTTPS with your own PEM files">tavi -m http-server 0 -d out/web --cert cert.pem --key key.pem</pre>
+<p>Repeat <code>--proxy</code> for additional routes. The longest path prefix wins. The server preserves the path and query by default. Use <code>--strip-prefix</code> to remove the matched prefix, <code>--timeout</code> for upstream inactivity and <code>--spa</code> for HTML navigation fallback. WebSocket upgrades and CONNECT are unsupported.</p>
+</section>
+
+<section id="modules">
+<h2>Modules and plugins</h2>
+<p><a href="/lib">Browse all {{count}} bundled modules</a>. Import by name immediately, or install a package to pin its bundled version in the nearest <code>tavi.json</code>. Commit that file so teammates use the same versions. No npm install is required.</p>
+<pre data-label="In a project directory">tavi search
+tavi info ui
+tavi install ui math@0.1.0
+tavi install plugin c0mpute
+tavi list</pre>
+<!--modules-->
+<p>Use <code>tavi remove math</code> to remove its pin. A bundled module remains available after removing the pin. Compilation looks for <code>tavi.json</code> starting at the source file, while install starts at your working directory.</p>
+<h3 id="urls">Install from an HTTPS URL</h3>
+<pre data-label="Use a direct source URL">tavi install https://tavi.pit.world/modules/units.tavi</pre>
+<p>A third-party URL such as a file ending in <code>double.tavi</code> is imported as <code>"double"</code>. Review the file before installing it. Tavi caches external functions in <code>.tavi/modules</code>, verifies their SHA-256 digest and records the URL and hash in the manifest. Run <code>tavi install</code> without arguments to restore dependencies. Source files must fit in 64 KiB and contain standalone functions. Redirects, query strings, URL credentials and install scripts are unsupported.</p>
+</section>
+
+<section id="cli">
+<h2>Command-line apps</h2>
+<p>For a <a href="/starters/cli.zip">CLI-only project</a>, use <code>readArgs</code> to accept positional arguments, piped input or an interactive line.</p>
+<pre data-label="Create and build">tavi new cli my-cli
+cd my-cli
+tavi run main.tavi -- Hello Tavi
+tavi build main.tavi &amp;&amp; ./out/app Hello Tavi</pre>
+<!--example:cli-->
+<p>Expect 2 words and 10 bytes. The executable joins positional arguments with spaces. Use <code>--input</code> for a literal value, <code>--file</code> for a path or <code>--</code> before a leading dash. Try the bundled example directly with <code>tavi -m cli Hello Tavi</code>.</p>
+</section>
+
+<section id="hqtui">
+<h2>HQTUI terminal dashboards</h2>
+<h3 id="stats">Watch live machine stats</h3>
+<p>On Linux or macOS with a C11 compiler, the live demo refreshes every second. Press <kbd>q</kbd>, Escape or Ctrl+C to quit. It reads the local machine without an account or remote service.</p>
+<pre data-label="Live dashboard · Tavi 0.2.5+">tavi -m hqtui stats</pre>
+<pre data-label="One snapshot or five timed readings">tavi -m hqtui stats --once
+tavi -m hqtui stats --interval 0.5 --count 5</pre>
+<p>Intervals range from 0.1 to 60 seconds. Redirected output produces one sample unless you specify a count. CPU is the busy percentage across logical CPUs. RAM and the current filesystem use GiB. Upload and download rates sum non-loopback interfaces in KiB/s. Load is a one-minute average. Containers can expose host counters.</p>
+<pre data-label="Save the source and build a native monitor">tavi -m hqtui stats --source &gt; machine.tavi
+tavi build machine.tavi &amp;&amp; ./out/app --once</pre>
+<p>Choose a new filename if <code>machine.tavi</code> already exists. <a href="/examples/machine.tavi">Read the complete monitor source</a> for the available counters.</p>
+<h3 id="headline">Build a headline meter</h3>
+<p>Run <code>tavi -m hqtui</code> for the one-shot example. Type a headline and press Enter. Entering <strong>hello</strong> uses 5 of 40 characters and 1 of 8 words, so both meters read 12.5%.</p>
+<!--example:hqtui-->
+<pre data-label="Run your own dashboard">tavi run dashboard.tavi --input "Tavi makes terminals bright"</pre>
+<p><a href="/playground?package=hqtui">Try the calculations in the playground</a>. Native output renders the bars. Use <code>--plain</code> for numbers or set <code>NO_COLOR=1</code> for a monochrome terminal.</p>
+</section>
+
+<section id="mcp">
+<h2>MCP tools</h2>
+<p>Use the <a href="/starters/mcp.zip">MCP starter</a> to expose named tools over standard input and output. List and test your tools before connecting a client.</p>
+<pre data-label="Create and test a tool">tavi new mcp my-tools
+cd my-tools
+tavi mcp main.tavi --list
+tavi mcp main.tavi --call count_words --input "Hello Tavi"</pre>
+<!--example:mcp-->
+<p>The call returns <code>2</code>. Run <code>tavi mcp main.tavi</code> to wait for JSON-RPC messages. Copy the <code>mcpServers</code> entry from the generated <code>mcp.json</code> into your client. For the ZIP or a moved project, set the absolute path to <code>main.tavi</code>. The client needs <code>tavi</code> on its PATH.</p>
+<p>Run <code>tavi mcp</code> without a filename for the built-in <code>tavi_check</code> and <code>tavi_run</code> tools. The hosted MCP endpoint at <code>https://tavi.pit.world/mcp</code> serves the built-in tools. Your local tools stay on your machine.</p>
+</section>
+
+<section id="c0mpute">
+<h2>c0mpute plugin</h2>
+<p>Start with the <a href="/starters/c0mpute.zip">offline sample</a> to check the integration without network access. It reports 2 workers, 1 GPU worker and 1 gateway.</p>
+<pre data-label="Offline example">tavi new c0mpute fleet
+cd fleet
+tavi -m c0mpute nodes --from sample.json --run main.tavi</pre>
+<!--example:c0mpute-->
+<p>In the same folder, read a public snapshot, process it and save it for replay. Public reads use curl without credentials. Counts reflect the snapshot at the time of the request.</p>
+<pre data-label="Live network and replay">tavi -m c0mpute nodes
+tavi -m c0mpute nodes --run main.tavi
+tavi -m c0mpute nodes --json &gt; snapshot.json
+tavi -m c0mpute nodes --from snapshot.json --tsv</pre>
+<p><code>--run</code> feeds the program a tab-separated row per node. Columns are GPU flag (G or -), gateway flag (A or -), core count and RAM bytes. Each row ends in LF. These counters expect this format.</p>
+<h3 id="network">Git, CI and hosting</h3>
+<p>For account operations, install the official c0mpute CLI and sign in. Tavi forwards <code>git</code>, <code>ci</code>, <code>hosting</code>, <code>apps</code>, <code>storage</code> and <code>job</code> arguments to it. Network operations can incur charges. The following commands only display help.</p>
+<pre data-label="Inspect the available commands">tavi -m c0mpute git --help
+tavi -m c0mpute ci --help
+tavi -m c0mpute hosting --help</pre>
+</section>
+
+<section id="x402">
+<h2>x402 crawler gateway</h2>
+<p>Preview a crawler offer without building a web app. Open the printed URL and choose 1, 7 or 30 days. Preview mode listens on loopback, uses a placeholder destination and rejects payment proofs.</p>
+<pre data-label="Self-contained preview · Tavi 0.2.6+">tavi install @profullstack/x402-gateway
+tavi -m http-server 0 --x402-preview</pre>
+<p>Append <code>/crawl?days=7</code> to the origin to inspect the HTTP 402 response. At $1 per day, the offer is 7 USDC, or 7,000,000 base units. <a href="/playground?package=x402-gateway">Try the price calculation</a>.</p>
+<h3 id="x402-app">Preview your own app</h3>
+<p>Stop the demo. From the folder containing the <a href="#ui">UI example</a>, run both commands. For a monorepo, serve <code>apps/pwa</code> directly with the preview flag.</p>
+<pre data-label="Standalone UI">tavi web ./main2.tavi &amp;&amp;
+tavi -m http-server 0 -d out/web --x402-preview</pre>
+<h3 id="x402-live">Live payments</h3>
+<p>To enable real payments, configure <code>X402_SITE_URL</code> with the canonical HTTPS origin without a trailing slash, <code>CRAWL_PAY_TO</code> with your receiving EVM address and <code>COINPAY_X402_KEY</code> with a server-side key scoped to <code>payments:create</code>. The optional <code>X402_PRICE_CENTS</code> defaults to 100 per day.</p>
+<p>Keep credentials outside the web root. Only after configuring HTTPS or a trusted TLS terminator, replace <code>--x402-preview</code> with <code>--x402</code>. Use a fixed port for a reverse proxy. Crawler detection leaves regular visitors and some public resources free. Protect private data separately with authentication.</p>
+</section>
+
+<section id="benchmarks" data-group="Reference">
+<h2>Benchmarks</h2>
+<p><!--score--> These six workloads measure text and byte processing on one Linux x86-64 machine. They do not establish general app performance.</p>
+<!--benchmarks-->
+<p>Values are median milliseconds. Lower is faster. Rankings also include Java, Node.js and Python. <a href="/#bench">Compare all ten implementations</a> or inspect the raw <a href="/cli-results.json">CLI samples</a> and <a href="/results.json">scan samples</a>.</p>
+<pre data-label="Run the tests and all six benchmarks">tavi test &amp;&amp; tavi bench</pre>
+<p>Run <code>tavi bench cli</code> for fresh-process timings or <code>tavi bench scans</code> for in-memory scans. The full suite requires Linux, GCC, G++, Python 3, Node.js, Rust, Go, a Java 21 JDK and the .NET 10 SDK. Missing optional toolchains can leave results unmeasured.</p>
+<h3 id="method">How to read the numbers</h3>
+<p>All jobs run on one logical CPU with checked outputs. The first four tests include startup, pipes, computation and exit. Each uses 2 warmups and 15 timed rounds in shuffled order. The last two measure scans of an 8 MiB buffer, with 5 warmups and 9 timed scans per process across 3 processes.</p>
+<p>On compatible CPUs, Tavi combines up to eight counters in one AVX-512 pass. Eligible native Linux x86-64 filters stream input in 64 KiB chunks and use a small static runtime. The C and C++ commands use the reference buffered reader and standard startup. Tuned C calls optimized counters in separate passes. These choices affect the CLI rankings. Small differences can be noise.</p>
+<p>To save the raw results under <code>out/</code>, run these scripts in a <a href="#source">source checkout</a>. The gate checks all six workloads. Exit 1 means a performance target was missed. Exit 2 means a required result is unavailable.</p>
+<pre data-label="Reproduce and evaluate">python3 bench/run.py
+python3 bench/cli/run.py
+python3 bench/gate.py</pre>
+</section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<h3 id="unknown-package">Unknown package ui</h3>
+<p>Tavi 0.2.3 shipped with 12 modules. UI and c0mpute arrived in 0.2.4. The stats monitor requires 0.2.5, and automatic ports by default require 0.2.6. Check which executable your shell finds.</p>
+<pre data-label="Diagnose an old executable">type -a tavi
+tavi --version
+tavi search ui</pre>
+<p>If the package is missing, install the current release and put its directory first. Check for the exact <code>ui@</code> entry. A shell alias or another executable can shadow your installation.</p>
+<pre data-label="Repair the installation">curl -fsSL https://tavi.pit.world/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+"$HOME/.local/bin/tavi" --version
+"$HOME/.local/bin/tavi" info ui</pre>
+<h3 id="port-in-use">EADDRINUSE on port 8080</h3>
+<p>Keep the other server running. Inside your existing <code>my-app</code> directory, pass <code>0</code> for a free port. Open the exact address printed by Tavi.</p>
+<pre data-label="No need to recreate the app">tavi -m http-server 0 --directory apps/pwa</pre>
+<h3 id="missing-web">ENOENT or missing out/web</h3>
+<p><code>tavi install</code> updates dependencies. <code>tavi build</code> creates a binary. To create the directory, run <code>tavi web</code> with an existing filename. Join the commands with <code>&amp;&amp;</code> so a compiler error stops the server from starting.</p>
+<pre data-label="From the directory containing main2.tavi">tavi web ./main2.tavi &amp;&amp;
+tavi -m http-server 0 -d out/web --x402-preview</pre>
+<p>A missing <code>out/web</code> in preview mode can show the bundled demo. If you see the demo instead of your app, check that the web build succeeded in your current directory.</p>
+<h3 id="no-output">The program waits or prints nothing</h3>
+<p>Press Enter after typing input. A binding such as <code>const text = await readText()</code> needs a <code>print</code> to show a result. Use <code>--input "Hello Tavi"</code> for a noninteractive test. An MCP stdio server waits for a client until stdin closes.</p>
+<h3 id="network-errors">c0mpute returns 503 or 507</h3>
+<p>For a public node query that returns HTTP 503, replay the <a href="#c0mpute">sample snapshot</a> while the service recovers. A Git gateway returning HTTP 507 lacks storage for the push. Keep your local commit and retry with an available gateway. Use the <a href="#source">read-only mirror</a> to clone Tavi.</p>
+</section>
+
+<section id="source">
+<h2>Source and cookbook</h2>
+<p>Clone the public read-only Git mirror into a new directory. This command downloads the repository directly. A local <code>tavi.bundle</code> file is only needed for an offline clone.</p>
+<pre data-label="Get the source">git clone https://tavi.pit.world/tavi.git
+cd tavi
+./tavi test</pre>
+<p><a href="/tavi.zip" download>Source ZIP</a> · <a href="/tavi.bundle" download>Git bundle</a> · <a href="/SHA256SUMS">Release checksums</a></p>
+<p><a href="/#book">Get the Tavi Cookbook</a> in PDF, EPUB, HTML or Markdown, or download the ZIP with the example files. The website asks for an email address. The repository also includes all formats and 208 runnable examples under <code>cookbook/</code>. Chapter 13 covers HQTUI.</p>
+<pre data-label="From the repository root">./tavi run cookbook/recipes/99a.tavi --input "Hello Tavi"</pre>
+</section>
+<footer><a href="#top">Back to top ↑</a><a href="/playground">Open playground ↗</a></footer>
+</main></div>
+</body></html>
