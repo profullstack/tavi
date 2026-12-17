@@ -122,6 +122,52 @@ async function renderDraft(panel,m){
   input.oninput=update
   update()
 }
+// Each package carries the benchmark of its example. The card opens the full results.
+const ms=v=>(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.round(v))+' ms'
+const kib=v=>Math.round(v/1024)+' KiB'
+const dialog=child(document.body,'dialog')
+dialog.setAttribute('aria-labelledby','bench-title')
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+function showBenchmark(m){
+  const b=m.benchmark
+  dialog.replaceChildren()
+  const head=child(dialog,'div','','row')
+  child(head,'h2',m.name+' benchmark').id='bench-title'
+  child(head,'small','v'+b.version)
+  child(dialog,'p','Measured through the package example. '+b.outputs_verified+' printed values matched before timing.')
+  const table=child(dialog,'table')
+  const top=child(child(table,'thead'),'tr')
+  for(const text of ['Step','Median','Fastest','Spread'])child(top,'th',text)
+  const body=child(table,'tbody')
+  for(const [label,row] of [['Check',b.check_ms],['Build',b.build_ms],['Run',b.run_ms]]){
+    const tr=child(body,'tr')
+    child(tr,'td',label)
+    child(tr,'td',ms(row.median))
+    child(tr,'td',ms(row.fastest))
+    child(tr,'td',(row.spread*100).toFixed(1)+'%')
+  }
+  const facts=child(dialog,'dl')
+  for(const [label,value] of [
+    ['Startup floor',ms(b.floor_ms)+' for an empty C program'],
+    ['Fastest run over floor',ms(Math.max(0,b.run_ms.fastest-b.floor_ms))],
+    ['Executable',kib(b.executable_bytes)+' ('+b.executable_bytes.toLocaleString('en-US')+' bytes)'],
+    ['WebAssembly',b.wasm_bytes==null?'Native only':b.wasm_bytes.toLocaleString('en-US')+' bytes'],
+    ['Example size',b.tokens+' tokens'],
+    ['Exports',m.exports.length+' functions'],
+    ['Rounds',b.rounds+' fresh processes per step, after 2 warmups'],
+    ['Measured',b.measured+' with '+b.tavi],
+    ['Machine',b.cpu+', '+b.cpus+' CPUs, load '+b.load]
+  ]){
+    child(facts,'dt',label)
+    child(facts,'dd',value)
+  }
+  if(b.load>b.cpus/2)child(dialog,'p','The machine was busy during this run. Treat small differences as noise.','status')
+  child(dialog,'pre','python3 bench/modules/run.py')
+  const close=child(child(dialog,'div','','row'),'button','Close')
+  close.type='button'
+  close.onclick=()=>dialog.close()
+  dialog.showModal()
+}
 for(const m of modules){
   const card=child($('catalog'),'article')
   card.id=m.name
@@ -184,6 +230,17 @@ for(const m of modules){
     child(guide,'p','Tavi 0.2.6+ includes a demo at the printed URL. No project required. To serve your own app, stop the demo with Ctrl+C and replace main.tavi with your filename.')
     child(guide,'pre','tavi web main.tavi &&\ntavi -m http-server -d out/web --x402-preview')
     child(guide,'p','Try /crawl?days=7 at the printed address. Preview rejects payments. Playground calculates a quote. Live settlement requires --x402 and server credentials. See README.md in the release for configuration.')
+  }
+  if(m.benchmark){
+    const b=m.benchmark
+    const open=child(card,'button','','bench')
+    open.type='button'
+    open.setAttribute('aria-haspopup','dialog')
+    open.setAttribute('aria-label','Benchmark results for '+m.name)
+    child(open,'b','Benchmark')
+    for(const [label,value] of [['Check',ms(b.check_ms.median)],['Run',ms(b.run_ms.median)],['Binary',kib(b.executable_bytes)]])
+      child(child(open,'span',value),'i',label)
+    open.onclick=()=>showBenchmark(m)
   }
   const actions=child(card,'div','','row')
   const cmd='tavi install '+m.name

@@ -329,7 +329,7 @@ Adding a package optionally pins its bundled version in the nearest tavi.json, s
 
 Tavi pins each external URL and SHA-256 digest in tavi.json. Review the source before trusting the first install. Run `tavi install` without arguments to restore missing files from a trusted manifest. Builds work offline using .tavi/modules and verify hashes before loading. Use `tavi uninstall double` to remove the import. To change an existing digest, remove its pin first. Hosted Playground examples use bundled packages only.
 
-Each modules/ directory contains index.tavi with independent typed functions, example.tavi and package.json with the version, input and expected results. Run `node scripts/modules.mjs` after changes and `node test.mjs` to check native and WebAssembly results. Division uses floating point. Avoid zero denominators for means and percentage changes.
+Each modules/ directory contains index.tavi with independent typed functions, example.tavi and package.json with the version, input and expected results. Run `node scripts/modules.mjs` after changes and `node test.mjs` to check native and WebAssembly results. Every module also needs benchmark.json for its current version. Run `python3 bench/modules/run.py --save` after adding a module or changing its version and commit the file. `node scripts/modules.mjs --check`, which the tests run, rejects a module with no benchmark or one measured for another version. The Modules page shows each benchmark on a card that opens the full results. Division uses floating point. Avoid zero denominators for means and percentage changes.
 
 ## Targets
 

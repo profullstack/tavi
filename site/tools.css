@@ -24,6 +24,15 @@ article{display:flex;flex-direction:column;gap:15px;scroll-margin-top:30px}artic
 [hidden]{display:none!important}article small{color:#486047;background:#eef4e6;padding:4px 9px;border-radius:7px}
 .exports{display:flex;gap:6px;flex-wrap:wrap}code{font-size:13px;background:#f1f4ee;padding:3px 7px;border-radius:6px}
 article .row:last-child{margin-top:auto;border-top:1px solid #dce3d7;padding-top:16px}
+.bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;text-align:left;background:#f4f8ec;border-color:#d3dfc4;padding:11px 14px}
+.bench b{grid-column:1/-1;font:650 12px/1.6 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#396646}
+.bench span{display:flex;flex-direction:column-reverse;font:650 15px/1.4 ui-monospace,monospace}.bench i{font:400 12px/1.4 system-ui,sans-serif;color:#4b6052}
+dialog{width:min(620px,92vw);max-height:90vh;overflow:auto;border:1px solid var(--rule);border-radius:18px;padding:26px;color:var(--ink);background:#fffffb}
+dialog::backdrop{background:#14261fa6}dialog>*+*{margin-top:16px}dialog .row:last-child{justify-content:flex-end}
+dialog table{width:100%;border-collapse:collapse;font:14px/1.6 ui-monospace,monospace}
+dialog th,dialog td{padding:7px 4px;border-bottom:1px solid #dce3d7;text-align:right}dialog th:first-child,dialog td:first-child{text-align:left}
+dialog th{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#396646}
+dialog dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin-bottom:0;font-size:14px}dialog dt{color:#4b6052}dialog dd{margin:0;overflow-wrap:anywhere}
 .copy{font:14px ui-monospace,monospace;padding:10px;background:transparent;border-color:var(--rule)}
 summary{font-size:14px;font-weight:650;cursor:pointer}pre,output{white-space:pre-wrap;overflow-wrap:anywhere}
 pre{padding:16px;background:var(--ink);color:var(--lime);border-radius:10px;margin-top:12px;font-size:13px}

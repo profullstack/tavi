@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0",
+  "tavi": "Tavi 0.2.6",
+  "measured": "2026-12-17",
+  "cpu": "QEMU Virtual CPU version 2.5+",
+  "cpus": 16,
+  "load": 45.3,
+  "rounds": 10,
+  "check_ms": {
+    "median": 283.049,
+    "fastest": 190.813,
+    "spread": 0.252
+  },
+  "build_ms": {
+    "median": 845.826,
+    "fastest": 703.342,
+    "spread": 0.055
+  },
+  "run_ms": {
+    "median": 4.123,
+    "fastest": 2.539,
+    "spread": 0.276
+  },
+  "floor_ms": 1.751,
+  "tokens": 44,
+  "executable_bytes": 21472,
+  "wasm_bytes": 271,
+  "outputs_verified": 3
+}
