@@ -112,8 +112,14 @@ async function main(){
     return checkRelease(root,command,file)
   }
   if(['search','info','install','add','remove','uninstall','list'].includes(command))return packages(command,process.argv.slice(3))
-  if(!['run','check','build','web','export'].includes(command)||!file){
+  if(command==='deploy'&&(!file||file.startsWith('-'))){
+    if(file)args.unshift(file)
+    file='main.tavi'
+  }
+  if(!['run','check','build','web','export','deploy'].includes(command)||!file){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
+    console.log('       tavi build FILE.tavi [--ci | --local]   (c0mpute CI when c0mpute.toml has the tavi job)')
+    console.log('       tavi deploy [FILE.tavi] [--name NAME] [--domain DOMAIN]... [--dry-run]   (c0mpute hosting)')
     console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')
     console.log('       tavi run FILE.tavi [--input TEXT | --hex HEX | --input-file PATH]')
     console.log('       tavi -m c0mpute nodes [--json | --tsv | --run FILE.tavi] | tavi new --list')
@@ -127,6 +133,22 @@ async function main(){
     return
   }
   const ir=compileProject(file,['check','run','build'].includes(command))
+  if(command==='deploy'){
+    // Build the web app, then publish it as a static site through the c0mpute plugin.
+    const {deploy,deployOptions,siteName}=await import('./src/deploy.mjs')
+    const opts=deployOptions(args),name=siteName(file,opts.name),site=join(resolve(opts.out??'out'),'web')
+    web(site,ir,file)
+    return deploy(site,name,opts)
+  }
+  if(command==='build'){
+    // In a project set up for it, compile on a c0mpute builder instead of this machine.
+    const {buildMode,ciBuild}=await import('./src/deploy.mjs')
+    if(buildMode(args)==='ci'){
+      console.log(ciBuild(file,args,resolve(args.includes('--out')?args[args.indexOf('--out')+1]:'out')))
+      return
+    }
+    args=args.filter(a=>a!=='--local')
+  }
   const dest=resolve(command!=='run'&&args.includes('--out')?args[args.indexOf('--out')+1]:'out')
   if(command==='check'){ if(!ir.stats)wasm(ir); console.log('OK '+file);return }
   if(command==='run'){

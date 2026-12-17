@@ -125,6 +125,18 @@ print("Gateways", gateways(rows))
 
 The git, ci, hosting, apps, storage and job subcommands forward arguments to the official c0mpute executable on PATH. They use its account settings and can incur normal network charges. Generating a starter and querying public snapshots do not submit jobs.
 
+### Deploy and build on c0mpute
+
+~~~sh
+tavi deploy --dry-run
+tavi deploy main.tavi --name my-app --domain app.example.org
+tavi build main.tavi --ci
+~~~
+
+`tavi deploy` builds the web app for a program and publishes that folder with `c0mpute hosting publish`. It defaults to main.tavi and names the site after tavi.json or the folder. Use --dry-run to build and print the c0mpute command without publishing. Repeat --domain for custom domains.
+
+`tavi build FILE.tavi --ci` compiles on a c0mpute builder. The first run adds a `[ci.jobs.tavi]` job to c0mpute.toml. Commit it. After that, every `tavi build` in the project runs that job with `c0mpute ci run` and copies the result into out/. Pass --local to compile on this machine. A build inside a CI job always compiles locally. The executable is built for the builder, which is Linux in a container. A project without the job compiles locally as before. Both commands use your installed c0mpute CLI, account and builders.
+
 ## Start a CLI or MCP project
 
 Use Tavi 0.2.3 or newer. Both starters are bundled and work offline. Each creates a fresh directory with main.tavi, a pinned tavi.json, a README and a .gitignore. Existing directories are left untouched.
