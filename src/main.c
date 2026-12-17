@@ -18,7 +18,7 @@ int main(void) {
             cap=cap?cap*2:65536;
             void *buf=realloc(p,cap);
             if (!buf) { free(p); fputs("Input too large\n",stderr); return 2; }
-            p=buf;
+            p=(uint8_t *)buf;
         }
         size_t got=fread(p+n,1,cap-n,stdin);
         if (!got) break;

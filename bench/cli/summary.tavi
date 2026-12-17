@@ -1,0 +1,7 @@
+import { words, characters, lineBreaks } from "text"
+import { utf8Size } from "bytes"
+const s = await readText()
+print(words(s))
+print(characters(s))
+print(lineBreaks(s))
+print(utf8Size(s))

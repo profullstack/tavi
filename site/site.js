@@ -17,30 +17,56 @@ async function execute(){
 }
 $('#run').onclick=execute
 execute()
-const data=await (await fetch('./results.json')).json()
-$('#method').textContent=data.cpu+' · '+data.platform+' · 8 MiB of repeated ASCII text, warm cache, one logical CPU. C, C++ and Tavi use GCC 14.2 with -O3 -march=native. Rust uses opt-level=3 and target-cpu=native.'
+$('#runtest').onclick=async()=>{
+  $('#runtest').disabled=true
+  $('#localresult').textContent='Checking both implementations…'
+  try{
+    const {deviceBenchmark}=await import('./device.mjs')
+    const r=await deviceBenchmark()
+    $('#localresult').textContent='Tavi Wasm '+r.wasm.toFixed(3)+' ms  ·  JavaScript '+r.js.toFixed(3)+' ms  ·  Outputs match'
+  }catch(e){$('#localresult').textContent=e.message}
+  finally{$('#runtest').disabled=false}
+}
+const [scans,cli]=await Promise.all(['results.json','cli-results.json'].map(async p=>(await fetch('./'+p)).json()))
+const descriptions={
+  unicode:'About 1 MiB of multilingual UTF-8 text. Count words, code points, line feeds and bytes.',
+  startup:'A 35-byte note. Launch a process, read input, compute four text statistics and print them.',
+  logs:'7.92 MiB of tab-separated logs. Count records by line feed, tabs, alert markers and bytes.',
+  binary:'4 MiB of seeded random bytes. Count byte values 0, 127 and 255 and report the total size.',
+  count:'Count line feeds in an 8 MiB ASCII buffer.',
+  words:'Count whitespace-delimited words in an 8 MiB ASCII buffer.'
+}
 function show(task){
-  const speed={}
-  for(const [key,list] of Object.entries(data.samples[task])){
+  const full=Object.hasOwn(cli.cases,task)
+  const data=full?cli:scans
+  const samples=full?cli.cases[task].samples:scans.samples[task]
+  const times={}
+  for(const [name,list] of Object.entries(samples)){
     const a=[...list].sort((a,b)=>a-b)
-    speed[key]=data.bytes/a[Math.floor(a.length/2)]
+    times[name]=a[Math.floor(a.length/2)]
   }
-  const ratio=k=>(speed.Tavi/speed[k]).toFixed(2)+'×'
-  $('#summary').textContent='Tavi reached '+ratio('C')+' the throughput of the straightforward C loop and '+ratio('Tuned C')+' that of tuned C. The 1.59× target was met against the first implementation only.'
-  for(const t of ['count','words'])$('#'+t).setAttribute('aria-pressed',String(t===task))
+  const ratio=k=>times[k]/times.Tavi
+  const value=k=>full?times[k]/1e6:scans.bytes/times[k]
+  const format=k=>ratio(k).toFixed(2)+'×'
+  $('#summary').textContent=descriptions[task]+' Tavi reached '+format('C')+' the speed of C and '+format('Tuned C')+' the speed of tuned C.'
+  $('#legend').textContent=(full?'Lower times are better.':'Higher throughput is better.')+' The bar shows relative speed. A Tavi ratio above 1 means Tavi ran faster. Ratios use unrounded medians.'
+  $('#method').textContent=data.cpu+' · '+data.platform+'. One logical CPU. '+(full?
+    'Each sample includes launching a fresh process, stdin, computation, stdout and exit. We ran two warmup rounds and 15 measured rounds in shuffled order, checking every output. Startup includes runtime and JIT overhead for managed languages. Compilation was separate. C and C++ use the same I/O code as Tavi. Tuned C calls the same optimized counters as Tavi, while plain C combines its counts in one pass. Rust validates UTF-8 for text.':
+    'Each result uses 27 scans across three processes after five warmups each. This test excludes I/O, process launch and compilation. Tuned C uses vector instructions and population counts. Python allocates a list when splitting words.')+' C, C++ and Tavi use GCC with -O3 -march=native. Rust uses opt-level=3 with the native CPU target.'
+  for(const t of Object.keys(descriptions))$('#'+t).setAttribute('aria-pressed',String(t===task))
   const table=$('#table')
-  table.innerHTML='<div class="entry head"><span>Implementation</span><span>Throughput</span><span>GB/s</span><span>Tavi ratio</span></div>'
-  for(const [k,v] of Object.entries(speed).sort((a,b)=>b[1]-a[1])){
+  table.innerHTML='<div class="entry head"><span>Language</span><span>Speed</span><span>'+(full?'Time (ms)':'GB/s')+'</span><span>Tavi ratio</span></div>'
+  const best=Math.min(...Object.values(times))
+  for(const k of Object.keys(times).sort((a,b)=>times[a]-times[b])){
     const row=document.createElement('div')
     row.className='entry'+(k==='Tavi'?' tavi':'')
-    for(const text of [k,'',v.toFixed(2),k==='Tavi'?'—':ratio(k)]){
+    for(const label of [k,'',value(k).toFixed(full?3:2),k==='Tavi'?'—':format(k)]){
       const span=document.createElement('span')
-      span.textContent=text
-      if(!text){
+      span.textContent=label
+      if(!label){
         span.className='track'
-        const bar=document.createElement('div')
-        bar.className='bar'
-        bar.style.width=100*v/Math.max(...Object.values(speed))+'%'
+        const bar=document.createElement('i')
+        bar.style.width=100*best/times[k]+'%'
         span.append(bar)
       }
       row.append(span)
@@ -48,5 +74,5 @@ function show(task){
     table.append(row)
   }
 }
-for(const task of ['count','words'])$('#'+task).onclick=()=>show(task)
-show('count')
+for(const task of Object.keys(descriptions))$('#'+task).onclick=()=>show(task)
+show('unicode')

@@ -1,0 +1,5 @@
+const packet = await readBytes()
+print(packet.count(0))
+print(packet.count(127))
+print(packet.count(255))
+print(packet.length)

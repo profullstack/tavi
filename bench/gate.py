@@ -3,6 +3,12 @@ import json,statistics,sys
 from pathlib import Path
 r=json.loads(Path('out/results.json').read_text())
 status=0
+extra=Path('out/cli-results.json')
+if extra.exists():
+    r['samples'].update({name:row['samples'] for name,row in json.loads(extra.read_text())['cases'].items()})
+else:
+    print('Run python3 bench/cli/run.py to include all required CLI workloads')
+    status=2
 for task in ('count','words'):
     rows=r['samples'][task]
     for key in ('C','C++','Tuned C','Rust','Go','.NET'):

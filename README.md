@@ -102,8 +102,11 @@ Tavi emits C. For counting one byte it uses 64 small counters that widen every 2
 
 ```sh
 python3 bench/run.py
+python3 bench/cli/run.py
 python3 bench/gate.py
 ```
+
+The CLI suite runs four complete commands with two warmup rounds and 15 measured rounds, including process launch, stdin, stdout and exit. It checks four outputs per command. Tuned C calls the Tavi runtime directly as a control. The other C implementation combines counters in a single pass. The fresh-process measurements include runtime initialization for managed languages. The results in bench/cli-results.json describe these workloads only.
 
 The Linux harness needs GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for the full matrix. The gate exits 1 on a missed performance target and 2 when required data is missing. Fresh results go to out/results.json. The published report uses a fixed snapshot and is not overwritten by a local run.
 

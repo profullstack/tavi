@@ -50,20 +50,26 @@ print("Characters", text.length)
 print("Bytes", text.bytes().length)</textarea>
 <label>Input<input value="Ship a small binary." spellcheck="false"></label>
 <div class="row bottom"><button id="run">Run ▶</button><output aria-live="polite"></output></div></div></section>
-<div class="metrics" aria-label="Line break scan throughput ratios">
-<div class="metric"><b>9.00×</b><span>vs. the C loop</span></div>
-<div class="metric"><b>4.38×</b><span>vs. Rust iterators</span></div>
-<div class="metric"><b>2.10×</b><span>vs. Go bytes.Count</span></div>
-<div class="metric"><b>1.21×</b><span>vs. tuned C</span></div>
-</div><small class="fine">Line break throughput on a warm 8 MiB buffer. One CPU, 27 timed samples per implementation. <a href="#bench">See both tests ↓</a></small>
-<section id="bench"><div class="kicker">Benchmark results &nbsp; / &nbsp; native</div>
-<div class="row title"><h2>How fast is Tavi?</h2><div class="tabs"><button id="count" aria-pressed="true">Line breaks</button><button id="words" aria-pressed="false">Words</button></div></div>
-<p id="summary"></p>
+<div class="metrics" aria-label="Tavi CLI median times">
+<div class="metric"><b>0.99 ms</b><span>35-byte note</span></div>
+<div class="metric"><b>2.50 ms</b><span>1 MiB multilingual text</span></div>
+<div class="metric"><b>13.01 ms</b><span>7.92 MiB access log</span></div>
+<div class="metric"><b>6.52 ms</b><span>4 MiB binary input</span></div>
+</div><small class="fine">Median CLI time from process launch to exit, including input and output. 15 runs per workload. <a href="#bench">Compare all six tests</a></small>
+<section id="bench"><div class="kicker">Benchmark results &nbsp; / &nbsp; ten implementations</div>
+<h2>How fast is Tavi?</h2>
+<p>Choose a workload to compare Tavi with C, tuned C, C++, Rust, Go, .NET, Java, Node.js and Python. None of these tests reached 1.59× the speed of tuned C.</p>
+<div class="choices"><div><b>Full CLI runs</b><div class="tabs"><button id="unicode" aria-pressed="true">UTF-8 text</button><button id="startup">Tiny input</button><button id="logs">Access logs</button><button id="binary">Binary data</button></div></div>
+<div><b>In-memory scans</b><div class="tabs"><button id="count">Line breaks</button><button id="words">Words</button></div></div></div>
+<p id="summary" aria-live="polite"></p>
 <div class="table" id="table"></div>
-<p><small>Higher throughput is better. The ratio divides Tavi throughput by each implementation’s throughput. A ratio of 1.00× means a tie. These two scans measure specific implementations on one machine.</small></p>
+<p id="legend"></p>
 <details><summary>Method, CPU and limitations</summary>
-<p id="method"></p><p>Each result is the median of 27 timed scans in three processes after five warmups each. Every result is checked. File loading, startup, compilation and rendering are excluded. Tavi uses specialized counting code compiled with GCC. Tuned C uses AVX-512 masks and population counts. Go and .NET use library byte counts. Rust uses an iterator. Python splits words into a list, which costs extra memory. No comparison covers a full application.</p>
-<p><a href="./results.json">Raw timings and compiler versions ↗</a></p></details></section>
+<p id="method"></p>
+<p>Small differences may be noise. These tests do not measure UI rendering, network requests, database queries or mobile battery use. Download the release to inspect the programs in bench/ and reproduce the measurements.</p>
+<p><a href="./cli-results.json">CLI samples and versions</a> · <a href="./results.json">In-memory samples and versions</a></p></details>
+<div class="device"><h3>Try this device</h3><p>Compare Tavi WebAssembly with a JavaScript loop. Both count words, code points and line feeds in the same 264 KiB UTF-8 buffer. The median covers 11 scans after five warmups. Compilation, copying and display time are excluded.</p><button id="runtest">Run local benchmark</button><output id="localresult" aria-live="polite"></output></div>
+</section>
 <section id="book"><div class="jacket"><img src="cover.png" alt="The Tavi Cookbook, second edition"></div><div>
 <div class="kicker">Free book &nbsp; / &nbsp; 200-page PDF</div>
 <h2>The Tavi Cookbook</h2><p>Work through 96 recipes and 96 exercises, from counting UTF-8 bytes to shipping a native app. Every example includes a command and its tested output.</p>

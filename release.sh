@@ -24,7 +24,7 @@ git bundle verify "$dest/tavi.bundle"
  cp -r generated/web "$dest/app-copy"
  if [ -d "$dest/app" ]; then mv "$dest/app" "$stage/old-app"; fi
  mv "$dest/app-copy" "$dest/app"
- cp -r site/* src/wasm.mjs src/compiler.mjs src/modules.mjs bench/results.json "$dest/"
+ cp -r site/* src/wasm.mjs src/compiler.mjs src/modules.mjs bench/results.json bench/cli-results.json "$dest/"
  mkdir -p "$dest/modules"
  for package in modules/*; do cp "$package/index.tavi" "$dest/modules/$(basename "$package").tavi"; done
  node --input-type=module -e 'import {modules} from "./src/modules.mjs"; console.log(JSON.stringify(modules,null,2))' > "$dest/modules.json"

@@ -1,0 +1,5 @@
+const log = await readBytes()
+print(log.count(10))
+print(log.count(9))
+print(log.count(33))
+print(log.length)

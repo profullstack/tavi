@@ -8,5 +8,5 @@ outputs = ["out/app"]
 
 [ci.jobs.bench]
 needs = ["test"]
-run = "python3 bench/run.py"
-outputs = ["out/results.json"]
+run = ["python3 bench/run.py", "python3 bench/cli/run.py"]
+outputs = ["out/results.json", "out/cli-results.json"]
