@@ -18,6 +18,24 @@ export const modules = [
     "example": "import { utf8Size, kibibytes } from \"bytes\"\n\nconst message = await readText()\nprint(\"UTF-8 bytes\", utf8Size(message))\nprint(\"KiB\", kibibytes(2048))\n"
   },
   {
+    "name": "c0mpute",
+    "version": "0.1.0",
+    "description": "Count workers, GPUs and gateways from the public network snapshot. Use tavi -m c0mpute nodes --run main.tavi or start with tavi new c0mpute.",
+    "input": "G\tA\t16\t34359738368\n-\t-\t4\t8589934592\n",
+    "expected": [
+      2,
+      1,
+      1
+    ],
+    "exports": [
+      "workers",
+      "gpuWorkers",
+      "gateways"
+    ],
+    "source": "function workers(rows: bytes): number {\n  return rows.count(\"\\n\")\n}\nfunction gpuWorkers(rows: bytes): number {\n  return rows.count(\"G\")\n}\nfunction gateways(rows: bytes): number {\n  return rows.count(\"A\")\n}\n",
+    "example": "import { workers, gpuWorkers, gateways } from \"c0mpute\"\n\nconst rows = await readBytes()\nprint(\"Workers\", workers(rows))\nprint(\"GPU workers\", gpuWorkers(rows))\nprint(\"Gateways\", gateways(rows))\n"
+  },
+  {
     "name": "cli",
     "version": "0.1.0",
     "description": "Build a native command with positional arguments, files, pipes, prompts and --help. Start with tavi new cli my-cli.",
@@ -176,6 +194,37 @@ export const modules = [
     ],
     "source": "function hours(value: number): number {\n  return value * 3600000\n}\n\nfunction minutes(value: number): number {\n  return value * 60000\n}\n\nfunction seconds(value: number): number {\n  return value * 1000\n}\n\nfunction toSeconds(ms: number): number {\n  return ms / 1000\n}\n",
     "example": "import { minutes, seconds, toSeconds } from \"time\"\n\nconst timeout = minutes(2) + seconds(30)\nprint(\"Timeout in ms\", timeout)\nprint(\"Seconds\", toSeconds(timeout))\n"
+  },
+  {
+    "name": "ui",
+    "version": "0.1.0",
+    "description": "Share a native screen, text input, actions, live metrics and a progress bar across iOS, Android, desktop, CLI and PWA. Try tavi new app.",
+    "builtins": [
+      "screen",
+      "textInput",
+      "metric",
+      "progressBar",
+      "sampleButton",
+      "clearButton"
+    ],
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      10,
+      10,
+      5
+    ],
+    "exports": [
+      "percentUsed",
+      "screen",
+      "textInput",
+      "metric",
+      "progressBar",
+      "sampleButton",
+      "clearButton"
+    ],
+    "source": "// Use screen(title, subtitle), textInput(label), metric(label, value),\n// progressBar(label, value, maximum), sampleButton(label, text) and\n// clearButton(label) at the top level. The host renders the controls.\nfunction percentUsed(value: number, maximum: number): number {\n  return value / maximum * 100\n}\n",
+    "example": "import { screen, textInput, metric, progressBar, sampleButton, clearButton } from \"ui\"\n\nscreen(\"Draft\", \"A quiet place to write. Everything stays on this device.\")\nconst text = await textInput(\"Your draft\")\nsampleButton(\"Try a sample\", \"A short walk before breakfast always helps me find the first sentence.\")\nclearButton(\"Clear\")\n\nmetric(\"Words\", text.words())\nmetric(\"Characters\", text.length)\nmetric(\"UTF-8 bytes\", text.bytes().length)\nprogressBar(\"200 character goal\", text.length, 200)\n"
   },
   {
     "name": "units",

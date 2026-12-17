@@ -2,28 +2,49 @@ const $=s=>document.querySelector(s)
 async function start(){
   const config=await (await fetch('./app.json')).json()
   const {instance:{exports:app}}=await WebAssembly.instantiate(await (await fetch('./app.wasm')).arrayBuffer())
+  const ui=config.ui||{}
   document.title=$('#title').textContent=config.title
-  const fields=config.labels.map(label=>{
+  $('#subtitle').textContent=ui.subtitle||''
+  const input=$('#input')
+  $('#prompt').textContent=ui.input||config.prompt||'Type or paste text'
+  $('#clear').textContent=ui.clearButton||'Clear'
+  $('#clear').hidden=!!ui.input&&!ui.clearButton
+  if(!config.input)$('#controls').hidden=input.hidden=true
+  const fields=config.labels.map((label,i)=>{
     const card=document.createElement('article'),number=document.createElement('strong')
-    card.append(label,number);$('section').append(card)
-    return number
+    card.append(label,number)
+    let bar
+    if(config.bars?.[i]){
+      card.className='bar'
+      bar=document.createElement('progress')
+      bar.max=100;bar.setAttribute('aria-label',label);card.append(bar)
+    }
+    $('section').append(card)
+    return {number,bar}
   })
-  const input=$('textarea')
-  if(config.prompt)$('#prompt').firstChild.nodeValue=config.prompt
-  if(!config.labels.length)$('section').textContent='Add a print statement to display a result.'
-  if(!config.input) $('#prompt').hidden=$('#clear').hidden=true
-  async function run(read){
-    const data=new TextEncoder().encode(await read())
+  if(!fields.length)$('section').textContent='Add a print statement to display a result.'
+  function render(){
+    const data=new TextEncoder().encode(input.value)
     const more=data.byteLength+1024-app.memory.buffer.byteLength
-    if(more>0) app.memory.grow(Math.ceil(more/65536))
+    if(more>0)app.memory.grow(Math.ceil(more/65536))
     new Uint8Array(app.memory.buffer,1024).set(data)
     app.evaluate(data.length)
     const values=new Float64Array(app.memory.buffer,0,fields.length)
-    fields.forEach((f,i)=>f.textContent=config.textFields?.[i]?input.value:values[i].toLocaleString(undefined,{maximumSignificantDigits:15}))
+    fields.forEach(({number,bar},i)=>{
+      if(bar)bar.value=Number.isFinite(values[i])?Math.max(0,Math.min(100,values[i])):0
+      number.textContent=config.textFields[i]?input.value:values[i].toLocaleString(undefined,bar?{maximumFractionDigits:2}:{maximumSignificantDigits:15})+(bar?'%':'')
+    })
   }
-  input.oninput=()=>run(()=>input.value)
-  $('#clear').onclick=()=>{input.value='';input.oninput();input.focus()}
-  await input.oninput()
+  function replace(text){input.value=text;render();input.focus()}
+  input.oninput=render
+  $('#clear').onclick=()=>replace('')
+  if(ui.sampleButton){
+    $('#sample').hidden=false
+    $('#sample').textContent=ui.sampleButton
+    $('#sample').onclick=()=>replace(ui.sample)
+  }
+  render()
+  $('#status').textContent='Ready'
   if('serviceWorker' in navigator){
     await navigator.serviceWorker.register('./sw.js')
     await navigator.serviceWorker.ready

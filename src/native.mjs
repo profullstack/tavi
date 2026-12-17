@@ -3,9 +3,11 @@ const literal=s=>'"'+Array.from(Buffer.from(s),b=>'\\'+b.toString(8).padStart(3,
 export function native(ir) {
   const lines=[readFileSync(new URL('runtime.c',import.meta.url),'utf8'),
     'int tavi_fields(void) { return '+ir.outputs.length+'; }',
-    'const char *tavi_prompt(void) { return '+literal(ir.prompt??'Input: ')+'; }',
+    'const char *tavi_prompt(void) { return '+literal(ir.ui.input?ir.ui.input+': ':ir.prompt??'Input: ')+'; }',
+    ...Object.entries({title:ir.ui.screen??'Tavi',subtitle:ir.ui.subtitle??'',input:ir.ui.input??ir.prompt??'Type or paste text',sample:ir.ui.sample??'',action:ir.ui.sampleButton??'',clear:ir.ui.clearButton??''})
+      .map(([key,value])=>'const char *tavi_ui_'+key+'(void) { return '+literal(value)+'; }'),
     'int tavi_is_text(int i) { static const int fields[] = {'+ir.outputs.map(o=>Number(o.ref.type==='string')).concat(0).join(',')+'}; return fields[i]; }',
-    'int tavi_widget(int i) { static const int fields[] = {'+ir.outputs.map(o=>o.widget==='meter'?1:o.widget==='progress'?2:0).concat(0).join(',')+'}; return fields[i]; }',
+    'int tavi_widget(int i) { static const int fields[] = {'+ir.outputs.map(o=>o.widget==='meter'?1:o.widget==='progress'?2:o.widget==='bar'?3:0).concat(0).join(',')+'}; return fields[i]; }',
     'const char *tavi_label(int i) {',
     '  static const char *names[] = {'+ir.outputs.map(o=>literal(o.label)).concat('0').join(', ')+'};',
     '  return i>=0 && i<tavi_fields()?names[i]:"";','}',

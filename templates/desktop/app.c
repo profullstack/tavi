@@ -17,7 +17,17 @@ extern void gtk_label_set_text(Widget,const char*),gtk_label_set_xalign(Widget,f
 extern const char *gtk_label_get_text(Widget);
 extern void g_object_get(Widget,const char*,...),g_free(void*);
 extern unsigned long g_signal_connect_data(Widget,const char*,Callback,void*,Callback,int);
-static Widget labels[64];
+extern Widget gtk_button_new_with_label(const char*),gtk_progress_bar_new(void);
+extern void gtk_progress_bar_set_fraction(Widget,double);
+static Widget labels[64],bars[64];
+static void sample(Widget w,void *buffer){(void)w;gtk_text_buffer_set_text(buffer,tavi_ui_sample(),-1);}
+static void clear_text(Widget w,void *buffer){(void)w;gtk_text_buffer_set_text(buffer,"",0);}
+static void add_button(Widget row,const char *label,Callback cb,Widget buf){
+    if(!*label)return;
+    Widget btn=gtk_button_new_with_label(label);
+    g_signal_connect_data(btn,"clicked",cb,buf,NULL,0);
+    gtk_box_pack_start(row,btn,0,0,0);
+}
 static void render(Widget buffer,void *ctx){
     (void)ctx;
     char *s=NULL;
@@ -34,7 +44,11 @@ static void render(Widget buffer,void *ctx){
             continue;
         }
         char text[1024];
-        snprintf(text,sizeof text,"%s    %.15g",tavi_label(i),result[i]);
+        if(bars[i]){
+            double percent=result[i];
+            gtk_progress_bar_set_fraction(bars[i],percent>0?(percent<100?percent/100:1):0);
+            snprintf(text,sizeof text,"%s    %.5g%%",tavi_label(i),percent);
+        }else snprintf(text,sizeof text,"%s    %.15g",tavi_label(i),result[i]);
         gtk_label_set_text(labels[i],text);
     }
     g_free(s);
@@ -43,21 +57,33 @@ static void close_app(Widget w,void *ctx){(void)w;(void)ctx;gtk_main_quit();}
 int main(int argc,char **argv){
     gtk_init(&argc,&argv);
     Widget win=gtk_window_new(0),box=gtk_box_new(1,12);
-    gtk_window_set_title(win,"Tavi");
+    gtk_window_set_title(win,tavi_ui_title());
     gtk_window_set_default_size(win,560,440);
     gtk_container_set_border_width(win,24);
     gtk_container_add(win,box);
-    gtk_box_pack_start(box,gtk_label_new("Type or paste text to calculate locally"),0,0,0);
+    if(*tavi_ui_subtitle())gtk_box_pack_start(box,gtk_label_new(tavi_ui_subtitle()),0,0,0);
+    gtk_box_pack_start(box,gtk_label_new(tavi_ui_input()),0,0,0);
     Widget view=gtk_text_view_new(),scroll=gtk_scrolled_window_new(NULL,NULL);
     gtk_text_view_set_wrap_mode(view,3);
     gtk_container_add(scroll,view);
     gtk_box_pack_start(box,scroll,1,1,0);
+    Widget buffer=gtk_text_view_get_buffer(view);
+    if(*tavi_ui_action()||*tavi_ui_clear()){
+        Widget row=gtk_box_new(0,10);
+        add_button(row,tavi_ui_action(),(Callback)sample,buffer);
+        add_button(row,tavi_ui_clear(),(Callback)clear_text,buffer);
+        gtk_box_pack_start(box,row,0,0,0);
+    }
     for(int i=0;i<tavi_fields();i++){
         labels[i]=gtk_label_new("");
         gtk_label_set_xalign(labels[i],0);
         gtk_box_pack_start(box,labels[i],0,0,0);
+        if(tavi_widget(i)==3){
+            bars[i]=gtk_progress_bar_new();
+            gtk_box_pack_start(box,bars[i],0,0,0);
+        }
     }
-    Widget buffer=gtk_text_view_get_buffer(view);
+
     g_signal_connect_data(buffer,"changed",(Callback)render,NULL,NULL,0);
     g_signal_connect_data(win,"destroy",(Callback)close_app,NULL,NULL,0);
     gtk_widget_show_all(win);

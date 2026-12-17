@@ -16,6 +16,7 @@ int tavi_dashboard(const uint8_t *,size_t,const double *);
 #if TAVI_CLI
 static void usage(FILE *dest,const char *name) {
     fprintf(dest,"Usage: %s [--] [TEXT ...]\n       %s --file PATH | --input TEXT\n",name,name);
+    if(*tavi_ui_action())fprintf(dest,"  --sample   %s\n",tavi_ui_action());
     fputs("Without arguments, read stdin or prompt for one line. Use -- before a literal dash.\n",dest);
     fputs("Options: -h, --help   -V, --version   -f, --file PATH   --input TEXT\n",dest);
 }
@@ -31,9 +32,16 @@ int main(int argc,char **argv) {
 #if TAVI_CLI
     if(argc>1){
         const char *flag=argv[1];
-        if(!strcmp(flag,"--help")||!strcmp(flag,"-h")){usage(stdout,argv[0]);return 0;}
-        if(!strcmp(flag,"--version")||!strcmp(flag,"-V")){puts("Built with Tavi " TAVI_VERSION);return 0;}
-        if(!strcmp(flag,"--file")||!strcmp(flag,"-f")||!strcmp(flag,"--input-file")){
+        if(!strcmp(flag,"--sample") && *tavi_ui_action()){
+            if(argc!=2){usage(stderr,argv[0]);return 2;}
+            n=strlen(tavi_ui_sample());
+            p=malloc(n+1);
+            if(!p)return 2;
+            memcpy(p,tavi_ui_sample(),n+1);
+            source=NULL;
+        }else if(!strcmp(flag,"--help")||!strcmp(flag,"-h")){usage(stdout,argv[0]);return 0;}
+        else if(!strcmp(flag,"--version")||!strcmp(flag,"-V")){puts("Built with Tavi " TAVI_VERSION);return 0;}
+        else if(!strcmp(flag,"--file")||!strcmp(flag,"-f")||!strcmp(flag,"--input-file")){
             if(argc!=3){usage(stderr,argv[0]);return 2;}
             if(strcmp(argv[2],"-")){
                 source=fopen(argv[2],"rb");

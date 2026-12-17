@@ -28,6 +28,67 @@ Run `tavi test` for the bundled tests or `tavi bench` for the scan benchmarks. T
 
 Run tavi upgrade from any directory. It downloads the release checksums over HTTPS and uses the installed shell installer to verify the new archive before switching the command. If the command only prints usage, rerun the installer above once.
 
+## One codebase for five targets
+
+[Download the monorepo](https://tavi.pit.world/starters/app.zip) · [Run Draft](https://tavi.pit.world/starter/) · [All starter kits](https://tavi.pit.world/lib#starters)
+
+With Tavi 0.2.4+, create a project offline or use the ZIP. If you downloaded the ZIP, start inside the extracted tavi-app folder and skip the first two commands.
+
+~~~sh
+tavi new app my-app
+cd my-app
+tavi sync
+tavi run packages/shared/main.tavi -- Hello Tavi
+tavi -m http-server 8080 --directory apps/pwa
+~~~
+
+Open http://localhost:8080. Edit packages/shared/main.tavi and run tavi sync. The generated README includes native build and signing instructions. Each project includes the shared source and generated code. Sync preserves the platform UI shells. Use tavi new --list for individual starters. The command tavi install starter app my-app also creates the monorepo.
+
+### UI library
+
+Use tavi install ui to pin the library in an existing project. The first release supports one text field, two preset actions, metrics and percentage bars. The native shells use SwiftUI on iOS and macOS, Android views and GTK 3 on Linux. The browser runs WebAssembly. The CLI reads arguments or stdin and supports --sample. No shared navigation or custom event handlers yet.
+
+~~~js
+import { screen, textInput, metric, progressBar, sampleButton, clearButton } from "ui"
+
+screen("Draft", "A quiet place to write. Everything stays on this device.")
+const text = await textInput("Your draft")
+sampleButton("Try a sample", "A short walk before breakfast always helps me find the first sentence.")
+clearButton("Clear")
+
+metric("Words", text.words())
+metric("Characters", text.length)
+metric("UTF-8 bytes", text.bytes().length)
+progressBar("200 character goal", text.length, 200)
+~~~
+
+### c0mpute plugin
+
+Pin the module with tavi install plugin c0mpute or [download its starter](https://tavi.pit.world/starters/c0mpute.zip).
+
+~~~sh
+tavi new c0mpute fleet
+cd fleet
+tavi -m c0mpute nodes --from sample.json --run main.tavi
+tavi -m c0mpute nodes --run main.tavi
+tavi -m c0mpute nodes --json > snapshot.json
+tavi -m c0mpute nodes --from snapshot.json --tsv
+tavi -m c0mpute git --help
+~~~
+
+Live snapshots use curl to read https://c0mpute.com/api/nodes without credentials. The --run option pipes normalized TSV to a local Tavi program. Each LF-terminated row holds a GPU flag (G or -), gateway flag (A or -), cores and RAM bytes. Missing quantities become zero. The counters expect exactly this format. Total workers count rows in the snapshot.
+
+~~~js
+import { workers, gpuWorkers, gateways } from "c0mpute"
+
+const rows = await readBytes()
+print("Workers", workers(rows))
+print("GPU workers", gpuWorkers(rows))
+print("Gateways", gateways(rows))
+~~~
+
+The git, ci, hosting, apps, storage and job subcommands forward arguments to the official c0mpute executable on PATH. They use its account settings and can incur normal network charges. Generating a starter and querying public snapshots do not submit jobs.
+
 ## Start a CLI or MCP project
 
 Use Tavi 0.2.3 or newer. Both starters are bundled and work offline. Each creates a fresh directory with main.tavi, a pinned tavi.json, a README and a .gitignore. Existing directories are left untouched.

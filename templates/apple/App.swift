@@ -9,36 +9,48 @@ struct TaviApp: App {
 struct ContentView: View {
     @State private var text = ""
     private var values: [Double] {
-        var results = Array(repeating: 0.0, count: Int(tavi_fields()))
+        var result = Array(repeating: 0.0, count: Int(tavi_fields()))
+        guard !result.isEmpty else { return [] }
         Array(text.utf8).withUnsafeBufferPointer { bytes in
-            if !results.isEmpty { tavi_eval(bytes.baseAddress, bytes.count, &results) }
+            tavi_eval(bytes.baseAddress, bytes.count, &result)
         }
-        return results
+        return result
     }
     var body: some View {
         let result = values
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Tavi").font(.largeTitle.bold())
-            Text("Type or paste text to calculate locally").foregroundStyle(.secondary)
-            TextEditor(text: $text)
-                .font(.body)
-                .padding(6)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.gray.opacity(0.35)))
-                .frame(minHeight: 100)
-            ScrollView {
-                VStack(spacing: 14) {
-                    ForEach(result.indices, id: \.self) { i in
-                        HStack {
-                            Text(String(cString: tavi_label(Int32(i))))
-                            Spacer()
-                            if tavi_is_text(Int32(i)) != 0 { Text(text) } else {
-                            Text(result[i], format: .number.precision(.significantDigits(1...15)))
+        let action = String(cString: tavi_ui_action())
+        let clear = String(cString: tavi_ui_clear())
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(String(cString: tavi_ui_title())).font(.largeTitle.bold())
+                Text(String(cString: tavi_ui_subtitle())).foregroundStyle(.secondary)
+                Text(String(cString: tavi_ui_input())).font(.headline)
+                TextEditor(text: $text).font(.body).padding(8).frame(height: 180)
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(.gray.opacity(0.35)))
+                    .accessibilityLabel(String(cString: tavi_ui_input()))
+                HStack {
+                    if !action.isEmpty {
+                        Button(action) { text = String(cString: tavi_ui_sample()) }.buttonStyle(.borderedProminent)
+                    }
+                    if !clear.isEmpty { Button(clear) { text = "" }.buttonStyle(.bordered) }
+                }
+                ForEach(result.indices, id: \.self) { i in
+                    let bar = tavi_widget(Int32(i)) == 3
+                    let label = String(cString: tavi_label(Int32(i)))
+                    HStack {
+                        Text(label)
+                        Spacer()
+                        if tavi_is_text(Int32(i)) != 0 { Text(text) }
+                        else {
+                            Text(result[i].formatted(.number.precision(.fractionLength(0...2))) + (bar ? "%" : ""))
                                 .bold().monospacedDigit()
-                            }
                         }
                     }
+                    if bar {
+                        ProgressView(value: min(100, max(0, result[i])), total: 100).accessibilityLabel(label)
+                    }
                 }
-            }
-        }.padding(24)
+            }.padding(24)
+        }.frame(minWidth: 280, minHeight: 360)
     }
 }

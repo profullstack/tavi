@@ -4,6 +4,12 @@
 #include <stdint.h>
 int tavi_fields(void);
 const char *tavi_prompt(void);
+const char *tavi_ui_title(void);
+const char *tavi_ui_subtitle(void);
+const char *tavi_ui_input(void);
+const char *tavi_ui_sample(void);
+const char *tavi_ui_action(void);
+const char *tavi_ui_clear(void);
 int tavi_is_text(int i);
 int tavi_widget(int i);
 const char *tavi_label(int i);

@@ -1,0 +1,11 @@
+import { screen, textInput, metric, progressBar, sampleButton, clearButton } from "ui"
+
+screen("Draft", "A quiet place to write. Everything stays on this device.")
+const text = await textInput("Your draft")
+sampleButton("Try a sample", "A short walk before breakfast always helps me find the first sentence.")
+clearButton("Clear")
+
+metric("Words", text.words())
+metric("Characters", text.length)
+metric("UTF-8 bytes", text.bytes().length)
+progressBar("200 character goal", text.length, 200)

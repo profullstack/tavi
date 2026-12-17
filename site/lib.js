@@ -28,6 +28,14 @@ for(const m of modules){
     child(guide,'pre',m.name==='cli'?'tavi new cli my-cli\ntavi run my-cli/main.tavi -- Hello Tavi\ntavi build my-cli/main.tavi':'tavi new mcp my-tools\ntavi mcp my-tools/main.tavi --list\ntavi mcp my-tools/main.tavi --call count_words --input "Hello Tavi"')
     child(guide,'p',m.name==='cli'?'Run the compiled program with ./out/app --help.':'Your generated mcp.json contains the local stdio client configuration.')
   }
+  if(m.name==='c0mpute'||m.name==='ui'){
+    const guide=child(card,'details')
+    const cloud=m.name==='c0mpute'
+    child(guide,'summary',cloud?'Read the network from Tavi':'Create a shared screen')
+    child(guide,'pre',cloud?'tavi new c0mpute fleet\ncd fleet\ntavi -m c0mpute nodes --run main.tavi':'tavi new app my-app\ncd my-app\ntavi sync\ntavi -m http-server 8080 --directory apps/pwa')
+    child(guide,'p',cloud?'Try --from sample.json before --run for offline data. Public reads use curl. Account commands use your installed c0mpute CLI and may incur charges.':'Run one input, sample and clear actions, live metrics and progress bars. Edit packages/shared/main.tavi and run tavi sync to refresh generated files.')
+    child(guide,'a','Browse starter kits').href='#starters'
+  }
   if(m.name==='hqtui'){
     const guide=child(card,'details')
     child(guide,'summary','Run the native dashboard')

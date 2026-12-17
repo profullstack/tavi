@@ -1,0 +1,9 @@
+function workers(rows: bytes): number {
+  return rows.count("\n")
+}
+function gpuWorkers(rows: bytes): number {
+  return rows.count("G")
+}
+function gateways(rows: bytes): number {
+  return rows.count("A")
+}

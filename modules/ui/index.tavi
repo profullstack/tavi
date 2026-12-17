@@ -1,0 +1,6 @@
+// Use screen(title, subtitle), textInput(label), metric(label, value),
+// progressBar(label, value, maximum), sampleButton(label, text) and
+// clearButton(label) at the top level. The host renders the controls.
+function percentUsed(value: number, maximum: number): number {
+  return value / maximum * 100
+}

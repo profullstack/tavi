@@ -39,3 +39,9 @@ textarea{display:block;width:100%;resize:vertical;color:inherit;border:1px solid
 @media(max-width:760px){.work,#catalog{grid-template-columns:minmax(0,1fr)}.tools,.row{gap:10px}.brand{font-size:24px;gap:6px}nav{font-size:13px;gap:13px}header{gap:8px}nav a:last-child{display:none}article,.panel,.code{padding:17px}#source{min-height:218px;font-size:16px}.tools input{flex-basis:100%}.tools{margin-top:20px}.code .actions{gap:13px}.copy{font-size:13px}.primary{padding:10px 12px}.tools select{font-size:16px}h1{font-size:42px}.tools .actions{gap:12px}}
 
 .instructions{margin:18px 0}.instructions p{margin-top:14px}.instructions pre{max-width:700px}details a{display:inline-block;margin-top:10px;font-size:14px;text-decoration:underline}
+#starters{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:26px 0;padding:clamp(16px,3vw,32px);border:1px solid var(--rule);border-radius:18px;background:#ecf3e1;scroll-margin-top:12px}
+#starters>div{min-width:0}
+#starters pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--ink);color:#f4f9e8;border-radius:12px;padding:16px;margin:0 0 14px}
+#starters .actions,.kit-links{margin-top:12px}
+.kit-links{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px}
+@media(max-width:830px){#starters{grid-template-columns:1fr}}

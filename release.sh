@@ -18,6 +18,7 @@ git bundle verify "$dest/tavi.bundle"
 (
  cd "$stage/tavi"
  node test.mjs
+ sh scripts/kits.sh "$dest"
  ./tavi export examples/text-stats.tavi --out generated --static
  generated/desktop/build.sh
  mkdir bin

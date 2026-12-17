@@ -1,19 +1,39 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tavi · local app</title><meta name="theme-color" content="#172722">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tavi</title><meta name="theme-color" content="#172722">
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon192.png">
+<link rel="apple-touch-icon" href="./icon192.png">
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:780px;background:#f3f5ef;color:#162722;font:17px system-ui;padding:8vh 5vw}
-nav,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}nav{font-weight:800}
-h1{font-size:clamp(38px,7vw,64px);letter-spacing:-.055em;margin:38px 0 20px}
-textarea{font:inherit;width:100%;margin:12px 0;border-radius:15px;background:white;resize:vertical;padding:20px;line-height:1.6;border:1px solid #acb7ad}
-section{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
-article{background:#fff;border:1px solid #d1d9d3;border-radius:16px;padding:20px;overflow-wrap:anywhere}
-article:first-child{background:#dcf780}strong{display:block;font-size:clamp(26px,5vw,42px);font-variant-numeric:tabular-nums}
-small,footer{font-size:14px;color:#425a51}button{font:inherit;font-weight:600;background:#172722;border:0;color:white;padding:9px 17px;border-radius:100px;cursor:pointer}a{color:inherit}
-</style></head><body>
-<nav><span>Tavi / WebAssembly</span><button id="clear">Clear</button></nav>
-<h1 id="title">Loading…</h1>
-<label id="prompt">Type or paste text<textarea rows="7" placeholder="Start writing here…" autofocus></textarea></label>
-<section aria-live="polite"></section><footer>Processed on this device.<span id="status"></span></footer>
-<script type="module" src="./view.js"></script></body></html>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f0;color:#162922;font:16px/1.5 system-ui,sans-serif}
+main{max-width:850px;margin:0 auto;padding:clamp(24px,6vh,72px) clamp(18px,5vw,44px)}
+header,footer,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #cdd5ca;padding-bottom:18px;font-weight:700}
+.brand{display:flex;align-items:center;gap:9px;letter-spacing:-.04em;font-size:22px}
+img{border-radius:8px}#status{font-size:13px;color:#375643;font-weight:500}
+#status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#55825c;margin-right:6px}
+h1{font-size:clamp(44px,9vw,82px);line-height:1.02;letter-spacing:-.065em;margin:32px 0 10px}
+p{color:#506253;margin:0 0 26px}.row{margin:24px 0 10px}
+label{font-weight:650;letter-spacing:-.02em}button{font:600 14px system-ui;border-radius:100px;padding:9px 15px;border:1px solid #bdc7bb;background:transparent;color:inherit;cursor:pointer}
+button:hover{background:#e4ecd9}#sample{background:#182e23;color:white;border-color:#182e23}
+textarea{display:block;font:inherit;font-size:18px;line-height:1.6;padding:20px;width:100%;min-height:156px;border:1px solid #bdc7bb;border-radius:16px;resize:vertical;color:inherit}
+:focus-visible{outline:3px solid #528953;outline-offset:3px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px;margin:16px 0 28px}
+article{border-radius:16px;padding:17px 20px;background:#fff;border:1px solid #d7dfd4;overflow-wrap:anywhere;color:#435949}
+article:first-child{background:#dcf783;border-color:#c9e96e}strong{display:block;font-size:clamp(26px,5vw,40px);font-weight:650;letter-spacing:-.04em;color:#172722;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1}.bar strong{float:right;margin:0;font-size:18px}progress{display:block;width:100%;height:11px;accent-color:#47764b;margin-top:12px}
+footer{color:#506253;font-size:13px}a{color:inherit} [hidden]{display:none!important}
+@media(max-width:550px){section{grid-template-columns:repeat(3,1fr);gap:7px}article{padding:13px 10px;font-size:13px}button{padding:8px 12px}.actions{gap:6px}textarea{font-size:16px}h1{margin-top:22px}}
+@media(max-width:350px){section{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><span class="brand"><img src="./icon192.png" alt="" width="32" height="32">Tavi</span><span id="status" role="status">Loading…</span></header>
+<h1 id="title"></h1><p id="subtitle"></p>
+<div class="row" id="controls"><label for="input" id="prompt">Type or paste text</label><div class="actions"><button id="sample" hidden></button><button id="clear">Clear</button></div></div>
+<textarea id="input" rows="6" placeholder="Start writing here…" spellcheck="true"></textarea>
+<section aria-live="polite" aria-label="Results"></section>
+<footer><span>Processed on this device</span><span>Tavi / WebAssembly</span></footer>
+<script type="module" src="./view.js"></script>
+</main></body></html>

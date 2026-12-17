@@ -40,7 +40,7 @@ details{margin:20px 0}summary{font-weight:600;cursor:pointer}small,details{color
 <div><div class="kicker">Language preview &nbsp; / &nbsp; 0.2</div>
 <h1>Readable code.<br>Native binaries.</h1>
 <p class="lead">Write JavaScript-style code with optional types. Compile a standalone command-line app or run it in your browser with WebAssembly.</p>
-<div class="links"><a class="action" href="#start">Install Tavi</a><a href="/playground">Open playground</a></div>
+<div class="links"><a class="action" href="#start">Install Tavi</a><a href="/playground">Open playground</a><a href="/starters/app.zip" download>Starter kit ↓</a></div>
 <small>Source, Linux x86-64 executables and native app projects</small></div>
 <div class="editor"><div class="row"><b>stats.tavi</b><small>Edit &amp; run locally</small></div>
 <textarea spellcheck="false" rows="6" aria-label="Tavi source">const text = await readText()
@@ -94,6 +94,12 @@ print("Bytes", text.bytes().length)</textarea>
 <p>The installer checks the download, runs a demo that prints <code>Answer: 42</code> and installs <code>~/.local/bin/tavi</code>. Use <code>tavi upgrade</code> for future releases. Older versions need this installer once.</p>
 <details><summary>Shell can’t find tavi?</summary>
 <div class="install-line"><pre id="path-command">export PATH="$HOME/.local/bin:$PATH"</pre><button type="button" data-copy="path-command">Copy</button></div></details>
+<h3>One app, five targets</h3>
+<p>Try <a href="/starter/">Draft</a>, a live writing counter built with <a href="/lib#ui">Tavi UI</a>. Edit <code>packages/shared/main.tavi</code> and run <code>tavi sync</code> to update iOS, Android, desktop, CLI and PWA together.</p>
+<div class="install-line"><pre id="kit-command">tavi new app my-app
+cd my-app
+tavi -m http-server 8080 --directory apps/pwa</pre><button type="button" data-copy="kit-command">Copy</button></div>
+<div class="links"><a class="action" href="/starters/app.zip" download>Download monorepo ↓</a><a href="/lib#starters">All starter kits</a><a href="/lib#c0mpute">c0mpute plugin</a></div>
 <details><summary>Create a CLI or MCP server</summary>
 <p>Choose a <a href="/lib#cli">CLI</a> or <a href="/lib#mcp">MCP</a> starter. Each creates a new project with a Tavi program, pinned dependencies and a README.</p>
 <div class="install-line"><pre id="cli-command">tavi new cli my-cli

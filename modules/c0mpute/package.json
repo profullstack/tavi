@@ -1,0 +1,7 @@
+{
+  "name":"c0mpute",
+  "version":"0.1.0",
+  "description":"Count workers, GPUs and gateways from the public network snapshot. Use tavi -m c0mpute nodes --run main.tavi or start with tavi new c0mpute.",
+  "input":"G\tA\t16\t34359738368\n-\t-\t4\t8589934592\n",
+  "expected":[2,1,1]
+}

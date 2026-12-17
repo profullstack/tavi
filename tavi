@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {createHash} from 'node:crypto'
+import {web,androidFields} from './src/platforms.mjs'
 import {compileProject,packages} from './src/packages.mjs'
 import {native} from './src/native.mjs'
 import {wasm} from './src/wasm.mjs'
@@ -30,7 +30,7 @@ function build(out,ir,options=args){
   const flags=['-std=c11','-O3','-ffp-contract=off','-DTAVI_INPUT='+Number(!!ir.input),'-I',out,join(out,'kernel.c'),join(root,'src/main.c'),'-o',exe]
   if(ir.cli)flags.push('-DTAVI_CLI=1','-DTAVI_VERSION='+JSON.stringify(JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version))
   if(ir.input==='string') flags.push('-DTAVI_TEXT=1')
-  if(options.includes('--hqtui')||(!options.includes('--plain')&&ir.outputs.some(o=>o.widget))){
+  if(options.includes('--hqtui')||(!options.includes('--plain')&&ir.outputs.some(o=>o.widget&&o.widget!=='bar'))){
     const hq=join(root,'src/vendor/hqtui')
     flags.push('-DTAVI_HQTUI=1','-I',join(hq,'include'),join(root,'src/dashboard.c'),
       ...['buffer','color','diff','layout','surface','theme','unicode'].map(n=>join(hq,'src',n+'.c')),'-lm')
@@ -40,20 +40,6 @@ function build(out,ir,options=args){
   const cc=spawnSync(process.env.CC||'cc',flags,{stdio:'inherit'})
   if(cc.status!==0)throw Error(cc.error?.message||'Native build failed')
   return exe
-}
-function web(out,ir){
-  const dest=join(out,'web')
-  cpSync(join(root,'templates/web'),dest,{recursive:true})
-  const config={textFields:ir.outputs.map(o=>o.ref.type==='string'),prompt:ir.prompt,labels:ir.outputs.map(x=>x.label||'Result'),input:ir.input,title:basename(file,'.tavi').replaceAll('-',' ').replace(/^./,s=>s.toUpperCase())}
-  writeFileSync(join(dest,'app.json'),JSON.stringify(config))
-  writeFileSync(join(dest,'app.wasm'),wasm(ir))
-  const icons=[192,512].map(s=>({src:'icon'+s+'.png',sizes:s+'x'+s,type:'image/png'}))
-  writeFileSync(join(dest,'app.webmanifest'),JSON.stringify({name:config.title,short_name:config.title,start_url:'./',scope:'./',display:'standalone',theme_color:'#172722',background_color:'#f3f5ef',icons}))
-  const hash=createHash('sha256')
-  for(const path of ['app.wasm','app.json','app.webmanifest','view.js','index.html','icon192.png','icon512.png'])hash.update(readFileSync(join(dest,path)))
-  const sw=join(dest,'sw.js')
-  writeFileSync(sw,readFileSync(sw,'utf8').replace('__VERSION__',hash.digest('hex')))
-
 }
 function exampleInput(args){
   if(!args.length)return
@@ -65,6 +51,8 @@ function exampleInput(args){
   throw Error('Use --input TEXT, --hex HEX (two digits per byte) or --input-file PATH')
 }
 async function main(){
+  if(command==='sync')return (await import('./src/app-kit.mjs')).sync(file??'.')
+  if(command==='install'&&file==='starter')return (await import('./src/starter.mjs')).starter(args[0],args.slice(1))
   if(command==='new')return (await import('./src/starter.mjs')).starter(file,args)
   if(command==='upgrade'){
     if(file)throw Error('Usage: tavi upgrade')
@@ -80,8 +68,9 @@ async function main(){
     return
   }
   if(command==='-m'){
+    if(file==='c0mpute')return (await import('./src/c0mpute.mjs')).main(args)
     if(file==='hqtui'){console.log('tavi -m hqtui [FILE.tavi] [--input TEXT | --input-file PATH]');return}
-    if(file!=='http-server')throw Error('Available modules: http-server, hqtui, cli, mcp')
+    if(file!=='http-server')throw Error('Available modules: c0mpute, http-server, hqtui, cli, mcp')
     return (await import('./src/http-server.mjs')).main(args)
   }
   if(command==='--version'||command==='-v'){
@@ -105,9 +94,10 @@ async function main(){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
     console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')
     console.log('       tavi run FILE.tavi [--input TEXT | --hex HEX | --input-file PATH]')
+    console.log('       tavi -m c0mpute nodes [--json | --tsv | --run FILE.tavi] | tavi new --list')
     console.log('       tavi -m http-server [PORT] [--directory DIR] [--bind IP] [--proxy /api=URL]')
     console.log('       tavi -m hqtui [FILE.tavi] [--input TEXT] | tavi build FILE.tavi --hqtui')
-    console.log('       tavi new cli|mcp [DIRECTORY] | tavi -m cli [TEXT ...]')
+    console.log('       tavi new app|ios|android|desktop|pwa|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
     console.log('       tavi mcp [FILE.tavi [--list | --call NAME --input TEXT]]')
     console.log('       tavi upgrade | demo | test | bench | --version')
     process.exitCode=command==='--help'?0:1
@@ -143,17 +133,13 @@ async function main(){
     return
   }
   if(command!=='web') console.log(build(dest,ir))
-  if(command==='web'||command==='export') web(dest,ir)
+  if(command==='web'||command==='export') web(join(dest,'web'),ir,file)
   if(command==='export'){
     for(const target of ['desktop','apple','android']){
       const dir=join(dest,target)
       cpSync(join(root,'templates',target),dir,{recursive:true})
       const engine=target==='android'?join(dir,'app/src/main'):dir
-      if(target==='android'){
-        const labels=ir.outputs.map(o=>JSON.stringify(o.label)).join(', ')
-        writeFileSync(join(engine,'java/world/pit/tavi/Fields.java'),
-          'package world.pit.tavi;\nfinal class Fields { static final String[] labels = {'+labels+'}; static final boolean[] text = {'+ir.outputs.map(o=>o.ref.type==='string').join(',')+'}; }\n')
-      }
+      if(target==='android')androidFields(engine,ir)
       for(const name of ['kernel.c','kernel.h']) cpSync(join(dest,name),join(engine,name))
     }
   }

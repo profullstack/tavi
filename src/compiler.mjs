@@ -78,18 +78,21 @@ function parse(source, pins, library=false, lookup) {
     }
     return node
   }
+  const ui={}
   function binding() {
     const at=i,key=name(),type=annotation()
     need('=')
     let node
     if (take('await')) {
       const key=name()
+      if(key==='textInput'&&functions.get(key)?.package!=='ui')fail('Import textInput from "ui" first',at)
       if(key==='readArgs' && functions.get(key)?.package!=='cli')fail('Import readArgs from "cli" first',at)
-      if(!['readText','readBytes','readArgs'].includes(key))fail('Await readText(), readBytes() or readArgs()',at)
+      if(!['readText','readBytes','readArgs','textInput'].includes(key))fail('Await readText(), readBytes() or readArgs()',at)
       need('(')
       const prompt=key!=='readBytes'&&peek().startsWith('"')?literal():null
       need(')')
-      node={at,op:'input',prompt,cli:key==='readArgs',type:key==='readBytes'?'bytes':'string'}
+      if(key==='textInput')ui.input=prompt||'Input'
+      node={at,op:'input',prompt,cli:key==='readArgs'||key==='textInput',type:key==='readBytes'?'bytes':'string'}
     } else node=expr()
     take(';')
     return {at,key,type,node}
@@ -127,6 +130,30 @@ function parse(source, pins, library=false, lookup) {
       functions.set(key,{params,type,node})
     } else if (library) fail('Packages may only declare functions')
     else if (take('const')) statements.push(binding())
+    else if(functions.get(peek())?.package==='ui' && functions.get(peek()).builtin){
+      const kind=tokens[i++][0]
+      if(kind==='textInput')fail('Use const text = await textInput("Label")',at)
+      need('(')
+      const label=literal()
+      if(!label.trim())fail('Use a nonempty label',at)
+      if(kind==='metric'||kind==='progressBar'){
+        need(',')
+        let node=expr()
+        if(kind==='progressBar'){
+          need(',')
+          const max=expr()
+          if(max.op!=='num'||max.v<=0)fail('Use a positive number literal for the maximum',at)
+          node={at,op:'*',args:[{at,op:'/',args:[node,max]},{at,op:'num',v:100}]}
+        }
+        statements.push({at,label,node,bar:kind==='progressBar'})
+      }else{
+        if(Object.hasOwn(ui,kind))fail('Only one '+kind+' is supported per screen',at)
+        ui[kind]=label
+        if(kind==='sampleButton'){need(',');ui.sample=literal()}
+        if(kind==='screen'&&take(','))ui.subtitle=literal()
+      }
+      need(')')
+    }
     else if (take('tool')) {
       if(functions.get('tool')?.package!=='mcp')fail('Import tool from "mcp" first',at)
       need('(')
@@ -149,7 +176,7 @@ function parse(source, pins, library=false, lookup) {
     } else fail('Start with import, function, const or print')
     take(';')
   }
-  return {functions,statements,fail}
+  return {functions,statements,fail,ui}
 }
 
 export function inspectModule(source) {
@@ -168,7 +195,7 @@ export function inspectModule(source) {
 }
 
 export function compile(source,pins={},lookup) {
-  const {functions,statements,fail}=parse(source,pins,false,lookup)
+  const {functions,statements,fail,ui}=parse(source,pins,false,lookup)
   const code=[], outputs=[], globals=new Map(), active=new Set()
   let input=null,prompt=null,inputName=null,cli=false
   function add(op,args=[],v=0,type='number') {
@@ -206,7 +233,7 @@ export function compile(source,pins={},lookup) {
     const args=n.args.map(a=>lower(a,env,origin))
     if (op==='call') {
       const f=functions.get(key)
-      if(f?.builtin)fail(key==='tool'?'Use tool as a top-level statement':'Use await readArgs() in a const binding',at)
+      if(f?.builtin)fail(key==='readArgs'||key==='textInput'?'Use await '+key+'() in a const binding':'Use '+key+' as a top-level statement',at)
       if (!f) fail('Unknown function '+key,at)
       if (active.has(key)) fail('Recursive calls are not supported yet',at)
       if (f.params.length!==args.length) fail(key+' expects '+f.params.length+' arguments',at)
@@ -224,7 +251,7 @@ export function compile(source,pins={},lookup) {
     if ('label' in s) {
       if(r.type==='bytes')fail('Print a number or text. For bytes, try .length',s.at)
       const fn=s.node.op==='call'&&functions.get(s.node.key)
-      const widget=fn?.package==='hqtui'?s.node.key:null
+      const widget=s.bar?'bar':fn?.package==='hqtui'?s.node.key:null
       outputs.push({label:s.label,ref:r,widget,tool:s.tool,description:s.description})
     }
     else {
@@ -235,5 +262,6 @@ export function compile(source,pins={},lookup) {
   }
   if (!outputs.length && !input) fail('Add a print statement')
   if (outputs.length>64) fail('Use up to 64 print statements')
-  return {code,input,outputs,prompt,inputName,cli}
+  if((ui.sampleButton||ui.clearButton)&&!ui.input)fail('Buttons need a textInput binding')
+  return {code,input,outputs,prompt,inputName,cli,ui}
 }

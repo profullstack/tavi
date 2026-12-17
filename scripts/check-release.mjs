@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process'
 export function checkRelease(root,command) {
   const cwd=mkdtempSync(join(tmpdir(),'tavi-'+command+'-'))
   try {
-    for(const name of ['tavi','package.json','src','modules','examples','scripts','bench','test.mjs'])
+    for(const name of ['tavi','package.json','src','modules','templates','examples','scripts','bench','test.mjs'])
       cpSync(join(root,name),join(cwd,name),{recursive:true})
     const test=command==='test'
     const run=spawnSync(test?process.execPath:'python3',[test?'test.mjs':'bench/run.py'],{cwd,stdio:'inherit'})
