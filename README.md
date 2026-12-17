@@ -35,7 +35,7 @@ node web-test.mjs
 
 ## Bundled modules
 
-[Browse modules](https://lib.tavi.pit.world/) or [run a package](https://lib.tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time and units. Named imports work offline on all targets.
+[Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time and units. Named imports work offline on all targets.
 
 ```js
 import { percentOf } from "percent"
