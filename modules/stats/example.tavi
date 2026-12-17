@@ -1,0 +1,5 @@
+import { mean, nextMean, weightedMean } from "stats"
+
+const average = mean(240, 3)
+print("New average", nextMean(average, 3, 100))
+print("Final grade", weightedMean(80, 3, 100, 1))

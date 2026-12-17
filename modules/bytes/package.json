@@ -1,0 +1,10 @@
+{
+  "name": "bytes",
+  "version": "0.1.0",
+  "description": "Measure text in UTF-8 bytes and convert byte counts to KiB or MiB.",
+  "input": "Tavi \ud83c\udf0d",
+  "expected": [
+    9,
+    2
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "time",
+  "version": "0.1.0",
+  "description": "Convert hours, minutes and seconds to milliseconds and back.",
+  "input": "",
+  "expected": [
+    150000,
+    150
+  ]
+}

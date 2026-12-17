@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modules · Tavi</title><meta name="description" content="Search the packages bundled with Tavi. Import a package directly or install it to pin the version in tavi.json.">
+<link rel="icon" href="/app/icon192.png"><link rel="stylesheet" href="/design.css"><link rel="stylesheet" href="/tools.css"></head>
+<body><header><a class="brand" href="https://tavi.pit.world/"><img src="/app/icon192.png" width="35" height="35" alt="">Tavi</a>
+<nav><a href="/playground">Playground</a><a aria-current="page" href="/lib">Modules</a><a href="/tavi.zip" download>Download Tavi</a></nav></header>
+<main><div class="kicker">Tavi 0.2 &nbsp; / &nbsp; Standard library</div>
+<h1>Modules</h1><p>Search the packages bundled with Tavi. Import a package directly or install it to pin the version in tavi.json.</p>
+<details class="instructions"><summary>Install by name or URL</summary>
+<pre>tavi install text
+tavi install plugin math
+tavi install https://lib.tavi.pit.world/modules/units.tavi</pre>
+<p>Use a direct HTTPS link to a .tavi file. The CLI records its SHA-256 hash and caches the source for offline builds. Run <code>tavi install</code> to restore your project.</p></details>
+<div class="tools"><input id="search" type="search" aria-label="Search modules" placeholder="Search packages or functions" autocomplete="off">
+<span id="count" role="status"></span><a href="/tavi.zip" download>Download Tavi</a></div>
+<div id="catalog"></div><p id="empty" hidden>No matching packages. Try “time”, “bytes” or “square”.</p>
+<div class="tools"><p>From the Tavi folder, run <code>./tavi search</code> to list packages or <code>./tavi info text</code> to see an example. All bundled packages work offline.</p><a href="/modules.json">Package index (JSON)</a></div>
+<noscript>Enable JavaScript for Modules.</noscript></main><script type="module" src="/lib.js"></script></body></html>

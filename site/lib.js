@@ -1,0 +1,58 @@
+import {modules} from './modules.mjs'
+const $=id=>document.getElementById(id)
+const rows=[]
+function child(parent,tag,text='',className=''){
+  const e=document.createElement(tag)
+  e.textContent=text
+  if(className)e.className=className
+  parent.append(e)
+  return e
+}
+for(const m of modules){
+  const card=child($('catalog'),'article')
+  card.id=m.name
+  const head=child(card,'div','','row')
+  child(child(head,'h2'),'a',m.name).href='#'+m.name
+  child(head,'small','v'+m.version)
+  child(card,'p',m.description)
+  const tags=child(card,'div','','exports')
+  for(const f of m.exports)child(tags,'code',f)
+  const details=child(card,'details')
+  child(details,'summary','Example and source')
+  child(details,'pre',m.example.trim())
+  child(details,'pre',m.source.trim())
+  child(details,'a','View .tavi source').href='/modules/'+m.name+'.tavi'
+  const actions=child(card,'div','','row')
+  const cmd='tavi install '+m.name
+  const copy=child(actions,'button',cmd,'copy')
+  copy.title='Copy install command'
+  copy.setAttribute('aria-label','Copy '+cmd)
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(cmd)
+      copy.textContent='Copied'
+      setTimeout(()=>copy.textContent=cmd,1300)
+    }catch{
+      const range=document.createRange()
+      range.selectNodeContents(copy)
+      const selection=getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+    }
+  }
+  child(actions,'a','Try in Playground','primary').href='/playground?package='+m.name
+  rows.push({card,text:[m.name,m.description,...m.exports].join(' ').toLowerCase()})
+}
+function filter(){
+  const terms=$('search').value.trim().toLowerCase().split(/\s+/)
+  let count=0
+  for(const row of rows){
+    row.card.hidden=!terms.every(word=>row.text.includes(word))
+    if(!row.card.hidden)count++
+  }
+  $('count').textContent=count+' of '+rows.length+' packages'
+  $('empty').hidden=count!==0
+}
+$('search').oninput=filter
+filter()
+if(rows.some(row=>row.card.id===location.hash.slice(1)))$(location.hash.slice(1)).scrollIntoView()

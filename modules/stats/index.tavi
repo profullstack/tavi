@@ -1,0 +1,11 @@
+function mean(total: number, count: number): number {
+  return total / count
+}
+
+function nextMean(average: number, count: number, sample: number): number {
+  return average + (sample - average) / (count + 1)
+}
+
+function weightedMean(x: number, weightX: number, y: number, weightY: number): number {
+  return (x * weightX + y * weightY) / (weightX + weightY)
+}

@@ -1,0 +1,11 @@
+function circleArea(radius: number): number {
+  return 3.141592653589793 * radius * radius
+}
+
+function rectangleArea(width: number, height: number): number {
+  return width * height
+}
+
+function triangleArea(base: number, height: number): number {
+  return base * height / 2
+}

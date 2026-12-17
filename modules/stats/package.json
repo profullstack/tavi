@@ -1,0 +1,10 @@
+{
+  "name": "stats",
+  "version": "0.1.0",
+  "description": "Combine running averages and calculate weighted scores.",
+  "input": "",
+  "expected": [
+    85,
+    85
+  ]
+}

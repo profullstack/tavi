@@ -1,0 +1,15 @@
+function words(value:string): number {
+  return value.words()
+}
+
+function characters(value:string): number {
+  return value.length
+}
+
+function lineBreaks(value:string): number {
+  return value.bytes().count("\n")
+}
+
+function readingMinutes(value:string, wpm: number): number {
+  return value.words() / wpm
+}

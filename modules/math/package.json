@@ -1,0 +1,10 @@
+{
+  "name": "math",
+  "version": "0.1.0",
+  "description": "Square, cube and interpolate numeric values.",
+  "input": "",
+  "expected": [
+    144,
+    15
+  ]
+}

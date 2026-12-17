@@ -1,0 +1,15 @@
+function hours(value: number): number {
+  return value * 3600000
+}
+
+function minutes(value: number): number {
+  return value * 60000
+}
+
+function seconds(value: number): number {
+  return value * 1000
+}
+
+function toSeconds(ms: number): number {
+  return ms / 1000
+}

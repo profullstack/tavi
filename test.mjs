@@ -36,3 +36,68 @@ const messages=['initialize','tools/list','tools/call'].map((method,id)=>JSON.st
 const replies=execFileSync('./tavi',['mcp'],{encoding:'utf8',input:messages.join('\n')+'\n'}).trim().split('\n').map(s=>JSON.parse(s))
 assert.equal(replies[2].result.content[0].text,'2')
 console.log('PASS • stdio MCP')
+
+import {modules} from './src/modules.mjs'
+import {mkdirSync,writeFileSync,rmSync,mkdtempSync} from 'node:fs'
+import {resolve} from 'node:path'
+execFileSync(process.execPath,['scripts/modules.mjs','--check'])
+for(const m of modules){
+  const ir=compile(m.example)
+  const app=new WebAssembly.Instance(new WebAssembly.Module(wasm(ir))).exports
+  const data=Buffer.from(m.input)
+  new Uint8Array(app.memory.buffer,1024).set(data)
+  app.evaluate(data.length)
+  const web=[...new Float64Array(app.memory.buffer,0,m.expected.length)]
+  const cli=execFileSync('./tavi',['run','modules/'+m.name+'/example.tavi'],{input:data,encoding:'utf8'})
+  const native=cli.trim().split('\n').map(l=>Number(l.split(': ').at(-1)))
+  for(const results of [web,native]){
+    assert.equal(results.length,m.expected.length)
+    results.forEach((v,i)=>assert.ok(Math.abs(v-m.expected[i])<1e-10,m.name+' '+v))
+  }
+}
+for(const bad of ['import { square } from "../math" print(square(2))','import { fake } from "math" print(fake(1))','import { words } from "text" print(words(5))','import { square } from "math" function square(x){ return x } print(1)'])assert.throws(()=>compile(bad))
+const dir=mkdtempSync('out/deps-')
+try{
+  const cli=(...args)=>execFileSync(resolve('tavi'),args,{cwd:dir,encoding:'utf8',stdio:'pipe'})
+  mkdirSync(dir+'/src')
+  writeFileSync(dir+'/src/main.tavi','import {square} from "math" import {percentOf} from "percent" print(percentOf(square(5),40))')
+  assert.match(cli('search','square'),/math@/)
+  assert.match(cli('info','time'),/minutes/)
+  cli('add','math@0.1.0','percent')
+  assert.equal(cli('run','src/main.tavi').trim(),'10')
+  assert.throws(()=>cli('add','units','math@9.9.9'))
+  assert.doesNotMatch(cli('list'),/units/)
+  cli('remove','math')
+  assert.doesNotMatch(cli('list'),/math/)
+  writeFileSync(dir+'/tavi.json','{"dependencies":{"percent":"9.9.9"}}')
+  assert.throws(()=>cli('check','src/main.tavi'),/pinned to/)
+}finally{rmSync(dir,{recursive:true,force:true})}
+console.log('PASS • '+modules.length+' packages, offline pins, search, diagnostics, native and WebAssembly examples')
+
+const urlDir=mkdtempSync('out/url-')
+try{
+  const bin=resolve('tavi')
+  const preload=resolve(urlDir,'fixture.mjs')
+  writeFileSync(preload,`globalThis.fetch=async url=>{
+    if(url.hostname!=='packages.example.org')throw Error('Unexpected host')
+    return new Response(url.pathname==='/broken.tavi'?'print(42)':url.pathname==='/big.tavi'?' '.repeat(65537):'function twice(x: number): number { return x * 2 }')
+  }`)
+  const cli=(...args)=>execFileSync(process.execPath,['--import',preload,bin,...args],{cwd:urlDir,encoding:'utf8',stdio:'pipe'})
+  cli('install','plugin','math')
+  cli('install','https://packages.example.org/demo.tavi')
+  const config=JSON.parse(readFileSync(urlDir+'/tavi.json','utf8'))
+  assert.equal(config.dependencies.math,'0.1.0')
+  const path=urlDir+'/.tavi/modules/'+config.dependencies.demo.sha256+'.tavi'
+  writeFileSync(urlDir+'/app.tavi','import {twice} from "demo" import {square} from "math" print(twice(square(3)))')
+  assert.equal(execFileSync(bin,['run','app.tavi'],{cwd:urlDir,encoding:'utf8'}).trim(),'18')
+  rmSync(path)
+  assert.throws(()=>cli('check','app.tavi'),/restore/)
+  cli('install')
+  assert.equal(cli('run','app.tavi').trim(),'18')
+  for(const spec of ['http://packages.example.org/demo.tavi','https://packages.example.org/broken.tavi','https://packages.example.org/big.tavi','https://packages.example.org/text.tavi','https://packages.example.org/install.js'])assert.throws(()=>cli('install',spec))
+  writeFileSync(path,'function twice(x){return x * 4}')
+  assert.throws(()=>cli('run','app.tavi'),/SHA-256/)
+  cli('uninstall','demo')
+  assert.throws(()=>cli('check','app.tavi'),/Unknown package/)
+}finally{rmSync(urlDir,{recursive:true,force:true})}
+console.log('PASS • HTTPS install fixture, offline build, restore, invalid modules, integrity check, uninstall')

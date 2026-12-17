@@ -1,0 +1,10 @@
+{
+  "name": "percent",
+  "version": "0.1.0",
+  "description": "Calculate tips, discounts and percentage changes.",
+  "input": "",
+  "expected": [
+    16,
+    96
+  ]
+}

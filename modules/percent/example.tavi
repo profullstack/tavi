@@ -1,0 +1,6 @@
+import { percentOf } from "percent"
+
+const meal = 80
+const tip = percentOf(meal, 20)
+print("Tip", tip)
+print("Total", meal + tip)

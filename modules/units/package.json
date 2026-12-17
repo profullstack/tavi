@@ -1,0 +1,10 @@
+{
+  "name": "units",
+  "version": "0.1.0",
+  "description": "Convert temperature and distance between metric and US units.",
+  "input": "",
+  "expected": [
+    68,
+    8.04672
+  ]
+}

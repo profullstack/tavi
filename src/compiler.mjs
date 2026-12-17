@@ -1,6 +1,7 @@
+import {modules} from './modules.mjs'
 // Small recursive-descent parser. The IR holds typed, immutable values.
 // No source text is evaluated or spliced into generated identifiers.
-export function compile(source) {
+function parse(source, pins, library=false, lookup) {
   const tokens = [...source.matchAll(/\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|[A-Za-z_]\w*|\d+(?:\.\d+)?|./g)]
     .filter(([s]) => !/^\s|^\/\//.test(s))
   tokens.push(Object.assign(['<end>'], {index:source.length}))
@@ -14,7 +15,7 @@ export function compile(source) {
   }
   function need(s) { if (!take(s)) fail('Expected '+s+', found '+peek()) }
   function name() {
-    if (!/^[A-Za-z_]\w*$/.test(peek()) || ['const','function','return','await','async'].includes(peek())) fail('Expected a name')
+    if (!/^[A-Za-z_]\w*$/.test(peek()) || ['const','function','return','await','async','import','from'].includes(peek())) fail('Expected a name')
     return tokens[i++][0]
   }
   function literal() {
@@ -92,7 +93,23 @@ export function compile(source) {
   }
   while (peek()!=='<end>') {
     const at=i
-    if (take('function')) {
+    if (!library && take('import')) {
+      need('{')
+      const names=[name()]
+      while (take(',')) names.push(name())
+      need('}'); need('from')
+      const spec=literal()
+      const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
+      if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
+      if(pkg.version && Object.hasOwn(pins,spec) && pins[spec]!==pkg.version)
+        fail(spec+' is pinned to '+pins[spec]+', bundled version is '+pkg.version,at)
+      const exports=parse(pkg.source,{},true).functions
+      for(const key of names){
+        if(!exports.has(key)) fail(spec+' exports '+pkg.exports.join(', '),at)
+        if(functions.has(key)) fail('Duplicate function '+key,at)
+        functions.set(key,{...exports.get(key),imported:true})
+      }
+    } else if (take('function')) {
       const key=name()
       if (functions.has(key)) fail('Duplicate function '+key,at)
       need('(')
@@ -103,16 +120,37 @@ export function compile(source) {
       const node=expr()
       take(';'); need('}')
       functions.set(key,{params,type,node})
-    } else if (take('const')) statements.push(binding())
+    } else if (library) fail('Packages may only declare functions')
+    else if (take('const')) statements.push(binding())
     else if (take('print')) {
       need('(')
       const label=peek().startsWith('"') ? literal() : ''
       if (label) need(',')
       statements.push({at,label,node:expr()})
       need(')')
-    } else fail('Start with function, const or print')
+    } else fail('Start with import, function, const or print')
     take(';')
   }
+  return {functions,statements,fail}
+}
+
+export function inspectModule(source) {
+  const {functions}=parse(source,{},true)
+  if(!functions.size) throw Error('A package must export at least one function')
+  for(const f of functions.values()){
+    const walk=n=>{
+      if(n.op==='call')throw Error('Package functions must be self-contained')
+      if(n.op==='ref'&&!f.params.some(p=>p.key===n.key))throw Error('Unknown parameter '+n.key)
+      if(n.base)walk(n.base)
+      n.args?.forEach(walk)
+    }
+    walk(f.node)
+  }
+  return [...functions.keys()]
+}
+
+export function compile(source,pins={},lookup) {
+  const {functions,statements,fail}=parse(source,pins,false,lookup)
   const code=[], outputs=[], globals=new Map(), active=new Set()
   let input=null
   function add(op,args=[],v=0,type='number') {
@@ -126,9 +164,10 @@ export function compile(source) {
     return value
   }
   let steps=0
-  function lower(n,env) {
-    if(++steps>16384) fail('Too many expanded expressions',n.at)
-    const {op,at,key}=n
+  function lower(n,env,origin) {
+    if(++steps>16384) fail('Too many expanded expressions',origin??n.at)
+    const {op,key}=n
+    const at=origin??n.at
     if (op==='input') {
       if (input) fail('Read input once and reuse the value',at)
       input=n.type
@@ -137,14 +176,14 @@ export function compile(source) {
     if (op==='ref') return env.get(key)??fail('Unknown name '+key,at)
     if (op==='num') return add('num',[],n.v)
     if (op==='method') {
-      const base=lower(n.base,env)
+      const base=lower(n.base,env,origin)
       if (key==='length' && base.type!=='number') return add(base.type==='bytes'?'size':'chars',[base])
       if (key==='bytes') return add('bytes',[check(base,'string',at)],0,'bytes')
       if (key==='words') return add('words',[check(base,'string',at)])
       if (key==='count') return add('count',[check(base,'bytes',at)],n.value)
       fail('Unknown property '+key+' on '+base.type,at)
     }
-    const args=n.args.map(a=>lower(a,env))
+    const args=n.args.map(a=>lower(a,env,origin))
     if (op==='call') {
       const f=functions.get(key)
       if (!f) fail('Unknown function '+key,at)
@@ -152,7 +191,7 @@ export function compile(source) {
       if (f.params.length!==args.length) fail(key+' expects '+f.params.length+' arguments',at)
       const local=new Map(f.params.map((p,j)=>[p.key,check(args[j],p.type,at)]))
       active.add(key)
-      const r=check(lower(f.node,local),f.type,at)
+      const r=check(lower(f.node,local,f.imported?at:origin),f.type,at)
       active.delete(key)
       return r
     }

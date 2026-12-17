@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {createHash} from 'node:crypto'
-import {compile} from './src/compiler.mjs'
+import {compileProject,packages} from './src/packages.mjs'
 import {native} from './src/native.mjs'
 import {wasm} from './src/wasm.mjs'
 import {readFileSync,writeFileSync,cpSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs'
@@ -38,12 +38,14 @@ function web(out,ir){
 
 }
 function main(){
+  if(['search','info','install','add','remove','uninstall','list'].includes(command))return packages(command,process.argv.slice(3))
   if(!['run','check','build','web','export'].includes(command)||!file){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
+    console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')
     process.exitCode=command==='--help'?0:1
     return
   }
-  const ir=compile(readFileSync(file,'utf8'))
+  const ir=compileProject(file)
   const dest=resolve(args.includes('--out')?args[args.indexOf('--out')+1]:'out')
   if(command==='check'){ wasm(ir); console.log('OK '+file);return }
   if(command==='run'){
@@ -68,4 +70,4 @@ function main(){
     }
   }
 }
-try {if(command==='mcp') await (await import('./src/mcp.mjs')).serve(); else main()}catch(e){console.error((file??'tavi')+':'+e.message);process.exitCode=1}
+try {if(command==='mcp') await (await import('./src/mcp.mjs')).serve(); else await main()}catch(e){console.error((file??'tavi')+':'+e.message);process.exitCode=1}

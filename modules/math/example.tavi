@@ -1,0 +1,4 @@
+import { square, lerp } from "math"
+
+print("Square", square(12))
+print("Quarter point", lerp(10, 30, 0.25))

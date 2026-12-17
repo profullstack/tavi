@@ -1,0 +1,4 @@
+import { rectangleArea, triangleArea } from "geometry"
+
+print("Floor area", rectangleArea(8, 12))
+print("Gable area", triangleArea(8, 3))

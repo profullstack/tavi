@@ -1,0 +1,6 @@
+import { words, characters, lineBreaks } from "text"
+
+const note = await readText()
+print("Words", words(note))
+print("Characters", characters(note))
+print("Line breaks", lineBreaks(note))

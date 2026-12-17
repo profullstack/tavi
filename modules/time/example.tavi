@@ -1,0 +1,5 @@
+import { minutes, seconds, toSeconds } from "time"
+
+const timeout = minutes(2) + seconds(30)
+print("Timeout in ms", timeout)
+print("Seconds", toSeconds(timeout))

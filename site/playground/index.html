@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playground · Tavi</title><meta name="description" content="Edit a program and run it in your browser. Your code and input stay on this device.">
+<link rel="icon" href="/app/icon192.png"><link rel="stylesheet" href="/design.css"><link rel="stylesheet" href="/tools.css"></head>
+<body><header><a class="brand" href="https://tavi.pit.world/"><img src="/app/icon192.png" width="35" height="35" alt="">Tavi</a>
+<nav><a aria-current="page" href="/playground">Playground</a><a href="/lib">Modules</a><a href="/tavi.zip" download>Download Tavi</a></nav></header>
+<main><div class="kicker">Tavi 0.2 &nbsp; / &nbsp; WebAssembly</div>
+<h1>Playground</h1><p>Edit a program and run it in your browser. Your code and input stay on this device.</p>
+<div class="tools"><div class="actions"><label for="examples">Example</label><select id="examples"></select></div><div class="actions"><a href="/lib">Browse modules</a><a href="/tavi.zip" download>Download Tavi</a></div></div>
+<div class="work"><section class="code"><div class="row"><label for="source">main.tavi</label><button id="reset">Reset</button></div>
+<textarea id="source" aria-label="Tavi source" spellcheck="false" autocapitalize="off" autocorrect="off" rows="10"></textarea>
+<div class="row"><button id="run" class="primary">Run</button><button id="download">Save .tavi</button></div></section>
+<section class="panel"><label for="input">Input</label><textarea id="input" spellcheck="false" rows="4" placeholder="Programs can read this text with await readText()"></textarea>
+<div class="row"><label for="output">Output</label><span id="status" class="status"></span></div>
+<output id="output" aria-live="polite"></output></section></div>
+<noscript>Enable JavaScript for Playground.</noscript></main><script type="module" src="/playground.js"></script></body></html>

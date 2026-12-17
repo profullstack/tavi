@@ -1,0 +1,11 @@
+function percentOf(amount: number, rate: number): number {
+  return amount * rate / 100
+}
+
+function discount(amount: number, rate: number): number {
+  return amount * (100 - rate) / 100
+}
+
+function percentChange(before: number, after: number): number {
+  return (after - before) * 100 / before
+}

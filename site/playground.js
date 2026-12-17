@@ -1,0 +1,64 @@
+import {modules} from './modules.mjs'
+import {compile} from './compiler.mjs'
+import {wasm} from './wasm.mjs'
+const $=id=>document.getElementById(id)
+const examples=[{name:'Hello Tavi',example:'const text = await readText()\nprint("Words", text.words())\nprint("Characters", text.length)\n',input:'Hello from Tavi!'},...modules]
+const choices=$('examples')
+const query=new URLSearchParams(location.search)
+for(const item of examples)choices.add(new Option(item.name,item.name))
+choices.selectedIndex=Math.max(0,examples.findIndex(m=>m.name===query.get('package')))
+function run(){
+  try{
+    const source=$('source').value
+    if(source.length>16384)throw Error('Use up to 16,384 source characters.')
+    const ir=compile(source)
+    const data=new TextEncoder().encode($('input').value)
+    if(data.length>1048576)throw Error('Use up to 1 MiB of input.')
+    const app=new WebAssembly.Instance(new WebAssembly.Module(wasm(ir))).exports
+    if(data.length+1024>65536)app.memory.grow(Math.ceil((data.length+1024)/65536)-1)
+    new Uint8Array(app.memory.buffer,1024).set(data)
+    app.evaluate(data.length)
+    const nums=new Float64Array(app.memory.buffer,0,ir.outputs.length)
+    $('output').className=''
+    $('output').textContent=ir.outputs.map((o,i)=>(o.label?o.label+'  ':'')+Number(nums[i].toPrecision(15))).join('\n')
+    $('status').textContent='Ran locally'
+  }catch(e){
+    $('status').textContent='Check code'
+    $('output').className='error'
+    $('output').textContent=e.message
+  }
+}
+function reset(){
+  const item=examples[choices.selectedIndex]
+  $('source').value=item.example
+  $('input').value=item.input
+  run()
+}
+const drafts=new Map()
+let last=choices.selectedIndex
+choices.onchange=()=>{
+  drafts.set(last,[$('source').value,$('input').value])
+  last=choices.selectedIndex
+  if(last)query.set('package',examples[last].name)
+  else query.delete('package')
+  history.replaceState(null,'',location.pathname+(query.size?'?'+query:''))
+  if(!drafts.has(last))return reset()
+  const [source,input]=drafts.get(last)
+  $('source').value=source
+  $('input').value=input
+  run()
+}
+$('source').oninput=$('input').oninput=()=>{$('status').textContent='Edited'}
+$('reset').onclick=reset
+$('run').onclick=run
+$('download').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([$('source').value],{type:'text/plain'}))
+  link.download='main.tavi'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000)
+}
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run()}
+})
+reset()

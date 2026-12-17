@@ -1,0 +1,5 @@
+import { utf8Size, kibibytes } from "bytes"
+
+const message = await readText()
+print("UTF-8 bytes", utf8Size(message))
+print("KiB", kibibytes(2048))

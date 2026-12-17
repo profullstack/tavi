@@ -1,0 +1,4 @@
+import { fahrenheit, kilometers } from "units"
+
+print("Degrees F", fahrenheit(20))
+print("Kilometers", kilometers(5))

@@ -1,4 +1,4 @@
-# Tavi 0.1
+# Tavi 0.2
 
 Write small, typed programs with familiar JavaScript syntax. Compile to a native executable or an import-free WebAssembly module. This is an experimental language for single-input numeric and text utilities.
 
@@ -33,6 +33,32 @@ node test.mjs
 node web-test.mjs
 ```
 
+## Bundled modules
+
+[Browse modules](https://lib.tavi.pit.world/) or [run a package](https://lib.tavi.pit.world/playground?package=percent). The compiler includes bytes, geometry, math, percent, stats, text, time and units. Named imports work offline on all targets.
+
+```js
+import { percentOf } from "percent"
+print("Tip", percentOf(80, 20))
+```
+
+```sh
+./tavi search
+./tavi search square
+./tavi info percent
+./tavi run modules/percent/example.tavi
+./tavi install percent@0.1.0 math
+./tavi install plugin text
+./tavi list
+./tavi remove math
+```
+
+Adding a package optionally pins its bundled version in the nearest tavi.json, starting at the working directory. When compiling, Tavi finds that file starting at the source directory and checks imported packages against the pins. Commit tavi.json with your project. Removing a pin leaves the bundled module available. Each bundled module has one version. Install any public HTTPS file with `tavi install https://example.org/double.tavi` (substitute the actual file URL). The optional word `plugin` works before a name or URL. A file named double.tavi or double/index.tavi is imported with `import { twice } from "double"` if it defines a function named twice. Public files must contain only standalone Tavi functions and fit in 64 KiB. Redirects, URL credentials, query strings and install scripts are unsupported.
+
+Tavi pins each external URL and SHA-256 digest in tavi.json. Review the source before trusting the first install. Run `tavi install` without arguments to restore missing files from a trusted manifest. Builds work offline using .tavi/modules and verify hashes before loading. Use `tavi uninstall double` to remove the import. To change an existing digest, remove its pin first. Hosted Playground examples use bundled packages only.
+
+Each modules/ directory contains index.tavi with independent typed functions, example.tavi and package.json with the version, input and expected results. Run `node scripts/modules.mjs` after changes and `node test.mjs` to check native and WebAssembly results. Division uses floating point. Avoid zero denominators for means and percentage changes.
+
 ## Targets
 
 | Target | Build and run |
@@ -52,7 +78,7 @@ The ZIP includes generated projects under generated/. The Apple and Android proj
 - number means a 64-bit float. Use double-quoted JSON strings for print labels and one-byte count literals. Print takes a number with an optional label. Up to 64 outputs.
 - One top-level await readText() or await readBytes() binds the host input. The browser host awaits input. Native CLI reads standard input into memory until EOF and calls the generated computation synchronously. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
 - string assumes valid UTF-8. Its length counts Unicode code points, not grapheme clusters or JS UTF-16 units. words() separates on ASCII space and bytes 9 through 13. bytes() views the UTF-8 bytes. For arbitrary binary stdin use readBytes(). A byte buffer supports length and count(0) through count(255). Line breaks count LF bytes, including a trailing LF.
-- No arbitrary JS, imports, mutation, loops, collections, user-defined types or garbage collector. The native CLI buffers the whole input. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
+- No arbitrary JS, third-party imports, mutation, loops, collections, user-defined types or garbage collector. The native CLI buffers the whole input. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
 
 ## Benchmark results
 

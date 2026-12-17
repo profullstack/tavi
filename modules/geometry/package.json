@@ -1,0 +1,10 @@
+{
+  "name": "geometry",
+  "version": "0.1.0",
+  "description": "Find the area of circles, rectangles and triangles.",
+  "input": "",
+  "expected": [
+    96,
+    12
+  ]
+}

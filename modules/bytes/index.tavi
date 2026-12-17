@@ -1,0 +1,11 @@
+function utf8Size(value:string): number {
+  return value.bytes().length
+}
+
+function kibibytes(bytes: number): number {
+  return bytes / 1024
+}
+
+function mebibytes(bytes: number): number {
+  return bytes / 1048576
+}

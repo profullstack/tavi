@@ -1,0 +1,11 @@
+{
+  "name": "text",
+  "version": "0.1.0",
+  "description": "Count words, Unicode code points and line breaks in text.",
+  "input": "Hello Tavi\nHello \ud83c\udf0d!!",
+  "expected": [
+    4,
+    20,
+    1
+  ]
+}
