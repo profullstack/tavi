@@ -6,7 +6,7 @@ const tools=['check','run'].map(action=>({
   name:'tavi_'+action,description:action==='check'?'Check a Tavi program':'Run Tavi on a UTF-8 string using WebAssembly',
   inputSchema:{type:'object',properties:{source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
-function dispatch(method,params={}){
+export function dispatch(method,params={}){
   if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.1.0'}}
   if(method==='ping')return {}
   if(method==='tools/list')return {tools}

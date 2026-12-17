@@ -24,7 +24,7 @@ git bundle verify "$dest/tavi.bundle"
  cp -r generated/web "$dest/app-copy"
  if [ -d "$dest/app" ]; then mv "$dest/app" "$stage/old-app"; fi
  mv "$dest/app-copy" "$dest/app"
- cp site/* src/wasm.mjs src/compiler.mjs bench/results.json "$dest/"
+ cp -r site/* src/wasm.mjs src/compiler.mjs bench/results.json "$dest/"
 )
 (cd "$stage" && zip -qr tavi.zip tavi -x 'tavi/out/*')
 mv "$stage/tavi.zip" "$dest/"

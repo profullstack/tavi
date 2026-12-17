@@ -1,0 +1,5 @@
+[app]
+name = "tavi"
+port = 8080
+health = "/healthz"
+state = "/data"

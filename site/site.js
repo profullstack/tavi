@@ -7,13 +7,13 @@ async function execute(){
     if(source.length>4096)throw Error('Try a shorter example (4096 characters maximum).')
     const ir=compile(source)
     const {instance:{exports:app}}=await WebAssembly.instantiate(wasm(ir))
-    const data=new TextEncoder().encode($('input').value)
+    const data=new TextEncoder().encode($('.editor input').value)
     if(data.length+1024>65536)app.memory.grow(Math.ceil(data.length/65536))
     new Uint8Array(app.memory.buffer,1024).set(data)
     app.evaluate(data.length)
     const nums=new Float64Array(app.memory.buffer,0,ir.outputs.length)
-    $('output').textContent=ir.outputs.map((o,i)=>o.label+' '+nums[i]).join('  ·  ')
-  }catch(e){$('output').textContent=e.message}
+    $('.editor output').textContent=ir.outputs.map((o,i)=>o.label+' '+nums[i]).join('  ·  ')
+  }catch(e){$('.editor output').textContent=e.message}
 }
 $('#run').onclick=execute
 execute()

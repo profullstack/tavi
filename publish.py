@@ -14,11 +14,15 @@ def call(tool,**args):
     return json.loads(r['content'][0]['text'])
 if __name__=='__main__':
     root=Path('out/site')
-    paths=['index.html','site.js','compiler.mjs','wasm.mjs','results.json','tavi.zip','tavi.bundle','SHA256SUMS']
+    api=os.environ.get('TAVI_COOKBOOK_URL','')
+    if not api.startswith('https://') or not api.endswith('/api/cookbook'):
+        sys.exit('Set TAVI_COOKBOOK_URL to the HTTPS download endpoint first. A static site cannot store private emails.')
+    paths=['design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','book.js','index.html','site.js','compiler.mjs','wasm.mjs','results.json','tavi.zip','tavi.bundle','SHA256SUMS']
     paths+=['app/'+s for s in ['index.html','app.json','app.wasm','app.webmanifest','icon192.png','icon512.png','sw.js','view.js']]
     files=[]
     for path in paths:
         b=(root/path).read_bytes()
+        if path=='book.js': b=b.replace(b"'./api/cookbook'",json.dumps(api).encode())
         files.append(dict(path=path,type=mimetypes.guess_type(path)[0] or 'application/octet-stream',base64=base64.b64encode(b).decode()))
     sites=call('hosting_pushes')['pushes']
     if any(s['name']==name for s in sites) and '--update' not in sys.argv:sys.exit('Existing site. Use --update to publish over it.')

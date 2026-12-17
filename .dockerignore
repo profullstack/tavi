@@ -1,0 +1,7 @@
+**
+!server.mjs
+!src/
+!src/**
+!out/
+!out/site/
+!out/site/**
