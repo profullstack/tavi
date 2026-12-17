@@ -47,7 +47,7 @@ export function main([command,...args]){
   if(source)raw=readFileSync(source,'utf8')
   else{
     const maxBuffer=8*1024*1024
-    const res=run('curl',['-q','-fsSL','--proto','=https','--proto-redir','=https','--max-time','25',
+    const res=run('curl',['-q','-fsSL','--proto','=https','--proto-redir','=https','--retry','1','--retry-max-time','30','--max-time','25',
       '--max-filesize',String(maxBuffer),endpoint],{maxBuffer,encoding:'utf8'})
     if(res.status)throw Error('Cannot load '+endpoint+'. Try --from snapshot.json. '+res.stderr.trim())
     raw=res.stdout

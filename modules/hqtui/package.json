@@ -1,7 +1,23 @@
 {
   "name": "hqtui",
   "version": "0.1.0",
-  "description": "Build native terminal dashboards with HQTUI meters and progress bars. Run tavi -m hqtui for a demo. Browser examples show the percentages.",
+  "description": "Live CPU, memory, disk and network dashboard with tavi -m hqtui stats. Run tavi -m hqtui for a headline meter. Machine readings require the native CLI.",
   "input": "Tavi makes terminals bright",
-  "expected": [4, 67.5, 50]
+  "expected": [
+    4,
+    67.5,
+    50
+  ],
+  "builtins": [
+    "cpuPercent",
+    "memoryUsed",
+    "memoryTotal",
+    "diskUsed",
+    "diskTotal",
+    "cores",
+    "loadAverage",
+    "uptime",
+    "downloadRate",
+    "uploadRate"
+  ]
 }

@@ -74,16 +74,38 @@ export const modules = [
   {
     "name": "hqtui",
     "version": "0.1.0",
-    "description": "Build native terminal dashboards with HQTUI meters and progress bars. Run tavi -m hqtui for a demo. Browser examples show the percentages.",
+    "description": "Live CPU, memory, disk and network dashboard with tavi -m hqtui stats. Run tavi -m hqtui for a headline meter. Machine readings require the native CLI.",
     "input": "Tavi makes terminals bright",
     "expected": [
       4,
       67.5,
       50
     ],
+    "builtins": [
+      "cpuPercent",
+      "memoryUsed",
+      "memoryTotal",
+      "diskUsed",
+      "diskTotal",
+      "cores",
+      "loadAverage",
+      "uptime",
+      "downloadRate",
+      "uploadRate"
+    ],
     "exports": [
       "meter",
-      "progress"
+      "progress",
+      "cpuPercent",
+      "memoryUsed",
+      "memoryTotal",
+      "diskUsed",
+      "diskTotal",
+      "cores",
+      "loadAverage",
+      "uptime",
+      "downloadRate",
+      "uploadRate"
     ],
     "source": "function meter(value: number, maximum: number): number {\n  return value / maximum * 100\n}\n\nfunction progress(done: number, total: number): number {\n  return done / total * 100\n}\n",
     "example": "import { meter, progress } from \"hqtui\"\n\nconst text = await readText(\"Write a headline: \")\nprint(\"Words\", text.words())\nprint(\"Character budget\", meter(text.length, 40))\nprint(\"Word target\", progress(text.words(), 8))\n"

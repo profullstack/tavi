@@ -194,7 +194,7 @@ export function inspectModule(source) {
   return [...functions.keys()]
 }
 
-export function compile(source,pins={},lookup) {
+export function compile(source,pins={},lookup,allowStats=false) {
   const {functions,statements,fail,ui}=parse(source,pins,false,lookup)
   const code=[], outputs=[], globals=new Map(), active=new Set()
   let input=null,prompt=null,inputName=null,cli=false
@@ -208,6 +208,7 @@ export function compile(source,pins={},lookup) {
     if(type && value.type!==type) fail('Expected '+type+', found '+value.type,at)
     return value
   }
+  let stats=false
   let steps=0
   function lower(n,env,origin) {
     if(++steps>16384) fail('Too many expanded expressions',origin??n.at)
@@ -233,6 +234,12 @@ export function compile(source,pins={},lookup) {
     const args=n.args.map(a=>lower(a,env,origin))
     if (op==='call') {
       const f=functions.get(key)
+      if(f?.builtin&&f.package==='hqtui'){
+        if(!allowStats)fail('Machine statistics require tavi run or tavi build on Linux or macOS',at)
+        if(args.length)fail(key+' takes no arguments',at)
+        stats=true
+        return add('stat',[],key)
+      }
       if(f?.builtin)fail(key==='readArgs'||key==='textInput'?'Use await '+key+'() in a const binding':'Use '+key+' as a top-level statement',at)
       if (!f) fail('Unknown function '+key,at)
       if (active.has(key)) fail('Recursive calls are not supported yet',at)
@@ -251,7 +258,7 @@ export function compile(source,pins={},lookup) {
     if ('label' in s) {
       if(r.type==='bytes')fail('Print a number or text. For bytes, try .length',s.at)
       const fn=s.node.op==='call'&&functions.get(s.node.key)
-      const widget=s.bar?'bar':fn?.package==='hqtui'?s.node.key:null
+      const widget=s.bar?'bar':fn?.package==='hqtui'&&!fn.builtin?s.node.key:null
       outputs.push({label:s.label,ref:r,widget,tool:s.tool,description:s.description})
     }
     else {
@@ -263,5 +270,6 @@ export function compile(source,pins={},lookup) {
   if (!outputs.length && !input) fail('Add a print statement')
   if (outputs.length>64) fail('Use up to 64 print statements')
   if((ui.sampleButton||ui.clearButton)&&!ui.input)fail('Buttons need a textInput binding')
-  return {code,input,outputs,prompt,inputName,cli,ui}
+  if(stats&&(input||outputs.some(o=>o.tool)))fail('Machine dashboards cannot also read input or serve MCP tools')
+  return {code,input,outputs,prompt,inputName,cli,ui,stats}
 }

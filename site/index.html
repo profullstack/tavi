@@ -107,7 +107,10 @@ tavi run my-cli/main.tavi -- Hello Tavi</pre><button type="button" data-copy="cl
 <div class="install-line"><pre id="mcp-command">tavi new mcp my-tools
 tavi mcp my-tools/main.tavi --call count_words --input "Hello Tavi"</pre><button type="button" data-copy="mcp-command">Copy</button></div>
 <p>Use the generated <code>my-tools/mcp.json</code> to connect your MCP client over stdio.</p></details>
-<details><summary>Try a terminal dashboard</summary>
+<h3>Watch your machine with HQTUI</h3>
+<p>On Linux or macOS, watch CPU, memory, disk and network activity update every second. Press <code>q</code> to quit. Use Tavi 0.2.5 or newer and a C11 compiler.</p>
+<div class="install-line"><pre id="stats-command">tavi -m hqtui stats</pre><button type="button" data-copy="stats-command">Copy</button></div>
+<details><summary>Try a headline meter</summary>
 <p>Run the <a href="/lib#hqtui">HQTUI</a> demo, type a headline and press Enter. You’ll need a C11 compiler. The <a href="/playground?package=hqtui">Playground</a> also runs the example.</p>
 <div class="install-line"><pre id="hq-command">tavi -m hqtui</pre><button type="button" data-copy="hq-command">Copy</button></div></details>
 <details><summary>Serve a web app on IPv4 and IPv6</summary>

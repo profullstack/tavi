@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 const literal=s=>'"'+Array.from(Buffer.from(s),b=>'\\'+b.toString(8).padStart(3,'0')).join('')+'"'
 export function native(ir) {
   const lines=[readFileSync(new URL('runtime.c',import.meta.url),'utf8'),
+    ...(ir.stats?['#include "machine.h"']:[]),
     'int tavi_fields(void) { return '+ir.outputs.length+'; }',
     'const char *tavi_prompt(void) { return '+literal(ir.ui.input?ir.ui.input+': ':ir.prompt??'Input: ')+'; }',
     ...Object.entries({title:ir.ui.screen??'Tavi',subtitle:ir.ui.subtitle??'',input:ir.ui.input??ir.prompt??'Type or paste text',sample:ir.ui.sample??'',action:ir.ui.sampleButton??'',clear:ir.ui.clearButton??''})
@@ -14,7 +15,7 @@ export function native(ir) {
     'void tavi_eval(const uint8_t *p, size_t n, double *out) {']
   for (const r of ir.code) {
     if(r.type!=='number') continue
-    const expr = r.op==='num'?String(r.v):r.op==='size'?'n':
+    const expr = r.op==='stat'?'machine.'+r.v:r.op==='num'?String(r.v):r.op==='size'?'n':
       r.op==='count'?'count(p,n,'+r.v+')':
       r.args.length===2?'v'+r.args[0].id+' '+r.op+' v'+r.args[1].id:r.op+'(p,n)'
     lines.push('  const double v'+r.id+' = '+expr+';')

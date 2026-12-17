@@ -36,7 +36,14 @@ for(const m of modules){
     child(guide,'p',cloud?'Try --from sample.json before --run for offline data. Public reads use curl. Account commands use your installed c0mpute CLI and may incur charges.':'Run one input, sample and clear actions, live metrics and progress bars. Edit packages/shared/main.tavi and run tavi sync to refresh generated files.')
     child(guide,'a','Browse starter kits').href='#starters'
   }
+  if(m.name==='ui'||m.name==='c0mpute')child(card,'p','Requires Tavi 0.2.4+. If your CLI cannot find this package, run tavi upgrade.')
   if(m.name==='hqtui'){
+    const stats=child(card,'details')
+    stats.open=true
+    child(stats,'summary','Watch live machine stats')
+    child(stats,'pre','tavi upgrade\ntavi -m hqtui stats')
+    child(stats,'p','Tavi 0.2.5+ on Linux or macOS with a C11 compiler. Press q to quit. Add --once for one reading, or save and customize the source.')
+    child(stats,'pre','tavi -m hqtui stats --source > machine.tavi\ntavi build machine.tavi\n./out/app --interval 0.5')
     const guide=child(card,'details')
     child(guide,'summary','Run the native dashboard')
     child(guide,'pre','tavi install hqtui\ntavi -m hqtui')

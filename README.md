@@ -151,6 +151,30 @@ Omit the prompt to get the default Input prompt. A binding alone reads silently 
 
 ## Native HQTUI dashboards
 
+### Live machine monitor
+
+Tavi 0.2.5+ and a C11 compiler on Linux or macOS are required. This demo reads local OS counters. No network service or account is needed.
+
+~~~sh
+tavi -m hqtui stats
+tavi -m hqtui stats --once
+tavi -m hqtui stats --interval 0.5 --count 5
+~~~
+
+Press q, Escape or Ctrl+C to quit. Refresh intervals range from 0.1 to 60 seconds. The default is one second. A pipe or redirected output gets one snapshot unless you specify a count. You can also run tavi demo stats.
+
+Edit the bundled Tavi program to choose your own metrics and compile a standalone monitor.
+
+~~~sh
+tavi -m hqtui stats --source > machine.tavi
+tavi build machine.tavi
+./out/app
+~~~
+
+The native host takes a snapshot per refresh and evaluates the Tavi program once against that snapshot. CPU is the busy percentage across logical CPUs. Memory and disk readings use GiB. Linux uses MemAvailable, while macOS estimates available memory from free and inactive pages. Disk usage includes reserved blocks on the filesystem containing the working directory. Network rates sum non-loopback interfaces in KiB/s and can include virtual interfaces. Load is the one-minute average. uptime() returns seconds. Unavailable data appears as n/a. Containers may expose host counters. Machine readings are limited to native terminal programs.
+
+### Headline meter
+
 ~~~sh
 tavi install hqtui
 tavi -m hqtui

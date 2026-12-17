@@ -6,7 +6,7 @@ import {wasm} from './src/wasm.mjs'
 import {readFileSync,writeFileSync,cpSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join,resolve,basename} from 'node:path'
-import {spawnSync} from 'node:child_process'
+import {spawn,spawnSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 const root=fileURLToPath(new URL('.',import.meta.url))
 let [command,file,...args]=process.argv.slice(2)
@@ -16,7 +16,15 @@ if(command==='-m'&&file==='cli'){
   file=join(root,'modules/cli/example.tavi')
   args.unshift('--')
 }
-if(command==='-m'&&file==='hqtui'&&!args.includes('--help')){
+if((command==='-m'&&file==='hqtui'&&args[0]==='stats')||(command==='demo'&&file==='stats')){
+  if(command==='-m')args.shift()
+  command='run'
+  file=join(root,'examples/machine.tavi')
+  if(args.length===1&&args[0]==='--source'){
+    process.stdout.write(readFileSync(file))
+    process.exit(0)
+  }
+}else if(command==='-m'&&file==='hqtui'&&!args.includes('--help')){
   command='run'
   file=args[0]&&!args[0].startsWith('-')?args.shift():join(root,'modules/hqtui/example.tavi')
   args.push('--hqtui')
@@ -27,10 +35,11 @@ function build(out,ir,options=args){
   writeFileSync(join(out,'kernel.c'),c)
   cpSync(join(root,'src/kernel.h'),join(out,'kernel.h'))
   const exe=join(out,process.platform==='win32'?'app.exe':'app')
-  const flags=['-std=c11','-O3','-ffp-contract=off','-DTAVI_INPUT='+Number(!!ir.input),'-I',out,join(out,'kernel.c'),join(root,'src/main.c'),'-o',exe]
+  const flags=['-std=c11','-O3','-ffp-contract=off','-DTAVI_INPUT='+Number(!!ir.input),'-I',out,join(out,'kernel.c'),join(root,ir.stats?'src/machine.c':'src/main.c'),'-o',exe]
+  if(ir.stats)flags.push('-I',join(root,'src'),'-DTAVI_STATS=1')
   if(ir.cli)flags.push('-DTAVI_CLI=1','-DTAVI_VERSION='+JSON.stringify(JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version))
   if(ir.input==='string') flags.push('-DTAVI_TEXT=1')
-  if(options.includes('--hqtui')||(!options.includes('--plain')&&ir.outputs.some(o=>o.widget&&o.widget!=='bar'))){
+  if(ir.stats||options.includes('--hqtui')||(!options.includes('--plain')&&ir.outputs.some(o=>o.widget&&o.widget!=='bar'))){
     const hq=join(root,'src/vendor/hqtui')
     flags.push('-DTAVI_HQTUI=1','-I',join(hq,'include'),join(root,'src/dashboard.c'),
       ...['buffer','color','diff','layout','surface','theme','unicode'].map(n=>join(hq,'src',n+'.c')),'-lm')
@@ -69,7 +78,7 @@ async function main(){
   }
   if(command==='-m'){
     if(file==='c0mpute')return (await import('./src/c0mpute.mjs')).main(args)
-    if(file==='hqtui'){console.log('tavi -m hqtui [FILE.tavi] [--input TEXT | --input-file PATH]');return}
+    if(file==='hqtui'){console.log('tavi -m hqtui [FILE.tavi] [--input TEXT | --input-file PATH]\ntavi -m hqtui stats [--once | --count N] [--interval SECONDS] [--source]');return}
     if(file!=='http-server')throw Error('Available modules: c0mpute, http-server, hqtui, cli, mcp')
     return (await import('./src/http-server.mjs')).main(args)
   }
@@ -96,6 +105,7 @@ async function main(){
     console.log('       tavi run FILE.tavi [--input TEXT | --hex HEX | --input-file PATH]')
     console.log('       tavi -m c0mpute nodes [--json | --tsv | --run FILE.tavi] | tavi new --list')
     console.log('       tavi -m http-server [PORT] [--directory DIR] [--bind IP] [--proxy /api=URL]')
+    console.log('       tavi -m hqtui stats [--once | --count N] [--interval SECONDS] [--source]')
     console.log('       tavi -m hqtui [FILE.tavi] [--input TEXT] | tavi build FILE.tavi --hqtui')
     console.log('       tavi new app|ios|android|desktop|pwa|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
     console.log('       tavi mcp [FILE.tavi [--list | --call NAME --input TEXT]]')
@@ -103,12 +113,13 @@ async function main(){
     process.exitCode=command==='--help'?0:1
     return
   }
-  const ir=compileProject(file)
+  const ir=compileProject(file,['check','run','build'].includes(command))
   const dest=resolve(command!=='run'&&args.includes('--out')?args[args.indexOf('--out')+1]:'out')
-  if(command==='check'){ wasm(ir); console.log('OK '+file);return }
+  if(command==='check'){ if(!ir.stats)wasm(ir); console.log('OK '+file);return }
   if(command==='run'){
     const options=[],values=[],argv=[]
-    for(let i=0;i<args.length;i++){
+    if(ir.stats)argv.push(...args)
+    else for(let i=0;i<args.length;i++){
       if(args[i]==='--'){
         if(!ir.cli)throw Error('Import readArgs from "cli" to accept command arguments')
         if(values.length)throw Error('Use either input flags or arguments after --')
@@ -124,7 +135,25 @@ async function main(){
     const input=exampleInput(values)
     const tmp=mkdtempSync(join(tmpdir(),'tavi-'))
     try{
-      const r=spawnSync(build(tmp,ir,options),argv,input===undefined?{stdio:'inherit'}:{input,stdio:['pipe','inherit','inherit']})
+      const exe=build(tmp,ir,options)
+      if(ir.stats){
+        const child=spawn(exe,argv,{stdio:'inherit'})
+        const interrupt=()=>child.kill('SIGINT')
+        const terminate=()=>child.kill('SIGTERM')
+        process.on('SIGINT',interrupt)
+        process.on('SIGTERM',terminate)
+        try{
+          process.exitCode=await new Promise((resolve,reject)=>{
+            child.once('error',reject)
+            child.once('exit',code=>resolve(code??1))
+          })
+        }finally{
+          process.off('SIGINT',interrupt)
+          process.off('SIGTERM',terminate)
+        }
+        return
+      }
+      const r=spawnSync(exe,argv,input===undefined?{stdio:'inherit'}:{input,stdio:['pipe','inherit','inherit']})
       if(r.status===0&&input===undefined&&process.stdin.isTTY&&!ir.outputs.length) console.error('Input read. To display it, add print('+ir.inputName+(ir.input==='bytes'?'.length':'')+').')
       if(r.error)throw r.error
       process.exitCode=r.status??1
@@ -144,4 +173,11 @@ async function main(){
     }
   }
 }
-try {if(command==='mcp') await (await import('./src/mcp.mjs')).serve(file,args); else await main()}catch(e){console.error((file??'tavi')+':'+e.message);process.exitCode=1}
+try {if(command==='mcp') await (await import('./src/mcp.mjs')).serve(file,args); else await main()}catch(e){
+  console.error((file??'tavi')+':'+e.message)
+  if(/Unknown package|Unavailable package|Try tavi search/.test(e.message)){
+    const version=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version
+    console.error('Tavi '+version+' at '+join(root,'tavi')+'. Run tavi upgrade to refresh bundled packages.')
+  }
+  process.exitCode=1
+}

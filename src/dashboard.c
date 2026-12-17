@@ -16,6 +16,10 @@ static hq_style ink(hq_color color){
 
 int tavi_dashboard(const uint8_t *input,size_t length,const double *out){
     int width=68,height=4+tavi_fields(),color=0;
+    const char *title="Tavi";
+#ifdef TAVI_STATS
+    title="Tavi / Machine";
+#endif
 #ifndef _WIN32
     struct winsize ws;
     if(isatty(1)){
@@ -30,7 +34,7 @@ int tavi_dashboard(const uint8_t *input,size_t length,const double *out){
     if(!b)return 2;
     hq_buffer_clear(b,theme->background,theme->foreground);
     hq_surface box=hq_surface_box(hq_surface_root(b,theme),
-        (hq_box_options){.title="Tavi",.subtitle="HQTUI",.border=HQ_ROUNDED,.border_style=ink(theme->primary)});
+        (hq_box_options){.title=title,.subtitle="HQTUI",.border=HQ_ROUNDED,.border_style=ink(theme->primary)});
     int y=1,w=box.rect.width-4;
     for(int i=0;i<tavi_fields();i++){
         int kind=tavi_widget(i);
@@ -40,7 +44,10 @@ int tavi_dashboard(const uint8_t *input,size_t length,const double *out){
             if(n)memcpy(value,input,n);
             value[n]=0;
             for(size_t j=0;j<n;j++)if((unsigned char)value[j]<32)value[j]=' ';
-        }else if(kind&&!isfinite(out[i]))strcpy(value,"n/a");
+        }else if(!isfinite(out[i]))strcpy(value,"n/a");
+#ifdef TAVI_STATS
+        else if(!kind)snprintf(value,sizeof value, out[i]==trunc(out[i])?"%.0f":"%.2f",out[i]);
+#endif
         else if(kind && fabs(out[i])<1e9){
             snprintf(value,sizeof value,"%.2f",out[i]);
             char *end=value+strlen(value)-1;

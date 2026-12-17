@@ -136,7 +136,7 @@ async function download(spec){
   const source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)
   return {name,url:url.href,sha256:digest(bytes),source,exports:inspectModule(source)}
 }
-export function compileProject(file){
+export function compileProject(file,allowStats=false){
   const p=project(dirname(file)),deps=p.config.dependencies
-  return compile(readFileSync(file,'utf8'),deps,name=>Object.hasOwn(deps,name)?load(p.file,name,deps[name]):null)
+  return compile(readFileSync(file,'utf8'),deps,name=>Object.hasOwn(deps,name)?load(p.file,name,deps[name]):null,allowStats)
 }
