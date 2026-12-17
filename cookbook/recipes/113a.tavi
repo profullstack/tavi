@@ -1,0 +1,4 @@
+import { tool } from "mcp"
+
+const s = await readText()
+tool("count_words", "Count words.", s.words())

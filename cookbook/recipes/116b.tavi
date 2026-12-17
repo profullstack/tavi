@@ -1,0 +1,7 @@
+import { workers, gpuWorkers } from "c0mpute"
+
+const rows = await readBytes()
+const total = workers(rows)
+const gpu = gpuWorkers(rows)
+print("Without GPU", total - gpu)
+print("GPU percent", 100 * gpu / total)

@@ -1,0 +1,5 @@
+import { screen, textInput, metric } from "ui"
+
+screen("Caption")
+const text = await textInput("Caption text")
+metric("Words", text.words())

@@ -1,0 +1,4 @@
+import { readArgs, inputBytes } from "cli"
+
+const title = await readArgs("Title: ")
+print("Bytes", inputBytes(title))

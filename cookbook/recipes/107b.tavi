@@ -1,0 +1,6 @@
+import { readArgs, inputBytes } from "cli"
+
+const data = await readArgs("Paste records: ")
+print("Line feeds", data.bytes().count(10))
+print("Words", data.words())
+print("Bytes", inputBytes(data))

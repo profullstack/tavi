@@ -1,0 +1,5 @@
+const tavi = 8.9430
+const tuned = 14.3535
+const limit = tuned / 1.59
+print("Limit in ms", limit)
+print("Margin in ms", limit - tavi)

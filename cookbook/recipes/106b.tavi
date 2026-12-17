@@ -1,0 +1,7 @@
+import { readArgs, inputBytes } from "cli"
+
+const title = await readArgs("Title: ")
+const used = inputBytes(title)
+print("Characters", title.length)
+print("Bytes", used)
+print("Bytes left", 16 - used)

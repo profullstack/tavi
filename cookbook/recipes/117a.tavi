@@ -1,0 +1,4 @@
+import { passCents } from "x402-gateway"
+
+const days = 7
+print("Cents", passCents(100, days))

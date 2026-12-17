@@ -365,7 +365,7 @@ The c0mpute.toml file defines test and benchmark jobs. Use c0mpute ci list and c
 
 ## Cookbook, website and remote MCP
 
-The [Tavi Cookbook](cookbook/Tavi-Cookbook.md) includes 104 recipes and 104 worked exercises. Read the [PDF](cookbook/Tavi-Cookbook.pdf), [EPUB](cookbook/Tavi-Cookbook.epub) or [HTML](cookbook/Tavi-Cookbook.html), or get [all formats and code](cookbook/Tavi-Cookbook.zip). Chapter 13 covers native HQTUI dashboards. To try an example from the repository root, run:
+The [Tavi Cookbook](cookbook/Tavi-Cookbook.md) includes 120 recipes and 120 worked exercises for Tavi 0.2.6. Read the [PDF](cookbook/Tavi-Cookbook.pdf), [EPUB](cookbook/Tavi-Cookbook.epub) or [HTML](cookbook/Tavi-Cookbook.html), or get [all formats and code](cookbook/Tavi-Cookbook.zip). Chapters 13–15 cover HQTUI dashboards, shared user interfaces for five targets, CLI and MCP tools, c0mpute and x402. Chapter 16 starts on page 249 with a field guide to starter kits, serving on a free port, IPv6, proxies, live stats, benchmarks and troubleshooting. Try this dashboard from the repository root.
 
 ~~~sh
 tavi run cookbook/recipes/99a.tavi

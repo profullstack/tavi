@@ -1,0 +1,7 @@
+import { passCents, usdcUnits } from "x402-gateway"
+
+const days = 30
+const old = passCents(100, days)
+const next = passCents(125, days)
+print("Increase in cents", next - old)
+print("Proposed units", usdcUnits(next))

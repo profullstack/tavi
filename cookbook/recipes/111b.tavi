@@ -1,0 +1,9 @@
+import { textInput, metric } from "ui"
+
+function seconds(words: number, pace: number) {
+  return words * 60 / pace
+}
+const script = await textInput("Introduction")
+const n = script.words()
+metric("Words", n)
+metric("Seconds", seconds(n, 150))

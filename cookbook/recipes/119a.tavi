@@ -1,0 +1,3 @@
+const log = await readBytes()
+print("Rows", log.count(10))
+print("Tabs", log.count(9))

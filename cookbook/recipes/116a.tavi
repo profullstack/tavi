@@ -1,0 +1,5 @@
+import { workers, gpuWorkers } from "c0mpute"
+
+const rows = await readBytes()
+const gpu = gpuWorkers(rows)
+print("Without GPU", workers(rows) - gpu)

@@ -1,0 +1,9 @@
+import { screen, textInput, metric,
+  progressBar } from "ui"
+
+screen("Draft")
+const text = await textInput("Your draft")
+metric("Words", text.words())
+metric("Characters", text.length)
+metric("UTF-8 bytes", text.bytes().length)
+progressBar("Goal", text.length, 200)

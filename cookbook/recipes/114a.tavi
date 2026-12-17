@@ -1,0 +1,4 @@
+import { tool, requestBytes } from "mcp"
+
+const s = await readText()
+tool("payload", "UTF-8 size.", requestBytes(s))

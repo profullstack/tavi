@@ -1,0 +1,4 @@
+import { textInput, progressBar } from "ui"
+
+const line = await textInput("Notification")
+progressBar("Characters", line.length, 40)

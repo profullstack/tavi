@@ -1,16 +1,19 @@
 # The Tavi Cookbook
 
-**Tavi 0.2.2 · Third edition · 104 recipes and 104 worked exercises**
+**Tavi 0.2.6 · Fourth edition · 120 recipes and 120 worked exercises**
 
-[Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
+[Read the documentation](https://tavi.pit.world/docs) · [Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
 
 ## Getting started
 
 ### A first run
 
-Install the current CLI from https://tavi.pit.world/#start. The installer uses curl and tar. The CLI runs on Node.js 22.18 or newer. Native runs also need a C11 compiler. Check your setup from any folder.
+On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.2.6. Start in a new working folder.
 
 ```sh
+curl -fsSL https://tavi.pit.world/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+tavi --version
 tavi demo
 ```
 
@@ -61,7 +64,7 @@ There are no user-defined loops or branches in 0.2. The compiler expands calls a
 
 ### Control the input
 
-Choose one top-level input binding, then reuse that value. Await is supported for readText() and readBytes(). It marks the input operation and does not create a general promise scheduler.
+Choose one top-level input binding, then reuse that value. Use await with readText(), readBytes(), the CLI module’s readArgs() or the UI module’s textInput(). This preview supports a single input operation per program.
 
 #### Text or binary
 
@@ -136,15 +139,15 @@ print("Budget", meter(text.length, 40))
 
 ### Build and serve an app
 
-Use hello.tavi from page 3. The first command creates a native executable in out. The next builds the browser app with WebAssembly. The server listens on both loopback addresses when available.
+Use hello.tavi from page 3. The first command creates a native executable in out. The next builds the browser app with WebAssembly. Port 0 selects a free port. Tavi uses both loopback addresses when available.
 
 ```sh
 tavi build hello.tavi
 tavi web hello.tavi
-tavi -m http-server 8080 --directory out/web
+tavi -m http-server 0 --directory out/web
 ```
 
-Open http://localhost:8080/ and enter two words. Stop the server with Ctrl+C before each new command. The service worker can cache the app after the first visit.
+Open the printed URL and enter two words. Stop the server with Ctrl+C before each new command. The service worker can cache the app after the first visit.
 
 #### Try IPv6 or add a reverse proxy
 
@@ -153,7 +156,7 @@ tavi -m http-server -d out/web --bind ::1
 tavi -m http-server -d out/web --proxy /api=http://127.0.0.1:3000
 ```
 
-The first command serves only http://[::1]:8080/. The second forwards /api and its children to a service you run on port 3000. It preserves the path and query. Add --strip-prefix to drop /api.
+The first command serves IPv6 loopback only. The second forwards /api and its children to a service you run on port 3000. It preserves the path and query. Add --strip-prefix to drop /api.
 
 #### Generate platform projects
 
@@ -161,26 +164,26 @@ The first command serves only http://[::1]:8080/. The second forwards /api and i
 tavi export hello.tavi
 ```
 
-Export can overwrite generated files. Keep your edits separately. Use GTK3 for Linux, Xcode for macOS and iOS, and Android Studio for Android. Distribution may require signing.
+Export can overwrite generated files. To keep custom shells, use tavi new app and tavi sync as described in chapter 16. Use GTK3 for Linux, Xcode for macOS and iOS, and Android Studio for Android. Distribution may require signing.
 
 ### Check your results
 
-All 208 listings ran as native programs and in WebAssembly with identical input bytes. Compare the numbers first. The CLI prints a colon after a label. The Playground uses spaces.
+All 240 numbered programs were checked with Tavi 0.2.6 as native programs and in WebAssembly. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
 
 ```sh
 tavi test
 tavi bench
 ```
 
-The test suite checks native code, WebAssembly, packages, MCP and HTTP. The benchmark needs Linux, GCC and Python 3. It measures specific scanning tasks. Record toolchain versions, processor and input size with timings.
+The test suite checks builds, packages, MCP and HTTP. The benchmarks cover four CLI workloads and two in-memory scans. Chapter 16 includes toolchain requirements, the full results and the performance targets.
 
 #### Preview a crawler offer
 
 ```sh
-tavi -m http-server -d out/web --x402-preview
+tavi -m http-server 0 --x402-preview
 ```
 
-Open http://localhost:8080/crawl?days=7 to inspect a seven-day offer. The gateway answers with HTTP 402. The preview uses a dummy destination and rejects payments. It runs on loopback only. Stop with Ctrl+C.
+No web build is required. Open the printed URL and select 7 days. The preview returns HTTP 402 with a placeholder destination. It rejects payment proofs and runs on loopback only. Stop with Ctrl+C.
 
 #### Keep credentials on the server
 
@@ -6132,3 +6135,1444 @@ The last command creates out/app on Linux and macOS. Run it in a terminal to get
 ```sh
 tavi build 104b.tavi
 ```
+
+## 14. One app, five targets
+
+Build a CLI and a shared screen. Reuse a known input to compare native and browser output. For platform builds, follow the field guide in chapter 16.
+
+### 105. Read a command line
+
+A notes utility should accept a title without asking twice. The CLI module joins words after the separator into one string. The separator belongs to tavi run and ends its own option list.
+
+#### 105a.tavi
+
+```tavi
+import { readArgs } from "cli"
+
+const title = await readArgs("Title: ")
+print("Title", title)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 105a.tavi -- First field report
+```
+
+#### Expected output
+
+```text
+Title: First field report
+```
+
+#### Try it before turning the page
+
+Show the number of words and the length of the title as well. Which characters contribute to the length?
+
+#### Worked exercise 105
+
+#### 105b.tavi
+
+```tavi
+import { readArgs } from "cli"
+
+const title = await readArgs("Title: ")
+print("Title", title)
+print("Words", title.words())
+print("Characters", title.length)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 105b.tavi -- First field report
+```
+
+#### Expected output
+
+```text
+Title: First field report
+Words: 3
+Characters: 18
+```
+
+#### What to notice
+
+The three arguments become one line with two separating spaces. The terminal prints the title once. Build this file and pass the same words to ./out/app to check the standalone command.
+
+### 106. Check the size of a title
+
+A local catalog accepts a title of up to 16 UTF-8 bytes. Count the bytes before storing it. Keep the accented letter in the test so a character count alone cannot pass the test.
+
+#### 106a.tavi
+
+```tavi
+import { readArgs, inputBytes } from "cli"
+
+const title = await readArgs("Title: ")
+print("Bytes", inputBytes(title))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 106a.tavi --input 'Café dispatch'
+```
+
+#### Expected output
+
+```text
+Bytes: 14
+```
+
+#### Try it before turning the page
+
+Report the space left in the byte budget and compare bytes with characters. Keep a negative result when a longer title exceeds the limit.
+
+#### Worked exercise 106
+
+#### 106b.tavi
+
+```tavi
+import { readArgs, inputBytes } from "cli"
+
+const title = await readArgs("Title: ")
+const used = inputBytes(title)
+print("Characters", title.length)
+print("Bytes", used)
+print("Bytes left", 16 - used)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 106b.tavi --input 'Café dispatch'
+```
+
+#### Expected output
+
+```text
+Characters: 13
+Bytes: 14
+Bytes left: 2
+```
+
+#### What to notice
+
+The é in Café is a single code point written as two UTF-8 bytes. A title can fit a visual limit and still exceed a storage limit. A negative balance tells the editor how many bytes to remove.
+
+### 107. Give a file and a pipe the same input
+
+An exporter writes two records with a final line feed. The included .in file preserves the exact bytes. Use the CLI host to read the fixture and count separators.
+
+#### 107a.tavi
+
+```tavi
+import { readArgs } from "cli"
+
+const data = await readArgs("Paste records: ")
+print("Line feeds", data.bytes().count(10))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 107a.tavi --input-file 107a.in
+```
+
+#### Expected output
+
+```text
+Line feeds: 2
+```
+
+#### Try it before turning the page
+
+Report the file size and count the words. Compare your result with a version of the file that has no final newline.
+
+#### Worked exercise 107
+
+#### 107b.tavi
+
+```tavi
+import { readArgs, inputBytes } from "cli"
+
+const data = await readArgs("Paste records: ")
+print("Line feeds", data.bytes().count(10))
+print("Words", data.words())
+print("Bytes", inputBytes(data))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 107b.tavi --input-file 107b.in
+```
+
+#### Expected output
+
+```text
+Line feeds: 2
+Words: 2
+Bytes: 9
+```
+
+#### What to notice
+
+The input is red, a line feed, blue and a final line feed. Removing the final byte drops both size and separator count by one while leaving the words unchanged. For a file path on a compiled CLI, use ./out/app --file 107b.in.
+
+### 108. Build a shared word counter
+
+Write a single screen for a caption editor. The UI module gives the program one text field. The terminal prints its metrics. The graphical shells recompute them on every edit.
+
+#### 108a.tavi
+
+```tavi
+import { screen, textInput, metric } from "ui"
+
+screen("Caption")
+const text = await textInput("Caption text")
+metric("Words", text.words())
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 108a.tavi --input 'Sun over the bay'
+```
+
+#### Expected output
+
+```text
+Words: 4
+```
+
+#### Try it before turning the page
+
+Add a subtitle and a second metric for the character count. Use the same input binding for both results.
+
+#### Worked exercise 108
+
+#### 108b.tavi
+
+```tavi
+import { screen, textInput, metric } from "ui"
+
+screen("Caption", "Write a short description.")
+const text = await textInput("Caption text")
+metric("Words", text.words())
+metric("Characters", text.length)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 108b.tavi --input 'Sun over the bay'
+```
+
+#### Expected output
+
+```text
+Words: 4
+Characters: 16
+```
+
+#### What to notice
+
+From the recipes folder, build 108b.tavi with tavi web, then serve out/web on port 0. The labels come from the same code you just ran in the terminal. The browser keeps the text on the device.
+
+### 109. Turn a length into a progress bar
+
+A notification editor has a 40-character goal. A progress bar needs a label, a current value and a positive literal maximum. The CLI reports its percentage as a number.
+
+#### 109a.tavi
+
+```tavi
+import { textInput, progressBar } from "ui"
+
+const line = await textInput("Notification")
+progressBar("Characters", line.length, 40)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 109a.tavi --input 'One more thing'
+```
+
+#### Expected output
+
+```text
+Characters: 35
+```
+
+#### Try it before turning the page
+
+Add a second bar for an eight-word target. Find an input that makes the two percentages differ.
+
+#### Worked exercise 109
+
+#### 109b.tavi
+
+```tavi
+import { textInput, progressBar } from "ui"
+
+const line = await textInput("Notification")
+progressBar("Characters", line.length, 40)
+progressBar("Words", line.words(), 8)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 109b.tavi --input 'One more thing'
+```
+
+#### Expected output
+
+```text
+Characters: 35
+Words: 37.5
+```
+
+#### What to notice
+
+The phrase in the sample uses three words and fourteen characters. A single five-letter word makes both bars read 12.5 percent. That coincidence is a useful test of two independent calculations.
+
+### 110. Make a repeatable demo
+
+A new screen can look empty until someone types. Add a button that loads a known sentence. Pass the sample flag through the Tavi runner to test the button value without opening a window.
+
+#### 110a.tavi
+
+```tavi
+import { textInput, sampleButton, metric } from "ui"
+
+const note = await textInput("Note")
+sampleButton("Try a note", "Walk before breakfast")
+metric("Words", note.words())
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 110a.tavi -- --sample
+```
+
+#### Expected output
+
+```text
+Words: 3
+```
+
+#### Try it before turning the page
+
+Add a reset button and report both words and characters. In the web app, confirm that clearing the field returns both metrics to zero.
+
+#### Worked exercise 110
+
+#### 110b.tavi
+
+```tavi
+import { textInput, sampleButton,
+  clearButton, metric } from "ui"
+
+const note = await textInput("Note")
+sampleButton("Try a note", "Walk before breakfast")
+clearButton("Clear")
+metric("Words", note.words())
+metric("Characters", note.length)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 110b.tavi -- --sample
+```
+
+#### Expected output
+
+```text
+Words: 3
+Characters: 21
+```
+
+#### What to notice
+
+The first pair of dashes forwards the following option to the program. The sample comes from the Tavi source. The native binary accepts ./out/app --sample directly. Clear is a graphical action.
+
+### 111. Estimate reading time on every screen
+
+A writer wants to estimate the length of a spoken introduction. Start with a count, then use a pace in words per minute. Display seconds so that short samples give a meaningful value.
+
+#### 111a.tavi
+
+```tavi
+import { textInput, metric } from "ui"
+
+const script = await textInput("Introduction")
+metric("Words", script.words())
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 111a.tavi --input 'Welcome to our weekly engineering show'
+```
+
+#### Expected output
+
+```text
+Words: 6
+```
+
+#### Try it before turning the page
+
+Use a typed function to compute seconds at 150 words per minute. Show the count and time in the same screen.
+
+#### Worked exercise 111
+
+#### 111b.tavi
+
+```tavi
+import { textInput, metric } from "ui"
+
+function seconds(words: number, pace: number) {
+  return words * 60 / pace
+}
+const script = await textInput("Introduction")
+const n = script.words()
+metric("Words", n)
+metric("Seconds", seconds(n, 150))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 111b.tavi --input 'Welcome to our weekly engineering show'
+```
+
+#### Expected output
+
+```text
+Words: 6
+Seconds: 2.4
+```
+
+#### What to notice
+
+Dividing by a pace gives minutes. Multiplying by 60 converts to seconds. The example assumes a steady speaking pace. Try changing it to 120 and observe which metric changes.
+
+### 112. Keep the screen and the CLI in sync
+
+A draft screen has a 200-character goal. Use Hello Tavi as a stable input. Build one small check before changing the shared program under packages/shared/main.tavi.
+
+#### 112a.tavi
+
+```tavi
+import { screen, textInput, metric } from "ui"
+
+screen("Draft")
+const text = await textInput("Your draft")
+metric("Words", text.words())
+metric("Characters", text.length)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 112a.tavi --input 'Hello Tavi'
+```
+
+#### Expected output
+
+```text
+Words: 2
+Characters: 10
+```
+
+#### Try it before turning the page
+
+Extend the screen to report UTF-8 bytes and the percentage of the 200-character goal. Compare the same input on the CLI and PWA.
+
+#### Worked exercise 112
+
+#### 112b.tavi
+
+```tavi
+import { screen, textInput, metric,
+  progressBar } from "ui"
+
+screen("Draft")
+const text = await textInput("Your draft")
+metric("Words", text.words())
+metric("Characters", text.length)
+metric("UTF-8 bytes", text.bytes().length)
+progressBar("Goal", text.length, 200)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 112b.tavi --input 'Hello Tavi'
+```
+
+#### Expected output
+
+```text
+Words: 2
+Characters: 10
+UTF-8 bytes: 10
+Goal: 5
+```
+
+#### What to notice
+
+The four values should be 2, 10, 10 and 5. The browser draws a percent sign and a bar. The CLI exposes a raw number for scripts. If one surface shows old labels, return to the root of the monorepo and run tavi sync.
+
+## 15. Tools and integrations
+
+Expose MCP tools, process c0mpute snapshots, check a crawler offer and audit a performance target. The fixtures work offline.
+
+### 113. Expose a word count as an MCP tool
+
+An editor can ask for a word count through a named tool. Supply an identifier, a description and the computed value. The ordinary runner lets you inspect the result before connecting a client.
+
+#### 113a.tavi
+
+```tavi
+import { tool } from "mcp"
+
+const s = await readText()
+tool("count_words", "Count words.", s.words())
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 113a.tavi --input 'Open the window'
+```
+
+#### Expected output
+
+```text
+count_words: 3
+```
+
+#### Try it before turning the page
+
+Give the client a second tool that counts code points. Keep one input binding for the entire program.
+
+#### Worked exercise 113
+
+#### 113b.tavi
+
+```tavi
+import { tool } from "mcp"
+
+const s = await readText()
+tool("count_words", "Count words.", s.words())
+tool("count_chars", "Count code points.", s.length)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 113b.tavi --input 'Open the window'
+```
+
+#### Expected output
+
+```text
+count_words: 3
+count_chars: 15
+```
+
+#### What to notice
+
+Try tavi mcp 113b.tavi --list from the recipes folder. The two descriptions distinguish words from characters. In an MCP call the client asks for one named result. Running the file directly shows both.
+
+### 114. Measure a tool request
+
+For a translation tool, count the UTF-8 bytes of its input string. This is the size of the text alone. It excludes the JSON-RPC envelope, escaping and other protocol fields.
+
+#### 114a.tavi
+
+```tavi
+import { tool, requestBytes } from "mcp"
+
+const s = await readText()
+tool("payload", "UTF-8 size.", requestBytes(s))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 114a.tavi --input 'naïve'
+```
+
+#### Expected output
+
+```text
+payload: 6
+```
+
+#### Try it before turning the page
+
+Add a tool returning the number of extra bytes used beyond one byte per code point. Test the accented example.
+
+#### Worked exercise 114
+
+#### 114b.tavi
+
+```tavi
+import { tool, requestBytes } from "mcp"
+
+const s = await readText()
+const bytes = requestBytes(s)
+tool("payload", "UTF-8 size.", bytes)
+tool("overhead", "Extra UTF-8 bytes.", bytes - s.length)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 114b.tavi --input 'naïve'
+```
+
+#### Expected output
+
+```text
+payload: 6
+overhead: 1
+```
+
+#### What to notice
+
+The five code points in naïve require six bytes. For ASCII the overhead is zero. To request only the difference, use tavi mcp 114b.tavi --call overhead --input naïve.
+
+### 115. Count workers from a snapshot
+
+The c0mpute starter turns a snapshot into rows with four tab-separated fields. A row ends in LF. The included fixture contains two workers. Only one has a GPU.
+
+#### 115a.tavi
+
+```tavi
+import { workers, gpuWorkers } from "c0mpute"
+
+const rows = await readBytes()
+print("Workers", workers(rows))
+print("GPU workers", gpuWorkers(rows))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 115a.tavi --input-file 115a.in
+```
+
+#### Expected output
+
+```text
+Workers: 2
+GPU workers: 1
+```
+
+#### Try it before turning the page
+
+Show the number of gateway workers alongside the GPU count. Can one worker contribute to both?
+
+#### Worked exercise 115
+
+#### 115b.tavi
+
+```tavi
+import { workers, gpuWorkers,
+  gateways } from "c0mpute"
+
+const rows = await readBytes()
+print("Workers", workers(rows))
+print("GPU workers", gpuWorkers(rows))
+print("Gateways", gateways(rows))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 115b.tavi --input-file 115b.in
+```
+
+#### Expected output
+
+```text
+Workers: 2
+GPU workers: 1
+Gateways: 1
+```
+
+#### What to notice
+
+The first row marks both G and A. Those flags describe separate capabilities, so adding both totals double-counts this worker. Feed the counters normalized TSV from the plugin. Raw JSON has a different layout.
+
+### 116. Compare two fleet snapshots
+
+An operator wants to know whether a change in the active worker count means a change in GPU capacity. The first fixture contains three workers. Start by counting the rows without a GPU flag.
+
+#### 116a.tavi
+
+```tavi
+import { workers, gpuWorkers } from "c0mpute"
+
+const rows = await readBytes()
+const gpu = gpuWorkers(rows)
+print("Without GPU", workers(rows) - gpu)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 116a.tavi --input-file 116a.in
+```
+
+#### Expected output
+
+```text
+Without GPU: 2
+```
+
+#### Try it before turning the page
+
+The next snapshot has four workers. Compare the number without a GPU and the fraction with a GPU. Assume this second snapshot is nonempty.
+
+#### Worked exercise 116
+
+#### 116b.tavi
+
+```tavi
+import { workers, gpuWorkers } from "c0mpute"
+
+const rows = await readBytes()
+const total = workers(rows)
+const gpu = gpuWorkers(rows)
+print("Without GPU", total - gpu)
+print("GPU percent", 100 * gpu / total)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 116b.tavi --input-file 116b.in
+```
+
+#### Expected output
+
+```text
+Without GPU: 2
+GPU percent: 50
+```
+
+#### What to notice
+
+Both snapshots have two workers without GPUs. The fleet has gained one GPU worker. A nonempty snapshot is essential for the percentage. Use counts alone when the network reports no workers.
+
+### 117. Reconcile a seven-day offer
+
+A preview quotes one dollar per day. Work in whole cents to prevent conversion mistakes. Compute the total first, then compare it with the base-unit amount in the HTTP response.
+
+#### 117a.tavi
+
+```tavi
+import { passCents } from "x402-gateway"
+
+const days = 7
+print("Cents", passCents(100, days))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 117a.tavi
+```
+
+#### Expected output
+
+```text
+Cents: 700
+```
+
+#### Try it before turning the page
+
+Show the duration in minutes and the amount in USDC base units for the same seven-day pass.
+
+#### Worked exercise 117
+
+#### 117b.tavi
+
+```tavi
+import { passCents, passMinutes,
+  usdcUnits } from "x402-gateway"
+
+const days = 7
+const price = passCents(100, days)
+print("Minutes", passMinutes(days))
+print("Base units", usdcUnits(price))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 117b.tavi
+```
+
+#### Expected output
+
+```text
+Minutes: 10080
+Base units: 7000000
+```
+
+#### What to notice
+
+Seven days contain 10,080 minutes. One USDC equals a million base units. The test offer should therefore contain 7000000 as its amount. A quote alone provides no evidence of payment.
+
+### 118. Audit a crawler price change
+
+A site is considering a change from 100 cents to 125 cents per day. Use a 30-day pass to make the effect clear before editing the gateway environment.
+
+#### 118a.tavi
+
+```tavi
+import { passCents } from "x402-gateway"
+
+const days = 30
+print("Current cents", passCents(100, days))
+print("Proposed cents", passCents(125, days))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 118a.tavi
+```
+
+#### Expected output
+
+```text
+Current cents: 3000
+Proposed cents: 3750
+```
+
+#### Try it before turning the page
+
+Compute the increase in cents and the proposed amount in base units. Keep all arithmetic in the Tavi program.
+
+#### Worked exercise 118
+
+#### 118b.tavi
+
+```tavi
+import { passCents, usdcUnits } from "x402-gateway"
+
+const days = 30
+const old = passCents(100, days)
+const next = passCents(125, days)
+print("Increase in cents", next - old)
+print("Proposed units", usdcUnits(next))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 118b.tavi
+```
+
+#### Expected output
+
+```text
+Increase in cents: 750
+Proposed units: 37500000
+```
+
+#### What to notice
+
+An increase of 25 cents per day adds 750 cents to a 30-day pass. Editing this file only changes your calculation. The preview always uses its test price. Live prices come from the server configuration.
+
+### 119. Count three events in a log
+
+Each record in this fixture ends with LF. A tab separates the identifier from a status. A failed status begins with an exclamation mark. Count records and check the number of separators.
+
+#### 119a.tavi
+
+```tavi
+const log = await readBytes()
+print("Rows", log.count(10))
+print("Tabs", log.count(9))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 119a.tavi --input-file 119a.in
+```
+
+#### Expected output
+
+```text
+Rows: 3
+Tabs: 3
+```
+
+#### Try it before turning the page
+
+Add the failure marker and total byte count. Keep the outputs as direct counts so a native filter can stream them in bounded chunks.
+
+#### Worked exercise 119
+
+#### 119b.tavi
+
+```tavi
+const log = await readBytes()
+print("Rows", log.count(10))
+print("Tabs", log.count(9))
+print("Failures", log.count(33))
+print("Bytes", log.length)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 119b.tavi --input-file 119b.in
+```
+
+#### Expected output
+
+```text
+Rows: 3
+Tabs: 3
+Failures: 1
+Bytes: 20
+```
+
+#### What to notice
+
+This input has one marker per failure. The trick would break if a free-text field could contain an exclamation mark. For the performance experiment, build with --native and feed a larger file to the same program.
+
+### 120. Check a speed target
+
+The access-log test has one median per implementation. The numbers below use milliseconds rounded to four decimal places. For equal work, dividing the reference time by Tavi time gives the throughput ratio.
+
+#### 120a.tavi
+
+```tavi
+const tavi = 8.9430
+const tuned = 14.3535
+print("Throughput ratio", tuned / tavi)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 120a.tavi
+```
+
+#### Expected output
+
+```text
+Throughput ratio: 1.6049983227105
+```
+
+#### Try it before turning the page
+
+A 59 percent throughput gain requires a ratio of 1.59. Calculate the slowest Tavi time that meets the goal against tuned C. Report the spare milliseconds.
+
+#### Worked exercise 120
+
+#### 120b.tavi
+
+```tavi
+const tavi = 8.9430
+const tuned = 14.3535
+const limit = tuned / 1.59
+print("Limit in ms", limit)
+print("Margin in ms", limit - tavi)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 120b.tavi
+```
+
+#### Expected output
+
+```text
+Limit in ms: 9.02735849056604
+Margin in ms: 0.0843584905660375
+```
+
+#### What to notice
+
+The margin is small enough for scheduling noise to change the result. Reproduce the test before drawing conclusions. A lead over the median of this comparison does not guarantee a lead on a different workload.
+
+## 16. The Tavi field guide
+
+Run the commands in each section from the directory specified there. The links point to the corresponding section of the online documentation.
+
+### Start with the right executable
+
+A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.2.6 for Linux or macOS.
+
+```sh
+type -a tavi
+tavi --version
+tavi info ui
+```
+
+#### If you see Unknown package ui
+
+Version 0.2.3 had twelve bundled packages. Tavi UI and c0mpute arrived in 0.2.4, live stats in 0.2.5 and automatic port selection by default in 0.2.6. Run tavi upgrade. If you only get usage text, reinstall and check the installed path directly.
+
+```sh
+curl -fsSL https://tavi.pit.world/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+"$HOME/.local/bin/tavi" --version
+"$HOME/.local/bin/tavi" info ui
+```
+
+#### How to tell it worked
+
+Look for ui@0.1.0 in the module details. The module and compiler have separate version numbers. If the bare command still shows an old release, inspect the aliases and executable paths reported by type -a. The absolute path above bypasses both.
+
+[Online reference](https://tavi.pit.world/docs#unknown-package)
+
+### Pick a starter kit
+
+Choose one row and run its command from the parent folder where you want a new project. Tavi refuses to overwrite existing projects. The ZIPs at the link below provide the same starting points without running a generator.
+
+```sh
+tavi new --list
+```
+
+#### One repository or a single target
+
+```sh
+tavi new app my-app
+tavi new ios my-ios
+tavi new android my-android
+tavi new desktop my-desktop
+tavi new pwa my-pwa
+```
+
+#### Command-line and integration projects
+
+```sh
+tavi new cli my-cli
+tavi new mcp my-tools
+tavi new c0mpute fleet
+```
+
+The app includes five targets. The desktop folder has Linux and macOS shells. For the full kit, tavi install starter app my-app is an alternative spelling. Run only one of the creation commands for a given name.
+
+If you downloaded the monorepo, unzip it and enter tavi-app. If you ran the first command above, enter my-app. The next three pages assume you are at that project root.
+
+[Online reference](https://tavi.pit.world/docs#starters)
+
+### Change one screen everywhere
+
+Open packages/shared/main.tavi. Change the title passed to screen from Draft to Field Notes. Keep the metrics intact for your first test.
+
+```sh
+tavi sync
+tavi run packages/shared/main.tavi -- Hello Tavi
+```
+
+```text
+Words: 2
+Characters: 10
+UTF-8 bytes: 10
+200 character goal: 5
+```
+
+#### Preview the browser version
+
+```sh
+tavi -m http-server 0 --directory apps/pwa
+```
+
+Follow the printed address. Verify the new title. Choose Try a sample and expect 12 words and 70 characters. Clear should reset every value. Press Ctrl+C in the terminal to stop serving.
+
+#### What to edit
+
+Keep the shared program and the platform shells under version control. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, app.webmanifest and sw.js where present. It preserves the hand-edited interface shells. Run sync again after changing PWA HTML, JavaScript or icons so the offline cache gets a new version.
+
+[Online reference](https://tavi.pit.world/docs#sync)
+
+### Build the CLI and desktop apps
+
+Start at the root of the full app kit. Sync after each change to the Tavi program. A C11 compiler builds the native command. Once built, the executable runs without Node.js or Tavi on a compatible system.
+
+```sh
+tavi sync
+sh apps/cli/build.sh
+apps/cli/draft --sample
+apps/cli/draft "Hello Tavi"
+```
+
+#### Linux desktop
+
+With GTK 3 installed, build and open the window. Enter Hello Tavi, check for 2 words and compare the progress bar with the final number printed by the CLI.
+
+```sh
+sh apps/desktop/build.sh
+apps/desktop/tavi-desktop
+```
+
+#### macOS desktop
+
+On macOS 13 or newer, open apps/desktop/macos/Tavi.xcodeproj in Xcode. Select My Mac and run the app. Test the same text and the sample and clear buttons. Use your own signing identity for distribution.
+
+#### Where the targets differ
+
+The CLI prints 5 as the last value. Native windows display 5 percent. The shared program calculates the number. Each host decides how to present it. Apple project builds still require verification on a Mac.
+
+[Online reference](https://tavi.pit.world/docs#desktop)
+
+### Prepare iOS and Android builds
+
+Run tavi sync at the monorepo root. The generated mobile projects contain source code and the shared kernel. Build and sign each app with the appropriate SDK. These projects still require verification on their target toolchains.
+
+#### iOS with SwiftUI
+
+Open apps/ios/Tavi.xcodeproj in Xcode. Select an iOS 16 or newer simulator and run. For a device, select your development team and set a unique bundle identifier in Signing & Capabilities. Check keyboard dismissal and text entry on a small display.
+
+#### Android with native views
+
+Open apps/android in Android Studio. Use JDK 17, Android SDK 35, NDK and CMake. Allow the Gradle sync to finish. With the SDK configured, run the wrapper from the project root.
+
+```sh
+(cd apps/android && ./gradlew :app:assembleDebug)
+```
+
+Find the debug APK in apps/android/app/build/outputs/apk/debug. The first build downloads dependencies. Set your application ID and release signing configuration before distribution.
+
+#### Check character handling
+
+Enter Café with a precomposed é. Expect one word, four code points and five UTF-8 bytes. Clear the field, rotate the device and try the sample again. Compare against the desktop result.
+
+[Online reference](https://tavi.pit.world/docs#platforms)
+
+### Choose the right web folder
+
+A web build and a monorepo put their files in different places. Pick the path that matches what you created. Each server stays active until you press Ctrl+C.
+
+#### You already have my-app
+
+From its root, serve the existing PWA. If you edited the shared program, run tavi sync first.
+
+```sh
+tavi -m http-server 0 -d apps/pwa
+```
+
+#### You have one source file
+
+From the recipes folder, use the UI program on page 232. Substitute ./main2.tavi for 112b.tavi if that is the name of your own source file.
+
+```sh
+tavi web 112b.tavi &&
+tavi -m http-server 0 -d out/web
+```
+
+An ENOENT message for out/web means that folder was missing. Installing a package updates tavi.json. A native build produces out/app. The web command creates out/web. The double ampersand stops the shell if compilation fails.
+
+#### Check offline use
+
+Open the printed address. Wait for Offline ready and reload offline. The cache belongs to that origin, including the port. Pick an unused fixed port for repeat visits to the same installation. Use HTTPS for a remote PWA.
+
+[Online reference](https://tavi.pit.world/docs#missing-web)
+
+### Serve on a free port
+
+If a server reports EADDRINUSE, another program already owns that address and port. Leave it running and pass 0. The OS chooses a free port. Tavi 0.2.6 also chooses one when you omit the port.
+
+```sh
+tavi -m http-server 0 -d out/web
+```
+
+Open the actual URL printed by Tavi. The two default loopback listeners share one port when IPv4 and IPv6 are both available. Press Ctrl+C before trying another example.
+
+#### Use only IPv6 loopback
+
+```sh
+tavi -m http-server 0 -d out/web --bind ::1
+```
+
+The address ::1 stays local. Binding to :: can expose the site to other machines. Serve only a dedicated folder.
+
+#### Proxy an API
+
+```sh
+tavi -m http-server 0 -d out/web \
+  --proxy /api=http://127.0.0.1:3000
+```
+
+Start your API on port 3000 first. The proxy keeps paths and queries. Use --strip-prefix if the backend expects /items instead of /api/items. The longest matching prefix wins. WebSocket upgrades and CONNECT are unsupported. For TLS, provide --cert and --key PEM paths outside the served directory.
+
+[Online reference](https://tavi.pit.world/docs#http-server)
+
+### Pin and restore dependencies
+
+Tavi includes fourteen modules. Search works offline. A named install records a pin in the closest tavi.json above the working directory. When building, Tavi searches for that file starting at the source directory.
+
+```sh
+tavi search
+tavi info ui
+tavi install ui math@0.1.0
+tavi install plugin c0mpute
+tavi list
+```
+
+#### Bring in reviewed source
+
+Use a direct HTTPS URL to a source file. This example uses the published units module. A third-party file called double.tavi would be imported as "double".
+
+```sh
+tavi install https://tavi.pit.world/modules/units.tavi
+```
+
+External modules must fit in 64 KiB and contain only standalone functions. Review them before the first install. Redirects, URL credentials, query strings and install scripts are unsupported.
+
+#### Move to a second machine
+
+Commit tavi.json. Run tavi install without arguments in the new checkout. External source is restored under .tavi/modules and checked against its SHA-256 digest. Run tavi remove math to drop a pin. Bundled modules remain available.
+
+[Online reference](https://tavi.pit.world/docs#modules)
+
+### Watch your machine in real time
+
+The short headline example in chapter 13 draws once. For live machine readings, run the stats demo in an interactive terminal. It needs a C11 compiler on Linux or macOS. Press q, Escape or Ctrl+C to exit.
+
+```sh
+tavi -m hqtui stats
+```
+
+#### Take one sample or a bounded series
+
+```sh
+tavi -m hqtui stats --once
+tavi -m hqtui stats --interval 0.5 --count 5
+```
+
+Refresh intervals range from 0.1 to 60 seconds. The default is one second. A pipe receives a single frame unless you request a count. CPU is a busy percentage across logical CPUs. Disk here refers to the filesystem containing your working directory.
+
+#### Build your own monitor
+
+In a new folder, save the bundled Tavi source and edit the labels or remove unwanted metrics. Redirection overwrites an existing machine.tavi.
+
+```sh
+tavi -m hqtui stats --source > machine.tavi
+tavi build machine.tavi && ./out/app --once
+```
+
+RAM and disk use GiB. Transfer rates use KiB/s and sum non-loopback interfaces. Load is a one-minute average. Containers can expose host counters. Native machine readings are unavailable in the browser.
+
+[Online reference](https://tavi.pit.world/docs#stats)
+
+### Connect a command to a client
+
+Use the CLI starter to read arguments from a shell. Use the MCP starter to let a client request named values. Run these two examples from the same parent directory.
+
+#### A command for people and scripts
+
+```sh
+tavi new cli my-cli
+tavi run my-cli/main.tavi -- Hello Tavi
+tavi build my-cli/main.tavi
+./out/app Hello Tavi
+```
+
+Expect 2 words and 10 bytes. The compiled command also accepts --file followed by a path. With no arguments and an interactive terminal, it asks for a line.
+
+#### A tool for an MCP client
+
+```sh
+tavi new mcp my-tools
+cd my-tools
+tavi mcp main.tavi --list
+tavi mcp main.tavi --call count_words --input "Hello Tavi"
+tavi mcp main.tavi
+```
+
+The call returns 2. The last command waits for JSON-RPC messages on stdio. A quiet terminal is normal. Copy the mcpServers entry from mcp.json into the client configuration. Check the absolute path after extracting or moving a project. Run tavi mcp without a filename to expose tavi_check and tavi_run instead.
+
+[Online reference](https://tavi.pit.world/docs#mcp)
+
+### Read the c0mpute network
+
+Create the starter in a fresh directory and run the included fixture first. This command needs no credentials or live network. The program sees normalized rows rather than the original JSON.
+
+```sh
+tavi new c0mpute fleet
+cd fleet
+tavi -m c0mpute nodes --from sample.json --run main.tavi
+```
+
+```text
+Workers: 2
+GPU workers: 1
+Gateways: 1
+```
+
+#### Read and replay a public snapshot
+
+```sh
+tavi -m c0mpute nodes --run main.tavi
+tavi -m c0mpute nodes --json > snapshot.json
+tavi -m c0mpute nodes --from snapshot.json --tsv
+```
+
+Keep a snapshot only after a successful fetch. Each tab-separated row has a GPU flag, a gateway flag, core count and RAM in bytes. Live totals change. HTTP 503 can interrupt a read. Use sample.json to continue locally.
+
+#### Account operations
+
+Git, CI, hosting, apps, storage and job commands use the official c0mpute CLI on PATH and its login. Try tavi -m c0mpute git --help. Account actions may incur charges. A Git gateway returning HTTP 507 lacks storage for the push. Keep your commit and retry with an available gateway.
+
+[Online reference](https://tavi.pit.world/docs#c0mpute)
+
+### Preview a crawler pass
+
+You can test the gateway before creating a web app. In a project directory, pin the package and start a loopback demo on a free port. No payment credentials are needed.
+
+```sh
+tavi install @profullstack/x402-gateway
+tavi -m http-server 0 --x402-preview
+```
+
+Open the printed URL. Choose 7 days. Append /crawl?days=7 to the origin to inspect the offer. Expect HTTP 402, an amount of 7000000 base units and PREVIEW_ONLY as the destination. The demo rejects proofs. Stop it with Ctrl+C.
+
+#### Serve your own UI
+
+```sh
+tavi web ./main2.tavi &&
+tavi -m http-server 0 -d out/web --x402-preview
+```
+
+Replace main2.tavi with your actual file. From a monorepo, serve apps/pwa directly. If out/web is missing in preview mode, Tavi can show the bundled demo with a warning.
+
+#### Before accepting a payment
+
+Live --x402 requires HTTPS, X402_SITE_URL, CRAWL_PAY_TO and a server-side COINPAY_X402_KEY with payments:create. X402_PRICE_CENTS defaults to 100 per day. Keep keys outside the web root. Use authentication for private content.
+
+[Online reference](https://tavi.pit.world/docs#x402)
+
+### Run the performance suite
+
+Start with a correctness check. The full suite needs Linux, GCC, G++, Python 3, Node.js, Rust, Go, a Java 21 JDK and the .NET 10 SDK. A missing optional toolchain can leave a result unmeasured.
+
+```sh
+tavi test
+tavi bench
+```
+
+#### Separate startup from scanning
+
+Use tavi bench cli for four fresh-process tests. Those timings include pipes, initialization, execution, output and exit. Use tavi bench scans for just the two in-memory scans.
+
+#### Keep the sample files
+
+Clone the read-only mirror into a new directory. Use the harness scripts from that checkout when you need the raw timing data and the performance gate.
+
+```sh
+git clone https://tavi.pit.world/tavi.git
+cd tavi
+python3 bench/run.py
+python3 bench/cli/run.py
+python3 bench/gate.py
+```
+
+The two reports are out/results.json and out/cli-results.json. The gate checks 1.59 times the throughput of both C versions and a lead over C++, Rust, Go and .NET. Exit 1 signals a missed target. Exit 2 signals missing data. Check each result before interpreting the overall exit code.
+
+[Online reference](https://tavi.pit.world/docs#benchmarks)
+
+### Read the published medians
+
+These measurements come from the Tavi 0.2.6 release on one Linux x86-64 machine reporting an AMD EPYC 9V74. Every value is a median in milliseconds. Lower times are faster.
+
+#### Native commands and in-memory scans
+
+```text
+Workload        Tavi        C  Tuned C      C++     Rust
+Startup       0.3567   0.9369   0.9033   0.8909   1.1648
+UTF-8 text    1.5351   3.9171   2.3127   3.9969   4.3283
+Access log    8.9430  14.9585  14.3535  13.9711  13.4446
+Binary        4.5263   7.6033   6.1704   7.0415   7.1208
+Line feeds    0.0939   0.8942   0.1097   0.4706   0.4105
+Words         0.1280   8.8735   0.1603   8.9320   0.9762
+```
+
+#### The remaining five implementations
+
+```text
+Workload          Go     .NET     Java  Node.js   Python
+Startup       0.9532  29.9235  58.3536  63.6817  11.4209
+UTF-8 text    6.0501  38.5423  76.0680  95.4403  22.1495
+Access log   20.3993  48.7098  90.9875 170.1051  36.2257
+Binary       10.1483  41.0435  78.9951 119.0992  22.3470
+Line feeds    0.1760   0.3172   9.1318  10.7722   4.4518
+Words        19.6496  20.7942  17.2087  25.2789  71.2443
+```
+
+The four CLI rows use two warmups and 15 timed rounds. Each of the two scan rows uses 27 timings across three processes after five warmups per process. All jobs used one logical CPU and checked their results. Compare within each row.
+
+[Online reference](https://tavi.pit.world/docs#method)
+
+### Check a first-place result
+
+Tavi had the lowest median in all six tests on the measured machine. It reached 1.59 times the throughput of ordinary C in six tests and tuned C in two. A first-place finish and a 59 percent speed target are different claims.
+
+#### Throughput relative to C
+
+```text
+Workload           C    Tuned C    Target vs tuned C
+Startup       2.627x    2.533x    met
+UTF-8 text    2.552x    1.507x    missed
+Access log    1.673x    1.605x    met
+Binary        1.680x    1.363x    missed
+Line feeds    9.525x    1.168x    missed
+Words        69.323x    1.253x    missed
+```
+
+#### Know what the programs did
+
+Eligible native Linux x86-64 filters use a small static runtime and stream 64 KiB chunks. AVX-512 can merge up to eight counts into one vector loop. The C and C++ CLI programs buffer the input. Tuned C calls optimized counters separately.
+
+Those choices affect startup and I/O. The two scan tests isolate the hot loop. They do not predict UI latency, service response time, energy use or speed on another CPU. Check raw samples when differences are small.
+
+[Online reference](https://tavi.pit.world/docs#benchmarks)
+
+### Find a failing step
+
+Start with the smallest example in the recipes folder. If one command fails, fix it before moving to the next.
+
+```sh
+tavi --version
+tavi check 112b.tavi
+tavi run 112b.tavi --input "Hello Tavi"
+```
+
+#### The compiler cannot find ui
+
+Run tavi info ui. Confirm which installation is active and follow page 249. A project pin cannot add a missing built-in to an older compiler.
+
+#### The server cannot find out/web
+
+Run tavi web 112b.tavi first. Check your working directory and the build result. In a full starter project, run the server from the root with -d apps/pwa.
+
+#### The default port is occupied
+
+Use 0 in place of the occupied number. The server prints the actual URL. A new port also means a new browser cache.
+
+#### The terminal looks idle
+
+A readText binding waits for Enter, and it needs an output statement to display a value. A stdio MCP server waits for its client. A live HQTUI dashboard exits with q. Use --once to capture one reading in a script.
+
+[Online reference](https://tavi.pit.world/docs#troubleshooting)

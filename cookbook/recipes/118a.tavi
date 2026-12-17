@@ -1,0 +1,5 @@
+import { passCents } from "x402-gateway"
+
+const days = 30
+print("Current cents", passCents(100, days))
+print("Proposed cents", passCents(125, days))

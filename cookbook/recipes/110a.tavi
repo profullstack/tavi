@@ -1,0 +1,5 @@
+import { textInput, sampleButton, metric } from "ui"
+
+const note = await textInput("Note")
+sampleButton("Try a note", "Walk before breakfast")
+metric("Words", note.words())

@@ -1,0 +1,6 @@
+import { readArgs } from "cli"
+
+const title = await readArgs("Title: ")
+print("Title", title)
+print("Words", title.words())
+print("Characters", title.length)

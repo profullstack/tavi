@@ -1,0 +1,7 @@
+import { workers, gpuWorkers,
+  gateways } from "c0mpute"
+
+const rows = await readBytes()
+print("Workers", workers(rows))
+print("GPU workers", gpuWorkers(rows))
+print("Gateways", gateways(rows))

@@ -1,0 +1,4 @@
+import { textInput, metric } from "ui"
+
+const script = await textInput("Introduction")
+metric("Words", script.words())

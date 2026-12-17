@@ -1,0 +1,3 @@
+const tavi = 8.9430
+const tuned = 14.3535
+print("Throughput ratio", tuned / tavi)

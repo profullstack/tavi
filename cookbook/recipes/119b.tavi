@@ -1,0 +1,5 @@
+const log = await readBytes()
+print("Rows", log.count(10))
+print("Tabs", log.count(9))
+print("Failures", log.count(33))
+print("Bytes", log.length)
