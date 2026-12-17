@@ -61,12 +61,12 @@ async function main(){
   if(command==='upgrade'){
     if(file)throw Error('Usage: tavi upgrade')
     const manifest=spawnSync('curl',['-fsSL','--proto','=https','--proto-redir','=https','--max-time','30',
-      'https://tavi.pit.world/SHA256SUMS'],{encoding:'utf8',maxBuffer:65536})
+      'https://tavi.pit.world/SHA256SUMS?upgrade='+Date.now()],{encoding:'utf8',maxBuffer:65536})
     if(manifest.status!==0)throw Error('Unable to fetch the release manifest. Check curl and your connection.')
     const digest=manifest.stdout.match(/^([a-f0-9]{64})  tavi-cli\.tar\.gz$/m)?.[1]
     if(!digest)throw Error('Invalid release manifest. Installation left unchanged.')
     const script=readFileSync(join(root,'scripts/install.sh'),'utf8').replace('__TAVI_SHA256__',digest)
-    const install=spawnSync('sh',[],{input:script,stdio:['pipe','inherit','inherit']})
+    const install=spawnSync('sh',[],{input:script,env:{...process.env,TAVI_CURRENT_VERSION:JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version},stdio:['pipe','inherit','inherit']})
     if(install.error)throw install.error
     process.exitCode=install.status??1
     return

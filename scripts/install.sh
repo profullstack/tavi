@@ -29,6 +29,30 @@ install_tavi() (
     "$stage/tavi/tavi" demo >/dev/null
     node -e 'require("node:fs").renameSync(process.argv[1],process.argv[2])' "$stage/tavi" "$dest"
   fi
+  node -e '
+    const fs=require("node:fs"),path=require("node:path")
+    const [dir,cmd]=process.argv.slice(1)
+    const read=folder=>JSON.parse(fs.readFileSync(path.join(folder,"package.json"),"utf8")).version
+    const version=read(dir)
+    const parts=v=>{
+      if(!/^\d+\.\d+\.\d+$/.test(v))throw Error("Invalid Tavi version")
+      return v.split(".").map(Number)
+    }
+    const next=parts(version)
+    const installed=[process.env.TAVI_CURRENT_VERSION]
+    if(fs.existsSync(cmd)&&fs.lstatSync(cmd).isSymbolicLink()){
+      const old=path.dirname(fs.realpathSync(cmd))
+      if(path.dirname(old)===path.dirname(dir))installed.push(read(old))
+    }
+    for(const previous of installed.filter(Boolean)){
+      const old=parts(previous)
+      const i=next.findIndex((v,j)=>v!==old[j])
+      if(i>=0 && next[i]<old[i]){
+        console.error("Refusing to downgrade Tavi "+previous+" to "+version+". Retry when the release is available.")
+        process.exit(1)
+      }
+    }
+  ' "$dest" "$bin/tavi"
   "$dest/tavi" --version
   "$dest/tavi" demo
   node -e '
