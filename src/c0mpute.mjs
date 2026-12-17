@@ -32,7 +32,7 @@ export function normalize(snapshot){
 }
 export function main([command,...args]){
   if(!command||['help','--help','-h'].includes(command))return console.log(usage)
-  if(['git','ci','hosting','apps','storage','job'].includes(command)){
+  if(['git','ci','hosting','apps','storage','job','login','logout','whoami'].includes(command)){
     run('c0mpute',[command,...args],{stdio:'inherit'})
     return
   }

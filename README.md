@@ -127,7 +127,7 @@ The git, ci, hosting, apps, storage and job subcommands forward arguments to the
 
 ### Deploy and build on c0mpute
 
-Tavi 0.2.9 adds `tavi deploy`, builds on c0mpute CI, `tavi publish`, the browser extension and watch starters, and a required benchmark for every module.
+Tavi 0.2.9 adds `tavi deploy`, builds on c0mpute CI, `tavi publish`, `tavi login`, `tavi pay`, the browser extension and watch starters, and a required benchmark for every module.
 
 ~~~sh
 tavi deploy --dry-run
@@ -166,6 +166,22 @@ tavi publish firefox my-extension
 ~~~
 
 `tavi publish` syncs the project, then uploads its package with the store's own tool. Use --dry-run first: it prints the exact command and names any credentials still missing, and uploads nothing. Chrome Web Store needs EXTENSION_ID, PUBLISHER_ID, CLIENT_ID, CLIENT_SECRET and REFRESH_TOKEN. Add --upload-only to upload a draft without publishing it. Firefox Add-ons needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET. Add --unlisted to sign for self-distribution. The signed file lands in out/firefox. The tools run through npx at a pinned major version. Google Play and the App Store are not supported yet. Those uploads need your signing keys and, for Apple, a Mac.
+
+### Sign in and pay
+
+~~~sh
+tavi login coinpay
+tavi login c0mpute
+tavi whoami
+tavi pay setup --budget 10 --per month --max 1
+tavi pay https://example.org/crawl --dry-run
+tavi pay fetch https://example.org/crawl
+tavi pay status
+~~~
+
+`tavi login` hands sign-in to each service's own CLI. CoinPay uses OAuth 2.1 in a browser, or a device code with --device or over SSH. c0mpute prints a code to approve on c0mpute.com. Tavi never sees a password or token. `tavi pay login` is the same as `tavi login coinpay`.
+
+`tavi pay` makes x402 payments under a budget that holds across runs. Setup needs a CoinPay sign-in. It creates a payer key in ~/.config/tavi/pay.key and prints its address. Send USDC on Base to that address from your CoinPay wallet. An x402 payment is signed by the paying address, so only what you send there can be spent. --budget is the limit per day, per month or in total, --max caps one payment, and --pay-to and --network limit who and where it pays. `tavi pay URL` pays one offer and records it. `tavi pay fetch URL` uses a pass on file and pays only when the site asks. Once the budget is used, nothing is sent. Payments are signed by @profullstack/x402-client through npx. The budget is enforced on this machine. CoinPay does not yet hold these limits on its side.
 
 ## Start a CLI or MCP project
 

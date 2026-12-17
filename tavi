@@ -77,6 +77,8 @@ async function main(){
   if(command==='install'&&file==='starter')return (await import('./src/starter.mjs')).starter(args[0],args.slice(1))
   if(command==='new')return (await import('./src/starter.mjs')).starter(file,args)
   if(command==='publish')return (await import('./src/publish.mjs')).publish(file,args)
+  if(command==='pay')return (await import('./src/pay.mjs')).main(file,args)
+  if(['login','logout','whoami'].includes(command))return (await import('./src/login.mjs')).session(command,file,args)
   if(command==='upgrade'){
     if(file)throw Error('Usage: tavi upgrade')
     const manifest=spawnSync('curl',['-fsSL','--proto','=https','--proto-redir','=https','--max-time','30',
@@ -120,6 +122,8 @@ async function main(){
   if(!['run','check','build','web','export','deploy'].includes(command)||!file){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
     console.log('       tavi build FILE.tavi [--ci | --local]   (c0mpute CI when c0mpute.toml has the tavi job)')
+    console.log('       tavi login|logout coinpay|c0mpute | tavi whoami   (each service signs in with its own OAuth flow)')
+    console.log('       tavi pay login|setup|status|fetch URL|URL   (x402 payments under a budget, CoinPay account)')
     console.log('       tavi publish chrome|firefox [DIRECTORY] [--dry-run]   (browser extension stores)')
     console.log('       tavi deploy [FILE.tavi] [--name NAME] [--domain DOMAIN]... [--dry-run]   (c0mpute hosting)')
     console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')
