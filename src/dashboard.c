@@ -41,7 +41,14 @@ int tavi_dashboard(const uint8_t *input,size_t length,const double *out){
             value[n]=0;
             for(size_t j=0;j<n;j++)if((unsigned char)value[j]<32)value[j]=' ';
         }else if(kind&&!isfinite(out[i]))strcpy(value,"n/a");
-        else snprintf(value,sizeof value,"%.12g%s",out[i],kind?"%":"");
+        else if(kind && fabs(out[i])<1e9){
+            snprintf(value,sizeof value,"%.2f",out[i]);
+            char *end=value+strlen(value)-1;
+            while(*end=='0')end--;
+            if(*end=='.')end--;
+            end[1]='%';
+            end[2]=0;
+        }else snprintf(value,sizeof value,"%.12g%s",out[i],kind?"%":"");
         int valWidth=(int)hq_text_width(value);
         if(valWidth>w*2/3)valWidth=w*2/3;
         const char *label=tavi_label(i);
