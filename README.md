@@ -46,7 +46,7 @@ tavi -m http-server 0 --directory apps/pwa
 
 Open the printed URL. Edit packages/shared/main.tavi and run tavi sync. The generated README includes native build and signing instructions. Each project includes the shared source and generated code. Sync preserves the platform UI shells. Use tavi new --list for individual starters. The command tavi install starter app my-app also creates the monorepo.
 
-### STL preview and coding agents
+### Standard library and coding agents
 
 [Try the standard library](https://tavi.pit.world/playground?package=stl) · [Reference](https://tavi.pit.world/docs#stl) · [Build and release with Claude Code or a shell](AGENTS.md)
 
@@ -137,6 +137,64 @@ print("Gateways", gateways(rows))
 ~~~
 
 The git, ci, hosting, apps, storage and job subcommands forward arguments to the official c0mpute executable on PATH. They use its account settings and can incur normal network charges. Generating a starter and querying public snapshots do not submit jobs.
+
+### Deploy and build on c0mpute
+
+Tavi 0.2.9 adds `tavi deploy`, builds on c0mpute CI, `tavi publish`, `tavi login`, `tavi pay`, the browser extension and watch starters, and a required benchmark for every module.
+
+~~~sh
+tavi deploy --dry-run
+tavi deploy main.tavi --name my-app --domain app.example.org
+tavi build main.tavi --ci
+~~~
+
+`tavi deploy` builds the web app for a program and publishes that folder with `c0mpute hosting publish`. It defaults to main.tavi and names the site after tavi.json or the folder. Use --dry-run to build and print the c0mpute command without publishing. Repeat --domain for custom domains.
+
+`tavi build FILE.tavi --ci` compiles on a c0mpute builder. The first run adds a `[ci.jobs.tavi]` job to c0mpute.toml. Commit it. After that, every `tavi build` in the project runs that job with `c0mpute ci run` and copies the result into out/. Pass --local to compile on this machine. A build inside a CI job always compiles locally. The executable is built for the builder, which is Linux in a container. A project without the job compiles locally as before. Both commands use your installed c0mpute CLI, account and builders.
+
+### Browser extension starter
+
+~~~sh
+tavi new extension my-extension
+cd my-extension && tavi sync
+~~~
+
+This creates a Manifest V3 extension for Chrome, Edge and Firefox in apps/extension. The toolbar popup runs the shared program from packages/shared/main.tavi as WebAssembly. It asks for no permissions, loads no remote code and declares that it collects no data. `tavi sync` rebuilds the program and writes manifest.json from the screen title and the version in tavi.json. Firefox 140 or newer is required. The generated README covers loading it unpacked and zipping it for the stores.
+
+### Watch starter
+
+~~~sh
+tavi new watch my-watch
+cd my-watch && tavi sync
+~~~
+
+This creates two watch apps that share packages/shared/main.tavi. apps/watch/apple is a watch-only Apple Watch app for watchOS 10 or newer, built with Xcode 15 or newer. apps/watch/wear is a standalone Wear OS app for Samsung Galaxy Watch, Google Pixel Watch and other Wear OS 3 or newer watches, built with the Android SDK, NDK and CMake. Both take input by dictation, handwriting or the on-watch keyboard and show the same metrics. Garmin watches are not covered: Connect IQ runs Monkey C only and Tavi has no Monkey C output.
+
+### Publish to stores
+
+~~~sh
+tavi publish chrome my-extension --dry-run
+tavi publish chrome my-extension
+tavi publish firefox my-extension
+~~~
+
+`tavi publish` syncs the project, then uploads its package with the store's own tool. Use --dry-run first: it prints the exact command and names any credentials still missing, and uploads nothing. Chrome Web Store needs EXTENSION_ID, PUBLISHER_ID, CLIENT_ID, CLIENT_SECRET and REFRESH_TOKEN. Add --upload-only to upload a draft without publishing it. Firefox Add-ons needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET. Add --unlisted to sign for self-distribution. The signed file lands in out/firefox. The tools run through npx at a pinned major version. Google Play and the App Store are not supported yet. Those uploads need your signing keys and, for Apple, a Mac.
+
+### Sign in and pay
+
+~~~sh
+tavi login coinpay
+tavi login c0mpute
+tavi whoami
+tavi pay setup --budget 10 --per month --max 1
+tavi pay https://example.org/crawl --dry-run
+tavi pay fetch https://example.org/crawl
+tavi pay status
+~~~
+
+`tavi login` hands sign-in to each service's own CLI. CoinPay uses OAuth 2.1 in a browser, or a device code with --device or over SSH. c0mpute prints a code to approve on c0mpute.com. Tavi never sees a password or token. `tavi pay login` is the same as `tavi login coinpay`.
+
+`tavi pay` makes x402 payments under a budget that holds across runs. Setup needs a CoinPay sign-in. It creates a payer key in ~/.config/tavi/pay.key and prints its address. Send USDC on Base to that address from your CoinPay wallet. An x402 payment is signed by the paying address, so only what you send there can be spent. --budget is the limit per day, per month or in total, --max caps one payment, and --pay-to and --network limit who and where it pays. `tavi pay URL` pays one offer and records it. `tavi pay fetch URL` uses a pass on file and pays only when the site asks. Once the budget is used, nothing is sent. Payments are signed by @profullstack/x402-client through npx. The budget is enforced on this machine. CoinPay does not yet hold these limits on its side.
 
 ## Start a CLI or MCP project
 
@@ -342,7 +400,7 @@ Adding a package optionally pins its bundled version in the nearest tavi.json, s
 
 Tavi pins each external URL and SHA-256 digest in tavi.json. Review the source before trusting the first install. Run `tavi install` without arguments to restore missing files from a trusted manifest. Builds work offline using .tavi/modules and verify hashes before loading. Use `tavi uninstall double` to remove the import. To change an existing digest, remove its pin first. Hosted Playground examples use bundled packages only.
 
-Each modules/ directory contains index.tavi with independent typed functions, example.tavi and package.json with the version, input and expected results. Run `node scripts/modules.mjs` after changes and `node test.mjs` to check native and WebAssembly results. Division uses floating point. Avoid zero denominators for means and percentage changes.
+Each modules/ directory contains index.tavi with independent typed functions, example.tavi and package.json with the version, input and expected results. Run `node scripts/modules.mjs` after changes and `node test.mjs` to check native and WebAssembly results. Every module also needs benchmark.json for its current version. Run `python3 bench/modules/run.py --save` after adding a module or changing its version and commit the file. `node scripts/modules.mjs --check`, which the tests run, rejects a module with no benchmark or one measured for another version. The Modules page shows each benchmark on a card that opens the full results. Division uses floating point. Avoid zero denominators for means and percentage changes.
 
 ## Targets
 
@@ -391,10 +449,22 @@ From a source checkout, preserve the raw samples and evaluate the performance ta
 ~~~sh
 python3 bench/run.py
 python3 bench/cli/run.py
+python3 bench/loop/run.py
+python3 bench/modules/run.py
+python3 bench/http/run.py
+python3 bench/report.py
 python3 bench/gate.py
 ~~~
 
-The Linux harness uses GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for all ten implementations. Results go to out/. The gate checks all six tasks for 1.59× throughput against C and tuned C and a lead over Rust, Go, C++ and .NET. It exits 1 for a miss or 2 for missing data.
+The Linux harness uses GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for all ten implementations. Results go to out/. The gate checks all six tasks for 1.59× throughput against C and tuned C and a lead over Rust, Go, C++ and .NET. It judges each target by its interval. It exits 1 for a miss, 2 for missing data and 3 when an interval spans its target.
+
+The report prints each workload with its median, fastest sample, spread and a 95% bootstrap interval on the ratio. A ratio whose interval spans 1 is a tie. Scan samples from one process are resampled together. Run python3 bench/report.py bench to read the published snapshot the same way. Set TAVI_BENCH_ROUNDS to change the 10 scan rounds or 15 CLI rounds. Each run records the load average. A sample killed by a signal is retried and listed. Wrong output always stops the run.
+
+The loop suite measures the work before a program runs, which a person or an agent repeats on every edit. It counts lines, bytes and lexical tokens for the same three commands in each language. It times a check and an optimized build of the summary command in fresh processes. It records executable size and peak memory on 8 MiB of text. It also checks 17 broken programs in bench/loop/mistakes.json and reports how many the compiler rejects and how many it reports on the line of the mistake. Lexical tokens are not model tokens. Results go to out/loop-results.json.
+
+The module suite measures every bundled module through its own example. It reads the list, inputs and expected numbers from src/modules.mjs, so a new module needs no changes. It checks each native result, then records check, build and run time, example size, executable size and WebAssembly size. The examples read a few bytes, so run time is mostly process startup. An empty C program gives that floor. Results go to out/module-results.json.
+
+The HTTP suite compares tavi -m http-server with Fastify, nginx and Caddy for a small file, a 1 MiB file and a missing file. Each server uses one worker on loopback with request logs off. The suite installs Fastify into out/http with npm and skips any server that is not installed. Its load client is one Node process on the same machine, so compare ratios, not absolute numbers. Results go to out/http-results.json.
 
 ### What is optimized
 

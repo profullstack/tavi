@@ -13,6 +13,9 @@ function run(command,args,options){
   process.exitCode=result.status??1
   return result
 }
+// Run the installed c0mpute CLI for other Tavi commands (deploy, CI builds).
+export const c0mpute=(args,options={stdio:'inherit'})=>run('c0mpute',args,options)
+export const installed=()=>spawnSync('c0mpute',['--version'],{stdio:'ignore'}).status===0
 export function normalize(snapshot){
   if(!Array.isArray(snapshot?.nodes))throw Error('Expected a c0mpute snapshot with a nodes array')
   const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
@@ -29,7 +32,7 @@ export function normalize(snapshot){
 }
 export function main([command,...args]){
   if(!command||['help','--help','-h'].includes(command))return console.log(usage)
-  if(['git','ci','hosting','apps','storage','job'].includes(command)){
+  if(['git','ci','hosting','apps','storage','job','login','logout','whoami'].includes(command)){
     run('c0mpute',[command,...args],{stdio:'inherit'})
     return
   }

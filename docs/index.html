@@ -110,7 +110,7 @@ tavi -m http-server 0 --directory apps/pwa</pre>
 <pre data-label="Inside the monorepo">tavi sync
 tavi run packages/shared/main.tavi -- Hello Tavi</pre>
 <p>Sync preserves your platform shells. It replaces generated kernels, configuration headers, <code>Fields.java</code>, the Wasm module, manifest, service worker and app metadata. Run sync again after changing PWA icons, HTML or JavaScript so offline users get the new cache.</p>
-<h3 id="downloads">All ten downloads</h3>
+<h3 id="downloads">All twelve downloads</h3>
 <p>Use <code>tavi new --list</code> to see the starters. Each command needs a fresh destination. <code>tavi install starter app my-app</code> is another way to create the full kit.</p>
 <!--kits-->
 <p><a href="/starters/SHA256SUMS">Verify starter ZIP checksums</a></p>
@@ -163,10 +163,10 @@ tavi -m http-server 0 -d out/web</pre>
 <section id="stl">
 <h2>Standard library · STL</h2>
 <p><a href="/playground?package=stl">Run this example</a> · <a href="/lib#stl">Package</a> · <a href="/examples/stl.tavi">Source</a></p>
-<p>Use the preview compiler for these examples. It installs alongside the stable CLI.</p>
-<pre data-label="Install the preview">curl -fsSL https://tavi.pit.world/next/install.sh | sh
+<p>Tavi 0.2.9 includes these helpers. Run <code>tavi upgrade</code> if you have an older version.</p>
+<pre data-label="Install Tavi">curl -fsSL https://tavi.pit.world/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
-tavi-next info stl</pre>
+tavi info stl</pre>
 <!--example:stl-->
 <p>The total is 28. Each helper returns a new value. Use the original array again to compute the average of all five prices. Indexes start at zero. Import from <code>"stl"</code> or its alias <code>"lodash"</code>. The library is built in.</p>
 <h3>Chain operations on live input</h3>
@@ -381,8 +381,8 @@ tavi mcp main.tavi --call count_words --input "Hello Tavi"</pre>
 <!--example:mcp-->
 <h3 id="agents">Claude Code and other MCP clients</h3>
 <pre data-label="Claude Code · available in all projects">curl -fsSL https://tavi.pit.world/claude.sh | sh</pre>
-<p>The installer registers a local server for all your projects. It leaves an existing registration in place. If you already installed tavi-next, use this manual registration instead. With other MCP clients set the command to the absolute path of <code>tavi-next</code> and the argument to <code>mcp</code>. Local execution keeps your source on your machine.</p>
-<pre data-label="Claude Code · local">claude mcp add --transport stdio --scope user tavi-next -- "$HOME/.local/bin/tavi-next" mcp</pre>
+<p>The installer registers a local server for all your projects. It leaves an existing registration in place. If you already installed tavi, use this manual registration instead. With other MCP clients set the command to the absolute path of <code>tavi</code> and the argument to <code>mcp</code>. Local execution keeps your source on your machine.</p>
+<pre data-label="Claude Code · local">claude mcp add --transport stdio --scope user tavi -- "$HOME/.local/bin/tavi" mcp</pre>
 <p>Ask the client to call <code>tavi_check</code> or <code>tavi_run</code>. To build the site independently, clone the full source and read <a href="/AGENTS.md">AGENTS.md</a> for release commands.</p>
 <p>The call returns <code>2</code>. Run <code>tavi mcp main.tavi</code> to wait for JSON-RPC messages. Copy the <code>mcpServers</code> entry from the generated <code>mcp.json</code> into your client. For the ZIP or a moved project, set the absolute path to <code>main.tavi</code>. The client needs <code>tavi</code> on its PATH.</p>
 <p>Run <code>tavi mcp</code> without a filename for the built-in <code>tavi_check</code> and <code>tavi_run</code> tools. The Tavi plugin in ChatGPT connects through a managed endpoint. Your local tools stay on your machine.</p>
@@ -408,6 +408,27 @@ tavi -m c0mpute ci --help
 tavi -m c0mpute hosting --help</pre>
 </section>
 
+<section id="shipping">
+<h2>Deploy, build and publish</h2>
+<p>Run a local test from a folder with <code>main.tavi</code>. The dry run builds the web app and prints the proposed c0mpute command. It leaves the live site alone.</p>
+<pre data-label="Preview deployment">tavi deploy main.tavi --dry-run</pre>
+<p>With the c0mpute CLI installed, sign in with <code>tavi login c0mpute</code>. To publish the site, run <code>tavi deploy main.tavi --name my-app</code>. Add <code>--domain app.example.org</code> for a domain you control.</p>
+<p>For a remote build, run <code>tavi build main.tavi --ci</code> and commit the generated job in <code>c0mpute.toml</code>. Future builds use that job. Use <code>--local</code> to compile on this machine.</p>
+<h3>Browser and watch projects</h3>
+<pre data-label="Generate both starters">tavi new extension my-extension
+tavi new watch my-watch</pre>
+<p>Edit <code>packages/shared/main.tavi</code> inside either project and run <code>tavi sync</code> there. Load <code>apps/extension</code> as an unpacked extension in Chrome or Edge. For watches, open <code>apps/watch/apple</code> in Xcode or <code>apps/watch/wear</code> in Android Studio.</p>
+<pre data-label="Check store requirements from the parent folder">tavi publish chrome my-extension --dry-run
+tavi publish firefox my-extension --dry-run</pre>
+<p>These checks list missing credentials. Removing <code>--dry-run</code> starts a real upload through the store tool using npx. Chrome accepts <code>--upload-only</code> for a draft. Firefox accepts <code>--unlisted</code> for self-distribution.</p>
+<h3 id="pay">CoinPay and x402</h3>
+<p>Install the CoinPay CLI and sign in with <code>tavi login coinpay</code>. The example sets a monthly budget of $5 and a $0.25 limit per payment. Setup creates a local payer key and uses npx to run the x402 client. Keep the key private. The dry run makes no payment.</p>
+<pre data-label="Set local limits and inspect a payment">tavi pay setup --budget 5 --per month --max 0.25
+tavi pay https://example.org/crawl --dry-run
+tavi pay status</pre>
+<p>Use <code>--pay-to</code> during setup to restrict recipients. Limits apply on this machine. A funded key can spend real USDC. <code>tavi pay fetch URL</code> can pay automatically if a site requests payment and no valid pass is available.</p>
+</section>
+
 <section id="x402">
 <h2>x402 crawler gateway</h2>
 <p>Preview a crawler offer without building a web app. Open the printed URL and choose 1, 7 or 30 days. Preview mode listens on loopback, uses a placeholder destination and rejects payment proofs.</p>
@@ -427,7 +448,8 @@ tavi -m http-server 0 -d out/web --x402-preview</pre>
 <h2>Benchmarks</h2>
 <p><!--score--> These six workloads measure text and byte processing on one Linux x86-64 machine. They do not establish general app performance.</p>
 <!--benchmarks-->
-<p>Values are median milliseconds. Lower is faster. Rankings also include Java, Node.js and Python. <a href="/#bench">Compare all ten implementations</a> or inspect the raw <a href="/cli-results.json">CLI samples</a> and <a href="/results.json">scan samples</a>.</p>
+<p>Open a benchmark card in the <a href="/lib">module directory</a> for check, build and launch times and binary sizes. Run <code>python3 bench/modules/run.py</code> from a clone to repeat those tests. The small examples mostly measure startup.</p>
+<p>Values below are median milliseconds. Lower is faster. Rankings also include Java, Node.js and Python. <a href="/#bench">Compare all ten implementations</a> or inspect the raw <a href="/cli-results.json">CLI samples</a> and <a href="/results.json">scan samples</a>.</p>
 <pre data-label="Run the tests and all six benchmarks">tavi test &amp;&amp; tavi bench</pre>
 <p>Run <code>tavi bench cli</code> for fresh-process timings or <code>tavi bench scans</code> for in-memory scans. The full suite requires Linux, GCC, G++, Python 3, Node.js, Rust, Go, a Java 21 JDK and the .NET 10 SDK. Missing optional toolchains can leave results unmeasured.</p>
 <h3 id="method">How to read the numbers</h3>

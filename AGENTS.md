@@ -1,6 +1,6 @@
 # Tavi development and delivery
 
-The CLI is the executable file ./tavi in this checkout. Run ./tavi --version and node test.mjs from the repository root. Node 24, a C11 compiler and Python 3 are recommended. No npm install is needed. Edit modules/ and regenerate the catalog with node scripts/modules.mjs. Keep native, WebAssembly and MCP behavior aligned.
+The CLI is the executable file ./tavi in this checkout. Run ./tavi --version and node test.mjs from the repository root. Node 24, a C11 compiler and Python 3 are recommended. No npm install is needed. Edit modules/ and refresh module benchmarks with python3 bench/modules/run.py --save and check the catalog with node scripts/modules.mjs --check. Keep native, WebAssembly and MCP behavior aligned.
 
 For a local MCP server, run ./tavi mcp. In Claude Code, register the clone once with the following command.
 
@@ -8,7 +8,7 @@ For a local MCP server, run ./tavi mcp. In Claude Code, register the clone once 
 claude mcp add --transport stdio --scope user tavi -- "$PWD/tavi" mcp
 ```
 
-For a single-command setup, use curl -fsSL https://tavi.pit.world/claude.sh | sh. It installs tavi-next and registers the local server at user scope. Other MCP clients can launch $HOME/.local/bin/tavi-next with the argument mcp. The ChatGPT plugin uses its own managed authentication.
+For a single-command setup, use curl -fsSL https://tavi.pit.world/claude.sh | sh. It installs tavi and registers the local server at user scope. Other MCP clients can launch $HOME/.local/bin/tavi with the argument mcp. The ChatGPT plugin uses its own managed authentication.
 
 ## Move a release between machines
 

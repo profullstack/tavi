@@ -5,8 +5,14 @@ os.chdir(Path(__file__).resolve().parents[1])
 D=Path('out/bench')
 D.mkdir(exist_ok=True,parents=True)
 os.environ.update(DOTNET_CLI_TELEMETRY_OPTOUT='1',DOTNET_NOLOGO='1',DOTNET_TieredCompilation='0')
-def run(*args):
-    return sp.check_output(args,text=True,stderr=sp.STDOUT).strip()
+retries=[]
+def run(*args,tries=1):
+    # A sample killed by a signal (an out-of-memory guard, say) is retried and recorded. Wrong output never is.
+    for left in range(tries,0,-1):
+        try:return sp.check_output(args,text=True,stderr=sp.STDOUT).strip()
+        except sp.CalledProcessError as e:
+            if e.returncode>=0 or left==1:raise
+            retries.append(dict(command=' '.join(map(str,args)),signal=-e.returncode))
 def version(*args):
     try:return run(*args).splitlines()[0]
     except Exception:return None
@@ -50,11 +56,12 @@ refs={'count':data.count(b'\n'),'words':len(data.split())}
 cpu=next((l.split(':',1)[-1].strip() for l in open('/proc/cpuinfo') if l.startswith('model name')),platform.machine())
 if hasattr(os,'sched_getaffinity'):
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
-result=dict(cpu=cpu,platform=platform.system()+' '+platform.machine(),versions=versions,flags=flags,bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),expected=refs,samples={k:{} for k in refs})
-for round_id in range(3):
+rounds=int(os.environ.get('TAVI_BENCH_ROUNDS','10'))
+result=dict(rounds=rounds,per_round=9,cpus=os.cpu_count(),load=[os.getloadavg()[0]],retries=retries,cpu=cpu,platform=platform.system()+' '+platform.machine(),versions=versions,flags=flags,bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),expected=refs,samples={k:{} for k in refs})
+for round_id in range(rounds):
     rng.shuffle(tasks)
     for kind,k,cmd in tasks:
-        rows=[tuple(map(int,line.split())) for line in run(*cmd,D/'input',kind).splitlines()]
+        rows=[tuple(map(int,line.split())) for line in run(*cmd,D/'input',kind,tries=3).splitlines()]
         if len(rows)!=14 or not all(v==refs[kind] and ns>0 for v,ns in rows):raise ValueError((kind,k,rows))
         result['samples'][kind].setdefault(k,[]).extend(ns for v,ns in rows[5:])
         if not round_id: print(kind,k,statistics.median(ns for _,ns in rows[5:]),flush=True)
@@ -62,4 +69,5 @@ for kind,entries in result['samples'].items():
     print(kind)
     for k,a in sorted(entries.items(),key=lambda p:statistics.median(p[1])):
         print(k,round(statistics.median(a)/1e6,4),'ms',round(statistics.median(a)/statistics.median(entries['Tavi']),3),'x')
+result['load'].append(os.getloadavg()[0])
 Path('out/results.json').write_text(json.dumps(result,indent=2)+'\n')

@@ -9,7 +9,7 @@ const dest=resolve(process.argv[2]||'out/site')
 const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const kits={charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
+const kits={extension:'Browser extension',watch:'Apple Watch and Wear OS',charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
 const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{

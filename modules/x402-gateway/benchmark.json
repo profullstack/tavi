@@ -1,0 +1,29 @@
+{
+  "version": "0.22.0",
+  "tavi": "Tavi 0.2.9",
+  "measured": "2026-12-17",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpus": 9,
+  "load": 0.9,
+  "rounds": 10,
+  "check_ms": {
+    "median": 90.247,
+    "fastest": 70.169,
+    "spread": 0.066
+  },
+  "build_ms": {
+    "median": 188.061,
+    "fastest": 171.178,
+    "spread": 0.057
+  },
+  "run_ms": {
+    "median": 1.211,
+    "fastest": 0.806,
+    "spread": 0.112
+  },
+  "floor_ms": 0.708,
+  "tokens": 47,
+  "executable_bytes": 16880,
+  "wasm_bytes": 155,
+  "outputs_verified": 3
+}

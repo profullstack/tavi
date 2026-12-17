@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {readFileSync,writeFileSync,cpSync,mkdirSync} from 'node:fs'
+import {readFileSync,writeFileSync,cpSync,mkdirSync,rmSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join,basename} from 'node:path'
 import {wasm} from './wasm.mjs'
@@ -23,6 +23,24 @@ export function web(dest,ir,file,init=true){
   const source=readFileSync(join(root,'templates/web/sw.js'),'utf8')
     .replace("'./app.wasm'",["'./app.wasm'",...files.map(f=>"'./"+f+"'")].join(','))
   writeFileSync(join(dest,'sw.js'),source.replace('__VERSION__',hash.update(source).digest('hex')))
+}
+
+// A Manifest V3 browser extension for Chrome, Edge and Firefox. The popup is the web app.
+// The folder already holds the web template. Extension versions allow digits and dots only.
+export function extension(dest,ir,file,version){
+  web(dest,ir,file,false)
+  for(const name of ['sw.js','app.webmanifest'])rmSync(join(dest,name),{force:true})
+  const {title}=JSON.parse(readFileSync(join(dest,'app.json'),'utf8'))
+  const id=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'tavi'
+  writeFileSync(join(dest,'manifest.json'),JSON.stringify({manifest_version:3,name:title,version:version.replace(/[^0-9.].*$/,'')||'0.1.0',
+    description:ir.ui.subtitle||title+', built with Tavi',icons:{192:'icon192.png',512:'icon512.png'},
+    action:{default_title:title,default_popup:'index.html',default_icon:{192:'icon192.png'}},
+    // WebAssembly needs this source in extension pages. No remote code and no permissions.
+    content_security_policy:{extension_pages:"script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"},
+    // Firefox requires a data collection statement. The program runs locally and collects nothing.
+    // That statement needs Firefox 140 on desktop and 142 on Android.
+    browser_specific_settings:{gecko:{id:id+'@tavi.pit.world',strict_min_version:'140.0',data_collection_permissions:{required:['none']}},
+      gecko_android:{strict_min_version:'142.0'}}},null,2)+'\n')
 }
 
 export function androidFields(engine,ir){
