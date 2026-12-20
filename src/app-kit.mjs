@@ -3,14 +3,19 @@ import {basename,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {native} from './native.mjs'
 import {compileProject} from './packages.mjs'
-import {web,androidFields,extension} from './platforms.mjs'
+import {web,androidFields,extension,api} from './platforms.mjs'
 import {modules} from './modules.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const read=name=>readFileSync(join(root,name),'utf8')
 const version=JSON.parse(read('package.json')).version
-const targets=['cli','pwa','desktop','ios','android']
-// Starters outside the five-target app. Each is created by name and synced the same way.
+// The app kit. desktop holds the plain GTK build and the macOS project. kde, gnome and xfce are
+// the same GTK shell built and installed for one Linux session each. MCP comes from tavi mcp.
+const targets=['cli','pwa','desktop','ios','android','kde','gnome','xfce','api']
+// The Linux sessions: the name a launcher's OnlyShowIn and XDG_CURRENT_DESKTOP use, and build flags.
+const sessions={kde:{session:'KDE',label:'KDE Plasma',flags:''},gnome:{session:'GNOME',label:'GNOME',flags:'-DTAVI_GNOME'},xfce:{session:'XFCE',label:'Xfce',flags:''}}
+const slug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'tavi'
+// Starters outside the app kit. Each is created by name and synced the same way.
 const extras=['extension','watch']
 const known=[...targets,...extras]
 const instructions={
@@ -20,6 +25,10 @@ const instructions={
   ios:'## iOS\n\nOpen apps/ios/Tavi.xcodeproj in Xcode. Select an iOS 16+ simulator and run. For a device, select your team and a unique bundle identifier under Signing & Capabilities.',
   extension:'## Browser extension\n\nChrome and Edge: open chrome://extensions, turn on Developer mode, choose Load unpacked and select apps/extension. Firefox: open about:debugging, choose This Firefox, then Load Temporary Add-on and select apps/extension/manifest.json. Click the toolbar button to open the popup.\n\n~~~sh\n(cd apps/extension && zip -qr ../../extension.zip .)\n~~~\n\nUpload extension.zip to the Chrome Web Store, Edge Add-ons or addons.mozilla.org. The extension asks for no permissions and loads no remote code. Run tavi sync after edits and reload the extension.',
   watch:'## Watch\n\nApple Watch: open apps/watch/apple/Tavi.xcodeproj in Xcode 15 or newer, select a watchOS 10+ simulator and run. For a watch, select your team and a unique bundle identifier under Signing & Capabilities. The app runs without an iPhone app.\n\nWear OS, for Samsung Galaxy Watch, Google Pixel Watch and other Wear OS 3+ watches: open apps/watch/wear in Android Studio with JDK 17, SDK 35, NDK and CMake, then choose a Wear OS emulator or a watch.\n\n~~~sh\n(cd apps/watch/wear && ./gradlew :app:assembleDebug)\n~~~\n\nBoth apps take input by dictation, handwriting or the on-watch keyboard.',
+  kde:'## KDE Plasma\n\n~~~sh\nsh apps/kde/build.sh\nsh apps/kde/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime. The app is the GTK shell: Plasma draws its title bar and themes it through its GTK settings. install.sh puts the binary, a launcher shown only in KDE sessions and the icon under your home directory. Run it with --remove to undo.',
+  gnome:'## GNOME\n\n~~~sh\nsh apps/gnome/build.sh\nsh apps/gnome/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime. This build uses a GNOME header bar in place of a title bar. install.sh adds a launcher shown only in GNOME sessions. Run it with --remove to undo.',
+  xfce:'## Xfce\n\n~~~sh\nsh apps/xfce/build.sh\nsh apps/xfce/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime, which Xfce itself uses. install.sh adds a launcher shown only in Xfce sessions. Run it with --remove to undo.',
+  api:'## API\n\n~~~sh\nnode apps/api/server.mjs\ncurl -s localhost:8080/run -H \'content-type: application/json\' -d \'{"input":"Hello Tavi"}\'\n~~~\n\nNode 22 or newer, no packages. POST /run takes JSON with an input string, or a text/plain body, and answers the printed results as JSON. GET /openapi.json describes it and GET /health answers a liveness check. It listens on 127.0.0.1:8080; set PORT and HOST to change that, and TAVI_API_CORS to an origin to allow a page elsewhere to call it. apps/api/Dockerfile builds a container (it sets HOST=0.0.0.0) for c0mpute apps or any Docker host.',
   android:'## Android\n\nOpen apps/android in Android Studio with JDK 17, SDK 35, NDK and CMake. Sync Gradle and choose a device. With the SDK configured, build with the wrapper.\n\n~~~sh\n(cd apps/android && ./gradlew :app:assembleDebug)\n~~~\n\nThe first build downloads dependencies. Find the debug APK under apps/android/app/build/outputs/apk/debug. Change the application ID and configure signing for release.'
 }
 function guide(list){
@@ -30,7 +39,7 @@ function guide(list){
     '~~~sh\ntavi sync\ntavi run packages/shared/main.tavi -- Hello Tavi\n~~~',
     'Check for 2 words, 10 characters, 10 bytes and 5 percent. Try the sample button for 12 words and Clear to reset.',
     ...list.map(t=>instructions[t]),'## Editing the project',
-    'Commit the generated files so each target can build independently. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, app.webmanifest and sw.js where applicable. Edit the other platform files freely. Keep the targets list in tavi.json aligned with the project directories. Native builds need the corresponding SDKs. This kit contains source projects and an installable web app, with no signing credentials.'].join('\n\n')+'\n'
+    'Commit the generated files so each target can build independently. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, openapi.json, app.webmanifest and sw.js where applicable. Edit the other platform files freely. Keep the targets list in tavi.json aligned with the project directories. Native builds need the corresponding SDKs. This kit contains source projects and an installable web app, with no signing credentials.'].join('\n\n')+'\n'
 }
 export function createKit(type,dir){
   const lang=['js','ts'].includes(type)?type:null
@@ -49,7 +58,7 @@ export function createKit(type,dir){
     writeFileSync(join(dir,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ESNext',module:'Preserve',allowJs:true,noEmit:true,strict:true},include:['packages/shared']},null,2)+'\n')
   }
   writeFileSync(join(dir,'tavi.json'),JSON.stringify(config,null,2)+'\n')
-  writeFileSync(join(dir,'.gitignore'),'out/\n.tavi/\n.gradle/\n.idea/\n.cxx/\nbuild/\nlocal.properties\nxcuserdata/\napps/cli/draft\napps/desktop/tavi-desktop\n')
+  writeFileSync(join(dir,'.gitignore'),'out/\n.tavi/\n.gradle/\n.idea/\n.cxx/\nbuild/\nlocal.properties\nxcuserdata/\napps/cli/draft\napps/desktop/tavi-desktop\napps/kde/*-kde\napps/gnome/*-gnome\napps/xfce/*-xfce\n')
   writeFileSync(join(dir,'README.md'),type==='charts'?read('templates/charts.md'):type==='form'?read('templates/form.md'):lang?['# Field notes · '+(lang==='ts'?'TypeScript':'JavaScript'),'Tavi 0.3.0 or later. Run these commands from the project root.','~~~sh','tavi run '+entry+' -- Hello Tavi','tavi sync','tavi -m http-server 0 -d apps/pwa','~~~','Edit '+entry+' and run tavi sync. Static tavi: imports select the portable compiler. Ordinary Node APIs and dynamic JS are unavailable in device code.','See https://tavi.pit.world/docs#javascript for the two execution modes.',...list.filter(t=>t!=='cli').map(t=>instructions[t]),'## CLI','sh apps/cli/build.sh && apps/cli/draft Hello Tavi'].join('\n\n')+'\n':guide(list))
   const copy=(template,name)=>cpSync(join(root,'templates',template),join(dir,'apps',name),{recursive:true})
   for(const t of list){
@@ -58,7 +67,17 @@ export function createKit(type,dir){
       mkdirSync(dest,{recursive:true})
       writeFileSync(join(dest,'main.c'),'#include "config.h"\n'+read('src/main.c'))
       writeFileSync(join(dest,'build.sh'),'#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\ncc -std=c11 -O3 -ffp-contract=off main.c kernel.c -lm -o draft\n',{mode:0o755})
-    }else copy(t==='ios'?'apple':t==='pwa'||t==='extension'?'web':t,t==='watch'?'watch/apple':t)
+    }else copy(t==='ios'?'apple':t==='pwa'||t==='extension'?'web':sessions[t]?'desktop':t,t==='watch'?'watch/apple':t)
+    if(sessions[t]){
+      // One Linux session: the GTK shell, plus a build script, launcher, installer and icon of its own.
+      const dest=join(dir,'apps',t),{session,flags}=sessions[t],id=slug(basename(dir))+'-'+t
+      const title=basename(dir).replace(/[-_]+/g,' ').replace(/^./,c=>c.toUpperCase())
+      const fill=file=>read('templates/linux/'+file).replaceAll('__ID__',id).replaceAll('__SESSION__',session).replaceAll('__NAME__',title).replaceAll('__FLAGS__ ',flags?flags+' ':'')
+      writeFileSync(join(dest,'build.sh'),fill('build.sh'),{mode:0o755})
+      writeFileSync(join(dest,'install.sh'),fill('install.sh'),{mode:0o755})
+      writeFileSync(join(dest,id+'.desktop'),fill('app.desktop'))
+      cpSync(join(root,'templates/web/icon.svg'),join(dest,'icon.svg'))
+    }
     if(t==='extension'){
       // A popup sizes itself to its content, so give the page a width.
       const page=join(dir,'apps/extension/index.html')
@@ -95,21 +114,22 @@ export function sync(dir){
       if(file&&(file.isSymbolicLink()||(!file.isDirectory()&&file.nlink>1)))throw Error('Refusing to overwrite linked path '+path)
     }
   }
-  const engines=list.flatMap(t=>t==='desktop'?['desktop','desktop/macos']:t==='pwa'||t==='extension'?[]:t==='android'?['android/app/src/main']:t==='watch'?['watch/apple','watch/wear/app/src/main']:[t])
+  const engines=list.flatMap(t=>t==='desktop'?['desktop','desktop/macos']:t==='pwa'||t==='extension'||t==='api'?[]:t==='android'?['android/app/src/main']:t==='watch'?['watch/apple','watch/wear/app/src/main']:[t])
   for(const folder of engines)for(const name of ['kernel.c','kernel.h'])check('apps/'+folder+'/'+name)
   if(list.includes('cli'))check('apps/cli/config.h')
   if(list.includes('android'))check('apps/android/app/src/main/java/world/pit/tavi/Fields.java')
   if(list.includes('watch'))check('apps/watch/wear/app/src/main/java/world/pit/tavi/Fields.java')
   if(list.includes('pwa'))for(const name of ['app.wasm','app.json','app.webmanifest','sw.js'])check('apps/pwa/'+name)
+  if(list.includes('api'))for(const name of ['app.wasm','app.json','openapi.json'])check('apps/api/'+name)
   if(ir.ui.charts){
     if(list.includes('pwa'))for(const name of ['charts.js','chart-view.mjs'])check('apps/pwa/'+name)
-    for(const [target,path,token] of [['pwa','pwa/view.js','mountCharts'],['desktop','desktop/app.c','tavi_charts'],['desktop','desktop/macos/App.swift','NativePlot'],['ios','ios/App.swift','NativePlot'],['android','android/app/src/main/bridge.c','layoutChart'],['cli','cli/main.c','TAVI_CHARTS']]){
+    for(const [target,path,token] of [['pwa','pwa/view.js','mountCharts'],['desktop','desktop/app.c','tavi_charts'],...Object.keys(sessions).map(t=>[t,t+'/app.c','tavi_charts']),['desktop','desktop/macos/App.swift','NativePlot'],['ios','ios/App.swift','NativePlot'],['android','android/app/src/main/bridge.c','layoutChart'],['cli','cli/main.c','TAVI_CHARTS']]){
       if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
         throw Error('Older shell in apps/'+path+'. Run tavi new charts in a fresh folder and copy your shared program there.')
     }
   }
   if(ir.ui.page){
-    for(const [target,path,token] of [['pwa','pwa/view.js','ui?.page'],['desktop','desktop/app.c','tavi_html'],['desktop','desktop/macos/App.swift','HTMLScreen'],['ios','ios/App.swift','HTMLScreen'],['android','android/app/src/main/java/world/pit/tavi/MainActivity.java','Fields.page'],['cli','cli/main.c','TAVI_HTML']]){
+    for(const [target,path,token] of [['pwa','pwa/view.js','ui?.page'],['desktop','desktop/app.c','tavi_html'],...Object.keys(sessions).map(t=>[t,t+'/app.c','tavi_html']),['desktop','desktop/macos/App.swift','HTMLScreen'],['ios','ios/App.swift','HTMLScreen'],['android','android/app/src/main/java/world/pit/tavi/MainActivity.java','Fields.page'],['cli','cli/main.c','TAVI_HTML']]){
       if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
         throw Error('Older shell in apps/'+path+'. Run tavi new form in a fresh folder and copy your shared program there.')
     }
@@ -127,6 +147,10 @@ export function sync(dir){
     if(folder.endsWith('app/src/main'))androidFields(dest,ir)
   }
   if(list.includes('pwa'))web(join(dir,'apps/pwa'),ir,source,false)
+  if(list.includes('api')){
+    const kit=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
+    api(join(dir,'apps/api'),ir,source,kit.version??'0.1.0',kit.name??basename(dir))
+  }
   if(list.includes('extension'))extension(join(dir,'apps/extension'),ir,source,JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8')).version??'0.1.0')
   console.log('Synced '+list.join(', '))
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tavi Docs · From your first command to a native app</title>
-<meta name="description" content="Install Tavi, build a native CLI, share one UI across five targets and serve a PWA. Includes live HQTUI stats, MCP, c0mpute, x402 and benchmark results.">
+<meta name="description" content="Install Tavi, build a native CLI, share one UI across nine targets and serve a PWA. Includes live HQTUI stats, MCP, c0mpute, x402 and benchmark results.">
 <link rel="canonical" href="https://tavi.pit.world/docs">
 <link rel="icon" href="/app/icon192.png">
 <link rel="stylesheet" href="/design.css">
@@ -78,7 +78,7 @@ tavi build answer.mts
 <h3 id="device">A shared device program</h3>
 <p>Static imports from <code>tavi:</code> packages select Tavi’s portable compiler. The example below builds to a small native CLI and the same logic runs as WebAssembly in the browser. Use <a href="/starters/ts.zip">TypeScript</a> or <a href="/starters/js.zip">vanilla JavaScript</a>.</p>
 <!--device-example-->
-<pre data-label="Generate, run and refresh five targets">tavi new ts field-notes
+<pre data-label="Generate, run and refresh nine targets">tavi new ts field-notes
 cd field-notes
 tavi run packages/shared/main.ts -- Hello Tavi
 tavi sync
@@ -230,7 +230,7 @@ barChart("Order sizes", orders.map(row =&gt; get(row, "amount")).sort())</pre>
 <p>Save this as <code>report.tavi</code> or <a href="/examples/charts.tavi" download="report.tavi">download the source</a>. An array plots values in order. A named series adds a label to each point. Use double quotes around labels that contain spaces.</p>
 <pre data-label="Terminal and browser">tavi run report.tavi
 tavi web report.tavi &amp;&amp; tavi -m http-server 0 -d out/web</pre>
-<h3 id="chart-starter">Build for all five targets</h3>
+<h3 id="chart-starter">Build for all nine targets</h3>
 <pre data-label="Start a dashboard">tavi upgrade
 tavi new charts my-charts
 cd my-charts
@@ -259,7 +259,7 @@ tavi -m http-server 0 -d apps/pwa</pre>
 
 <section id="forms">
 <h2>Forms and HTML</h2>
-<p><a href="/forms/">Try workshop signup</a> · <a href="/playground?package=form">Edit it in the Playground</a> · <a href="/starters/form.zip" download>Download the five-target starter</a></p>
+<p><a href="/forms/">Try workshop signup</a> · <a href="/playground?package=form">Edit it in the Playground</a> · <a href="/starters/form.zip" download>Download the nine-target starter</a></p>
 <p>In Tavi 0.2.7, import HTML tags by name from <code>ui</code>. Each call creates an element. Put attributes in the first argument, then pass text and nested elements as children. The browser handles keyboard navigation and validation.</p>
 <pre data-label="signup.tavi">import { screen, form, label, input, button } from "ui"
 

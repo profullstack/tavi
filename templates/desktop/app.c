@@ -21,6 +21,11 @@ extern Widget gtk_button_new_with_label(const char*),gtk_progress_bar_new(void);
 extern void gtk_progress_bar_set_fraction(Widget,double);
 // Native charts use the GTK drawing area and Cairo directly.
 typedef void *Pen;
+// Session builds (KDE, GNOME, XFCE) pass these in from build.sh.
+extern void g_set_prgname(const char*);
+extern Widget gtk_header_bar_new(void);
+extern void gtk_header_bar_set_title(Widget,const char*),gtk_header_bar_set_subtitle(Widget,const char*);
+extern void gtk_header_bar_set_show_close_button(Widget,int),gtk_window_set_titlebar(Widget,Widget);
 extern Widget gtk_drawing_area_new(void);
 extern int gtk_widget_get_allocated_width(Widget),gtk_widget_get_allocated_height(Widget);
 extern void gtk_widget_set_size_request(Widget,int,int),gtk_widget_queue_draw(Widget);
@@ -166,9 +171,21 @@ static int html_start(Widget win,int smoke){
     return 0;
 }
 int main(int argc,char **argv){
+#ifdef TAVI_APP_ID
+    // The program name becomes WM_CLASS on X11 and the app id on Wayland. Matching the
+    // launcher's file name is how a panel or dock finds this window's icon and groups it.
+    g_set_prgname(TAVI_APP_ID);
+#endif
     gtk_init(&argc,&argv);
     Widget win=gtk_window_new(0),box=gtk_box_new(1,12);
     gtk_window_set_title(win,tavi_ui_title());
+#ifdef TAVI_GNOME
+    // GNOME apps bring their own header bar. Plasma and Xfce draw the title bar themselves.
+    Widget bar=gtk_header_bar_new();
+    gtk_header_bar_set_title(bar,tavi_ui_title());
+    gtk_header_bar_set_show_close_button(bar,1);
+    gtk_window_set_titlebar(win,bar);
+#endif
     gtk_window_set_default_size(win,560,440);
     if(*tavi_html())return html_start(win,argc==2&&!strcmp(argv[1],"--smoke"));
     gtk_container_set_border_width(win,24);

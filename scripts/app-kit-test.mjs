@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,readFileSync,writeFileSync,rmSync,symlinkSync} from 'node:fs'
+import {mkdtempSync,readFileSync,writeFileSync,rmSync,symlinkSync,existsSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
+import {pathToFileURL} from 'node:url'
 import {normalize} from '../src/c0mpute.mjs'
 const bin=resolve('tavi'),dir=mkdtempSync(join(tmpdir(),'tavi-kit-'))
 const run=(cmd,args)=>execFileSync(cmd,args,{cwd:dir,encoding:'utf8',stdio:'pipe',timeout:30000})
 const tavi=(...args)=>run(bin,args)
 const read=name=>readFileSync(join(dir,name),'utf8')
 try{
-  assert.equal(tavi('new','--list').trim().split('\n').length,14)
+  assert.equal(tavi('new','--list').trim().split('\n').length,18)
   tavi('install','starter','app','draft')
   assert.throws(()=>tavi('new','app','draft'))
   run('sh',['draft/apps/cli/build.sh'])
@@ -26,8 +27,47 @@ try{
   tavi('sync','draft')
   assert.match(read(edit),/custom$/)
   assert.notEqual(sw,read('draft/apps/pwa/sw.js'))
-  for(const path of ['ios/kernel.c','desktop/kernel.c','desktop/macos/kernel.c','cli/kernel.c','android/app/src/main/java/world/pit/tavi/Fields.java','pwa/app.json'])
+  for(const path of ['ios/kernel.c','desktop/kernel.c','desktop/macos/kernel.c','kde/kernel.c','gnome/kernel.c','xfce/kernel.c','cli/kernel.c','api/app.json','android/app/src/main/java/world/pit/tavi/Fields.java','pwa/app.json'])
     assert.ok(read('draft/apps/'+path).includes(path.endsWith('.c')?[...'Field Notes'].map(c=>'\\'+c.charCodeAt(0).toString(8).padStart(3,'0')).join(''):'Field Notes'),path)
+  // The API target answers the same numbers as every other surface, from the same Wasm program.
+  const service=await import(pathToFileURL(join(dir,'draft/apps/api/server.mjs')).href)
+  assert.deepEqual(service.run('Hello Tavi').outputs.map(o=>o.value),[2,10,10,5])
+  await new Promise(done=>service.server.listen(0,'127.0.0.1',done))
+  try{
+    const url='http://127.0.0.1:'+service.server.address().port
+    const post=(body,type)=>fetch(url+'/run',{method:'POST',headers:{'content-type':type},body})
+    assert.deepEqual((await (await post('{"input":"Hello Tavi"}','application/json')).json()).outputs[0],{label:'Words',value:2})
+    assert.equal((await (await post('one two three','text/plain')).json()).outputs[0].value,3)
+    assert.equal((await post('{bad','application/json')).status,400)
+    assert.equal((await post('{"input":5}','application/json')).status,400)
+    assert.equal((await post('a'.repeat(70000),'text/plain')).status,413)
+    assert.equal((await fetch(url+'/run')).status,405)
+    assert.deepEqual(await (await fetch(url+'/health')).json(),{ok:true})
+    const doc=await (await fetch(url+'/openapi.json')).json()
+    assert.equal(doc.openapi,'3.1.0')
+    assert.equal(doc.info.title,'Field Notes API')
+    assert.ok(doc.paths['/run'].post)
+  }finally{service.server.close()}
+  // KDE, GNOME and Xfce: one GTK shell, a launcher per session, and a header bar on GNOME only.
+  for(const [name,session] of [['kde','KDE'],['gnome','GNOME'],['xfce','XFCE']]){
+    const id='draft-'+name
+    assert.match(read('draft/apps/'+name+'/'+id+'.desktop'),new RegExp('OnlyShowIn='+session+';[\\s\\S]*StartupWMClass='+id))
+    assert.equal(read('draft/apps/'+name+'/build.sh').includes('-DTAVI_GNOME'),name==='gnome')
+    assert.ok(read('draft/apps/'+name+'/install.sh').includes('id='+id))
+    assert.ok(read('draft/apps/'+name+'/app.c').includes('TAVI_APP_ID'))
+  }
+  tavi('new','api','service')
+  assert.deepEqual(JSON.parse(read('service/tavi.json')).targets,['api'])
+  tavi('new','gnome','shell')
+  assert.deepEqual(JSON.parse(read('shell/tavi.json')).targets,['gnome'])
+  if(process.platform==='linux'&&existsSync('/usr/lib/x86_64-linux-gnu/libgtk-3.so.0')){
+    run('sh',['shell/apps/gnome/build.sh'])
+    const home=join(dir,'home')
+    execFileSync('sh',['shell/apps/gnome/install.sh'],{cwd:dir,encoding:'utf8',env:{...process.env,HOME:home,XDG_BIN_HOME:'',XDG_DATA_HOME:'',XDG_CURRENT_DESKTOP:'GNOME'}})
+    assert.match(read('home/.local/share/applications/shell-gnome.desktop'),/Exec=.*home\/\.local\/bin\/shell-gnome/)
+    execFileSync('sh',['shell/apps/gnome/install.sh','--remove'],{cwd:dir,encoding:'utf8',env:{...process.env,HOME:home,XDG_BIN_HOME:'',XDG_DATA_HOME:''}})
+    assert.ok(!existsSync(join(home,'.local/bin/shell-gnome')))
+  }
   if(process.platform!=='win32'){
     const target=join(dir,'draft/apps/cli/config.h')
     rmSync(target)
@@ -41,5 +81,5 @@ try{
   assert.throws(()=>nodes('--json','--tsv'))
   assert.throws(()=>normalize({nodes:[null]}))
   assert.equal(normalize({nodes:[]}).tsv,'')
-  console.log('PASS • shared UI, CLI, Wasm, sync, safe regeneration and c0mpute snapshots')
+  console.log('PASS • shared UI, CLI, Wasm, API, Linux sessions, sync, safe regeneration and c0mpute snapshots')
 }finally{rmSync(dir,{recursive:true,force:true})}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=__NAME__
+Comment=__NAME__, built with Tavi
+Exec=__ID__
+Icon=__ID__
+Terminal=false
+Categories=Utility;GTK;
+OnlyShowIn=__SESSION__;
+StartupNotify=true
+StartupWMClass=__ID__

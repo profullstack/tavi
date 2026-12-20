@@ -67,7 +67,7 @@ function uiGuide(card,m){
   const run=child(steps,'div')
   child(run,'h3','Run the starter')
   child(run,'pre','tavi new app my-app\ncd my-app\ntavi -m http-server 0 --directory apps/pwa')
-  child(run,'p','Open the printed URL. Stop with Ctrl+C. Edit packages/shared/main.tavi and run tavi sync to refresh all five targets.')
+  child(run,'p','Open the printed URL. Stop with Ctrl+C. Edit packages/shared/main.tavi and run tavi sync to refresh all nine targets.')
   const details=child(card,'details')
   child(details,'summary','Run main.tavi on its own')
   child(details,'p','Save the download as main.tavi. A native run requires a C11 compiler. The CLI prints 5 for 5%.')
@@ -187,7 +187,7 @@ for(const m of modules){
     child(links,'a','Chart reference').href='/docs#charts'
     child(links,'a','Starter ZIP').href='/starters/charts.zip'
     child(card,'pre',m.example.trim())
-    child(card,'p','Bundled in Tavi 0.2.8. Use "charts" or "@profullstack/charts". Literal arrays and named values work on all five targets.')
+    child(card,'p','Bundled in Tavi 0.2.8. Use "charts" or "@profullstack/charts". Literal arrays and named values work on all nine targets.')
     child(card,'pre','tavi new charts my-charts\ncd my-charts\ntavi -m http-server 0 -d apps/pwa')
     child(card,'a','Plot live text statistics').href='/playground?package=chart-input'
   }
@@ -264,7 +264,7 @@ for(const m of modules){
       selection.addRange(range)
     }
   }
-  if(m.name==='ui')child(actions,'a','Download all five projects').href='/starters/app.zip'
+  if(m.name==='ui')child(actions,'a','Download all nine projects').href='/starters/app.zip'
   else child(actions,'a','Try in Playground','primary').href='/playground?package='+m.name
   rows.push({card,text:[m.name,m.description,...m.exports,...(m.inputTypes||[])].join(' ').toLowerCase()})
 }
