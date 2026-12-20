@@ -1,4 +1,4 @@
-# Tavi 0.3 · An agentic language for Gen X
+# Tavi 0.3 · An agentic language for Gen X..Z
 
 [Documentation](https://tavi.pit.world/docs) · [Troubleshooting](https://tavi.pit.world/docs#troubleshooting) · [Starter kits](https://tavi.pit.world/docs#starters)
 
