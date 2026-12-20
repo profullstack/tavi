@@ -3,15 +3,15 @@ import {basename,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {native} from './native.mjs'
 import {compileProject} from './packages.mjs'
-import {web,androidFields,extension,api} from './platforms.mjs'
+import {web,androidFields,extension,api,mcp} from './platforms.mjs'
 import {modules} from './modules.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const read=name=>readFileSync(join(root,name),'utf8')
 const version=JSON.parse(read('package.json')).version
 // The app kit. desktop holds the plain GTK build and the macOS project. kde, gnome and xfce are
-// the same GTK shell built and installed for one Linux session each. MCP comes from tavi mcp.
-const targets=['cli','pwa','desktop','ios','android','kde','gnome','xfce','api']
+// the same GTK shell built and installed for one Linux session each.
+const targets=['cli','pwa','desktop','ios','android','kde','gnome','xfce','api','mcp']
 // The Linux sessions: the name a launcher's OnlyShowIn and XDG_CURRENT_DESKTOP use, and build flags.
 const sessions={kde:{session:'KDE',label:'KDE Plasma',flags:''},gnome:{session:'GNOME',label:'GNOME',flags:'-DTAVI_GNOME'},xfce:{session:'XFCE',label:'Xfce',flags:''}}
 const slug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'tavi'
@@ -29,6 +29,7 @@ const instructions={
   gnome:'## GNOME\n\n~~~sh\nsh apps/gnome/build.sh\nsh apps/gnome/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime. This build uses a GNOME header bar in place of a title bar. install.sh adds a launcher shown only in GNOME sessions. Run it with --remove to undo.',
   xfce:'## Xfce\n\n~~~sh\nsh apps/xfce/build.sh\nsh apps/xfce/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime, which Xfce itself uses. install.sh adds a launcher shown only in Xfce sessions. Run it with --remove to undo.',
   api:'## API\n\n~~~sh\nnode apps/api/server.mjs\ncurl -s localhost:8080/run -H \'content-type: application/json\' -d \'{"input":"Hello Tavi"}\'\n~~~\n\nNode 22 or newer, no packages. POST /run takes JSON with an input string, or a text/plain body, and answers the printed results as JSON. GET /openapi.json describes it and GET /health answers a liveness check. It listens on 127.0.0.1:8080; set PORT and HOST to change that, and TAVI_API_CORS to an origin to allow a page elsewhere to call it. apps/api/Dockerfile builds a container (it sets HOST=0.0.0.0) for c0mpute apps or any Docker host.',
+  mcp:'## MCP\n\n~~~sh\nclaude mcp add --transport stdio draft -- node "$PWD/apps/mcp/server.mjs"\n~~~\n\nNode 22 or newer, no packages. The server speaks MCP over stdio and offers a run tool that takes the input text and returns every printed result. Each tool declared with the mcp module is offered by its own name too. For other clients, copy the entry from apps/mcp/mcp.json. tavi sync rewrites that file with this folder\'s absolute path, so run it again after moving the project.',
   android:'## Android\n\nOpen apps/android in Android Studio with JDK 17, SDK 35, NDK and CMake. Sync Gradle and choose a device. With the SDK configured, build with the wrapper.\n\n~~~sh\n(cd apps/android && ./gradlew :app:assembleDebug)\n~~~\n\nThe first build downloads dependencies. Find the debug APK under apps/android/app/build/outputs/apk/debug. Change the application ID and configure signing for release.'
 }
 function guide(list){
@@ -39,7 +40,7 @@ function guide(list){
     '~~~sh\ntavi sync\ntavi run packages/shared/main.tavi -- Hello Tavi\n~~~',
     'Check for 2 words, 10 characters, 10 bytes and 5 percent. Try the sample button for 12 words and Clear to reset.',
     ...list.map(t=>instructions[t]),'## Editing the project',
-    'Commit the generated files so each target can build independently. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, openapi.json, app.webmanifest and sw.js where applicable. Edit the other platform files freely. Keep the targets list in tavi.json aligned with the project directories. Native builds need the corresponding SDKs. This kit contains source projects and an installable web app, with no signing credentials.'].join('\n\n')+'\n'
+    'Commit the generated files so each target can build independently. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, openapi.json, mcp.json, app.webmanifest and sw.js where applicable. Edit the other platform files freely. Keep the targets list in tavi.json aligned with the project directories. Native builds need the corresponding SDKs. This kit contains source projects and an installable web app, with no signing credentials.'].join('\n\n')+'\n'
 }
 export function createKit(type,dir){
   const lang=['js','ts'].includes(type)?type:null
@@ -114,13 +115,14 @@ export function sync(dir){
       if(file&&(file.isSymbolicLink()||(!file.isDirectory()&&file.nlink>1)))throw Error('Refusing to overwrite linked path '+path)
     }
   }
-  const engines=list.flatMap(t=>t==='desktop'?['desktop','desktop/macos']:t==='pwa'||t==='extension'||t==='api'?[]:t==='android'?['android/app/src/main']:t==='watch'?['watch/apple','watch/wear/app/src/main']:[t])
+  const engines=list.flatMap(t=>t==='desktop'?['desktop','desktop/macos']:t==='pwa'||t==='extension'||t==='api'||t==='mcp'?[]:t==='android'?['android/app/src/main']:t==='watch'?['watch/apple','watch/wear/app/src/main']:[t])
   for(const folder of engines)for(const name of ['kernel.c','kernel.h'])check('apps/'+folder+'/'+name)
   if(list.includes('cli'))check('apps/cli/config.h')
   if(list.includes('android'))check('apps/android/app/src/main/java/world/pit/tavi/Fields.java')
   if(list.includes('watch'))check('apps/watch/wear/app/src/main/java/world/pit/tavi/Fields.java')
   if(list.includes('pwa'))for(const name of ['app.wasm','app.json','app.webmanifest','sw.js'])check('apps/pwa/'+name)
   if(list.includes('api'))for(const name of ['app.wasm','app.json','openapi.json'])check('apps/api/'+name)
+  if(list.includes('mcp'))for(const name of ['app.wasm','app.json','mcp.json'])check('apps/mcp/'+name)
   if(ir.ui.charts){
     if(list.includes('pwa'))for(const name of ['charts.js','chart-view.mjs'])check('apps/pwa/'+name)
     for(const [target,path,token] of [['pwa','pwa/view.js','mountCharts'],['desktop','desktop/app.c','tavi_charts'],...Object.keys(sessions).map(t=>[t,t+'/app.c','tavi_charts']),['desktop','desktop/macos/App.swift','NativePlot'],['ios','ios/App.swift','NativePlot'],['android','android/app/src/main/bridge.c','layoutChart'],['cli','cli/main.c','TAVI_CHARTS']]){
@@ -150,6 +152,10 @@ export function sync(dir){
   if(list.includes('api')){
     const kit=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
     api(join(dir,'apps/api'),ir,source,kit.version??'0.1.0',kit.name??basename(dir))
+  }
+  if(list.includes('mcp')){
+    const kit=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
+    mcp(join(dir,'apps/mcp'),ir,source,kit.version??'0.1.0',kit.name??basename(dir))
   }
   if(list.includes('extension'))extension(join(dir,'apps/extension'),ir,source,JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8')).version??'0.1.0')
   console.log('Synced '+list.join(', '))

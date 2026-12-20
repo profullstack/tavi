@@ -68,6 +68,19 @@ export function api(dest,ir,file,version,name){
   writeFileSync(join(dest,'openapi.json'),JSON.stringify(doc,null,2)+'\n')
 }
 
+// A local MCP server over the same WebAssembly program: one "run" tool for the whole program,
+// plus each tool the program declares. Sync writes the program, its description and mcp.json,
+// the entry a client's configuration needs, with this project's absolute path.
+export function mcp(dest,ir,file,version,name){
+  const title=ir.ui.screen||basename(file).replace(/\.[a-z]+$/,'').replaceAll('-',' ').replace(/^./,s=>s.toUpperCase())
+  const outputs=ir.outputs.map(o=>({label:o.label||'Result',text:o.ref.type==='string',...(o.chart?{chart:true}:{}),...(o.tool?{tool:true,description:o.description}:{})}))
+  const config={name,version,title,subtitle:ir.ui.subtitle||'',input:!!ir.input,prompt:ir.ui.input||ir.prompt||'Text for the program',outputs,
+    ...(ir.ui.charts?{charts:ir.ui.charts}:{}),...(ir.ui.page?{html:ir.ui.page}:{})}
+  writeFileSync(join(dest,'app.json'),JSON.stringify(config))
+  writeFileSync(join(dest,'app.wasm'),wasm(ir))
+  writeFileSync(join(dest,'mcp.json'),JSON.stringify({mcpServers:{[name]:{command:'node',args:[join(dest,'server.mjs')]}}},null,2)+'\n')
+}
+
 export function androidFields(engine,ir){
   const str=val=>JSON.stringify(val??'')
   const ui=ir.ui

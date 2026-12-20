@@ -45,7 +45,7 @@ Run tavi upgrade from any directory. It downloads the release checksums over HTT
 
 ## One codebase for ten targets
 
-The app kit creates nine project folders from one shared program, and `tavi mcp` serves the tenth.
+The app kit creates ten targets from one shared program.
 
 | Target | Folder | What it is |
 | --- | --- | --- |
@@ -58,9 +58,9 @@ The app kit creates nine project folders from one shared program, and `tavi mcp`
 | GNOME | apps/gnome | The GTK 3 shell with a GNOME header bar, and a launcher shown only in GNOME sessions. |
 | Xfce | apps/xfce | The GTK 3 shell for Xfce, with a launcher shown only in Xfce sessions. |
 | API | apps/api | A dependency-free Node HTTP server with POST /run, an OpenAPI 3.1 document and a Dockerfile. |
-| MCP | none | Run `tavi mcp packages/shared/main.tavi` after adding a tool declaration from the mcp module. |
+| MCP | apps/mcp | A dependency-free Node stdio server with a run tool, plus each tool the program declares with the mcp module. |
 
-KDE, GNOME and Xfce share one GTK 3 shell. They are not Qt or libadwaita apps. Each has its own build.sh, install.sh, launcher and icon, so the app shows once per session and its window matches its launcher on X11 and Wayland. Create any single target with `tavi new kde`, `tavi new gnome`, `tavi new xfce` or `tavi new api`.
+KDE, GNOME and Xfce share one GTK 3 shell. They are not Qt or libadwaita apps. Each has its own build.sh, install.sh, launcher and icon, so the app shows once per session and its window matches its launcher on X11 and Wayland. Create any single target with `tavi new kde`, `tavi new gnome`, `tavi new xfce` or `tavi new api`. `tavi new mcp` remains the single-file MCP starter served by `tavi mcp`.
 
 [Download the monorepo](https://tavi.pit.world/starters/app.zip) · [Run Draft](https://tavi.pit.world/starter/) · [All starter kits](https://tavi.pit.world/lib#starters)
 
@@ -441,6 +441,7 @@ Each modules/ directory contains index.tavi with independent typed functions, ex
 | macOS and iOS | Open out/apple/Tavi.xcodeproj in Xcode. Select a Mac or iOS simulator, then Run. Set a development team and a unique bundle ID for devices. |
 | Android | Open out/android in Android Studio with Java 17, Gradle 8.9, SDK 35, NDK and CMake. Run gradle :app:assembleDebug from the project, or use Android Studio. |
 | KDE, GNOME, Xfce | In an app kit, run sh apps/kde/build.sh then sh apps/kde/install.sh (or gnome, xfce). Needs a C11 compiler and the GTK 3 runtime. install.sh --remove undoes it. |
+| MCP in an app kit | Point a client at node apps/mcp/server.mjs, or copy the entry from apps/mcp/mcp.json. The run tool returns every printed result. Node 22+, no packages. |
 | API | In an app kit, run node apps/api/server.mjs and POST JSON with an input string to /run. GET /openapi.json describes it. Node 22+, no packages. |
 | PWA | Run tavi -m http-server 0 --directory out/web and open the printed URL. Use HTTPS for remote installation. The service worker caches the program and app shell. |
 | MCP | Use an absolute path to the tavi executable with argument mcp as a local stdio server. The tools tavi_check and tavi_run accept source and optional input. Execution uses WebAssembly with no host imports. |

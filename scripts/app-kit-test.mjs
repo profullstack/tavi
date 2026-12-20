@@ -27,7 +27,7 @@ try{
   tavi('sync','draft')
   assert.match(read(edit),/custom$/)
   assert.notEqual(sw,read('draft/apps/pwa/sw.js'))
-  for(const path of ['ios/kernel.c','desktop/kernel.c','desktop/macos/kernel.c','kde/kernel.c','gnome/kernel.c','xfce/kernel.c','cli/kernel.c','api/app.json','android/app/src/main/java/world/pit/tavi/Fields.java','pwa/app.json'])
+  for(const path of ['ios/kernel.c','desktop/kernel.c','desktop/macos/kernel.c','kde/kernel.c','gnome/kernel.c','xfce/kernel.c','cli/kernel.c','api/app.json','mcp/app.json','android/app/src/main/java/world/pit/tavi/Fields.java','pwa/app.json'])
     assert.ok(read('draft/apps/'+path).includes(path.endsWith('.c')?[...'Field Notes'].map(c=>'\\'+c.charCodeAt(0).toString(8).padStart(3,'0')).join(''):'Field Notes'),path)
   // The API target answers the same numbers as every other surface, from the same Wasm program.
   const service=await import(pathToFileURL(join(dir,'draft/apps/api/server.mjs')).href)
@@ -48,6 +48,19 @@ try{
     assert.equal(doc.info.title,'Field Notes API')
     assert.ok(doc.paths['/run'].post)
   }finally{service.server.close()}
+  // The MCP target: a stdio server over the same program, with a run tool.
+  const messages=[{id:1,method:'initialize',params:{}},{method:'notifications/initialized'},{id:2,method:'tools/list'},
+    {id:3,method:'tools/call',params:{name:'run',arguments:{input:'Hello Tavi'}}},{id:4,method:'tools/call',params:{name:'missing',arguments:{input:'x'}}}]
+  const answers=execFileSync(process.execPath,[join(dir,'draft/apps/mcp/server.mjs')],{encoding:'utf8',input:messages.map(m=>JSON.stringify({jsonrpc:'2.0',...m})).join('\n')+'\nnot json\n'})
+    .trim().split('\n').map(line=>JSON.parse(line))
+  assert.equal(answers.length,5)
+  assert.equal(answers[0].result.serverInfo.name,'draft')
+  assert.deepEqual(answers[1].result.tools.map(t=>t.name),['run'])
+  assert.equal(answers[2].result.content[0].text,'Words: 2\nCharacters: 10\nUTF-8 bytes: 10\n200 character goal: 5')
+  assert.deepEqual(answers[2].result.structuredContent.outputs.map(o=>o.value),[2,10,10,5])
+  assert.equal(answers[3].result.isError,true)
+  assert.equal(answers[4].error.code,-32700)
+  assert.equal(JSON.parse(read('draft/apps/mcp/mcp.json')).mcpServers.draft.args[0],join(dir,'draft/apps/mcp/server.mjs'))
   // KDE, GNOME and Xfce: one GTK shell, a launcher per session, and a header bar on GNOME only.
   for(const [name,session] of [['kde','KDE'],['gnome','GNOME'],['xfce','XFCE']]){
     const id='draft-'+name
@@ -81,5 +94,5 @@ try{
   assert.throws(()=>nodes('--json','--tsv'))
   assert.throws(()=>normalize({nodes:[null]}))
   assert.equal(normalize({nodes:[]}).tsv,'')
-  console.log('PASS • shared UI, CLI, Wasm, API, Linux sessions, sync, safe regeneration and c0mpute snapshots')
+  console.log('PASS • shared UI, CLI, Wasm, API, MCP, Linux sessions, sync, safe regeneration and c0mpute snapshots')
 }finally{rmSync(dir,{recursive:true,force:true})}
