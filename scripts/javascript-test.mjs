@@ -69,6 +69,8 @@ console.log(value,process.argv[2])`)
     renameSync(join(dir,'out/app'),join(dir,'standalone'))
     for(const f of ['main.ts','square.ts'])rmSync(join(dir,f))
     assert.equal(execFileSync(join(dir,'standalone'),['test'],{...opts,env:{...process.env,PATH:''}}),'36 test\n')
+    tavi('build','common.cjs')
+    assert.equal(execFileSync(join(dir,'out/app'),[],{...opts,env:{...process.env,PATH:''}}),'true y\n')
     console.log('PASS • strict TypeScript checks, browser bundle, offline cache and self-contained executable')
   }
 }finally{rmSync(dir,{recursive:true,force:true})}

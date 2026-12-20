@@ -27,16 +27,29 @@ export function check(file,args,device=false){
   }
   if(!device)console.log('OK '+file)
 }
-function bundle(file,dest,web){
-  const args=[resolve(file),'--bundle','--platform='+(web?'browser':'node'),'--format=esm',
+function bundle(file,dest,web,common=false){
+  const args=[resolve(file),'--bundle','--platform='+(web?'browser':'node'),'--format='+(common?'cjs':'esm'),
     '--target='+(web?'es2022':'node22'),'--outfile='+dest,'--log-level=warning','--legal-comments=inline']
-  if(!web)args.push('--banner:js=import {createRequire as __taviRequire} from "node:module";import {dirname as __taviDir} from "node:path";var __filename=process.execPath,__dirname=__taviDir(__filename),require=__taviRequire(__filename);')
+  if(!web&&!common)args.push('--banner:js=import {createRequire as __taviRequire} from "node:module";import {dirname as __taviDir} from "node:path";var __filename=process.execPath,__dirname=__taviDir(__filename),require=__taviRequire(__filename);')
   execFileSync(bundler(),args,{stdio:'inherit'})
 }
 
 // The bundled ESM entry lives inside the executable. A synchronous loader
 // makes top-level await and Node built-ins work without unpacking at runtime.
-function boot(){
+function boot(common){
+  if(common){
+    // CommonJS entry guards compare their module object with require.main.
+    // esbuild's ESM wrapper would hide that identity.
+    const Module=require('node:module')
+    const entry=new Module(process.execPath)
+    entry.id='.'
+    entry.filename=process.execPath
+    entry.paths=Module._nodeModulePaths(require('node:path').dirname(entry.filename))
+    process.mainModule=entry
+    entry._compile(require('node:sea').getAsset('app.mjs','utf8'),entry.filename)
+    entry.loaded=true
+    return
+  }
   const {registerHooks}=require('node:module')
   const url=require('node:url').pathToFileURL(process.execPath+'.mjs').href
   const source=require('node:sea').getAsset('app.mjs','utf8')
@@ -52,10 +65,21 @@ function executable(file,out){
   const tmp=mkdtempSync(join(out,'.tavi-build-'))
   try{
     const exe=join(tmp,name),source=join(tmp,'app.mjs'),blob=join(tmp,'app.blob')
-    bundle(file,source,false)
+    let common=/\.c[jt]s$/.test(file)
+    if(/\.[jt]s$/.test(file)){
+      const text=readFileSync(file,'utf8')
+      if(/\brequire\s*\.\s*main\b/.test(text)){
+        const {parse}=createRequire(import.meta.url)('./vendor/acorn/acorn.mjs')
+        try{
+          parse(file.endsWith('.ts')?stripTypeScriptTypes(text,{mode:'transform'}):text,{ecmaVersion:'latest',sourceType:'script',allowHashBang:true})
+          common=true
+        }catch{} // ESM syntax requires the module loader.
+      }
+    }
+    bundle(file,source,false,common)
     const api=join(tool('postject'),'dist/api.js')
     const main=join(tmp,'boot.cjs')
-    writeFileSync(main,'('+boot.toString()+')()')
+    writeFileSync(main,'('+boot.toString()+')('+common+')')
     const config=join(tmp,'sea.json')
     writeFileSync(config,JSON.stringify({main,output:blob,assets:{'app.mjs':source},disableExperimentalSEAWarning:true,execArgvExtension:'none'}))
     execFileSync(process.execPath,['--experimental-sea-config',config],{stdio:'pipe'})
