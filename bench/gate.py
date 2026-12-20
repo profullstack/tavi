@@ -26,7 +26,7 @@ for task in ('count', 'words', 'startup', 'unicode', 'logs', 'binary'):
         continue
     ranking = sorted(rows, key=lambda k: statistics.median(rows[k]))
     print(task, 'Tavi rank', ranking.index('Tavi') + 1, 'of', len(rows), 'winner', ranking[0])
-    for key in ('C', 'C++', 'Tuned C', 'Rust', 'Go', '.NET'):
+    for key in ('C', 'C++', 'Tuned C', 'Rust', 'Go', '.NET', 'Node.js', 'Bun', 'Deno'):
         if key not in rows:
             seen.add(2)
             print(task, key, 'UNMEASURED')

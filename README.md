@@ -438,24 +438,27 @@ The ZIP includes generated projects under generated/. The Apple and Android proj
 
 ## Benchmark results
 
-Tavi had the lowest median in 6 of 6 tests and reached 1.59× the speed of tuned C in 2 of 6. The table shows median milliseconds on one Linux x86-64 VM reporting an AMD EPYC 9V74 80-Core Processor. The rank also includes Java, Node.js and Python. Small differences may be noise. These cases measure text and byte processing. They say little about rendering, networking or database latency.
+Tavi had the lowest median in 6 of 6 tests and reached 1.59× the speed of tuned C in 2 of 6. The table shows median milliseconds on one Linux x86-64 VM with an AMD EPYC 9V74. Node.js v24.24.0, Bun 1.3.5 and Deno 2.6.3 ran the same JavaScript. Tavi ran a compiled native program. These tests measure text and byte processing. Small differences may be noise.
 
-| Test | Rank | Tavi ms | C ms | Tuned C ms | C++ ms | Rust ms | Go ms | .NET ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tiny input | 1/10 | 0.3567 | 0.9369 | 0.9033 | 0.8909 | 1.1648 | 0.9532 | 29.9235 |
-| UTF-8 text | 1/10 | 1.5351 | 3.9171 | 2.3127 | 3.9969 | 4.3283 | 6.0501 | 38.5423 |
-| Access logs | 1/10 | 8.9430 | 14.9585 | 14.3535 | 13.9711 | 13.4446 | 20.3993 | 48.7098 |
-| Binary data | 1/10 | 4.5263 | 7.6033 | 6.1704 | 7.0415 | 7.1208 | 10.1483 | 41.0435 |
-| Line feeds | 1/10 | 0.0939 | 0.8942 | 0.1097 | 0.4706 | 0.4105 | 0.1760 | 0.3172 |
-| Words | 1/10 | 0.1280 | 8.8735 | 0.1603 | 8.9320 | 0.9762 | 19.6496 | 20.7942 |
+| Test | Rank | Tavi | Node.js | Bun | Deno | C | Tuned C | C++ | Rust | Go | .NET | Java | Python |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tiny input | 1/12 | 0.2558 | 58.9747 | 18.4062 | 25.5190 | 0.8015 | 0.9152 | 0.9405 | 1.1817 | 0.7762 | 25.7617 | 53.6401 | 10.1947 |
+| UTF-8 text | 1/12 | 1.2547 | 83.8046 | 71.4160 | 48.4893 | 3.5131 | 2.0959 | 3.6100 | 3.6640 | 5.4885 | 35.5533 | 64.2580 | 20.2770 |
+| Access logs | 1/12 | 8.4192 | 157.6946 | 189.1988 | 135.4257 | 13.5524 | 11.2694 | 12.2990 | 12.3489 | 19.3588 | 42.6216 | 81.7872 | 32.4462 |
+| Binary data | 1/12 | 4.3839 | 114.0481 | 118.7895 | 83.1584 | 6.9839 | 5.9088 | 6.6326 | 6.4418 | 9.2950 | 34.4052 | 71.6751 | 20.6217 |
+| Line feeds | 1/12 | 0.0943 | 10.4539 | 5.8521 | 7.8716 | 0.8709 | 0.1039 | 0.4657 | 0.3970 | 0.1730 | 0.3153 | 8.1667 | 4.2954 |
+| Words | 1/12 | 0.1281 | 24.5895 | 18.2276 | 25.1046 | 8.7271 | 0.1462 | 8.6706 | 0.9972 | 17.6943 | 19.9951 | 17.0680 | 65.9359 |
 
-The first four rows include process startup, pipes, computation, output and exit. We shuffled the jobs, ran two warmup rounds and timed 15 rounds. The last two rows measure just the scan of an 8 MiB input. Each of three processes warmed up five times and supplied nine timed samples. Both suites use one logical CPU and verify all answers. The raw samples and input digests are in bench/cli-results.json and bench/results.json.
+The first four rows include process startup, pipes, computation, output and exit. We shuffled the jobs, ran two warmup rounds and timed 15 rounds. The last two rows measure just the scan of an 8 MiB input. Each of ten processes warmed up five times and supplied nine timed samples. Both suites use one logical CPU and verify all answers. The raw samples and input digests are in bench/cli-results.json and bench/results.json.
 
 ### Running the suite
 
 ~~~sh
 tavi bench
+tavi bench --with-runtimes
 ~~~
+
+The first command uses runtimes on PATH. The second downloads and verifies pinned Bun and Deno binaries on Linux x64, caches them and uses them only for the benchmark. Run `tavi bench js` for the separate JavaScript and TypeScript startup comparison, `tavi bench http` for loopback HTTP or `tavi bench loop` for peak memory.
 
 From a source checkout, preserve the raw samples and evaluate the performance target with these commands.
 
@@ -469,7 +472,7 @@ python3 bench/report.py
 python3 bench/gate.py
 ~~~
 
-The Linux harness uses GCC, Node and Python. Install g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for all ten implementations. Results go to out/. The gate checks all six tasks for 1.59× throughput against C and tuned C and a lead over Rust, Go, C++ and .NET. It judges each target by its interval. It exits 1 for a miss, 2 for missing data and 3 when an interval spans its target.
+The Linux harness uses GCC, Node and Python. Install Bun, Deno, g++, rustc, Go, a Java 21 JDK and the .NET 10 SDK for all 12 implementations. Results go to out/. The gate checks all six tasks for 1.59× throughput against C and tuned C and a lead over Rust, Go, C++, .NET, Node.js, Bun and Deno. It judges each target by its interval. It exits 1 for a miss, 2 for missing data and 3 when an interval spans its target.
 
 The report prints each workload with its median, fastest sample, spread and a 95% bootstrap interval on the ratio. A ratio whose interval spans 1 is a tie. Scan samples from one process are resampled together. Run python3 bench/report.py bench to read the published snapshot the same way. Set TAVI_BENCH_ROUNDS to change the 10 scan rounds or 15 CLI rounds. Each run records the load average. A sample killed by a signal is retried and listed. Wrong output always stops the run.
 
@@ -477,7 +480,7 @@ The loop suite measures the work before a program runs, which a person or an age
 
 The module suite measures every bundled module through its own example. It reads the list, inputs and expected numbers from src/modules.mjs, so a new module needs no changes. It checks each native result, then records check, build and run time, example size, executable size and WebAssembly size. The examples read a few bytes, so run time is mostly process startup. An empty C program gives that floor. Results go to out/module-results.json.
 
-The HTTP suite compares tavi -m http-server with Fastify, nginx and Caddy for a small file, a 1 MiB file and a missing file. Each server uses one worker on loopback with request logs off. The suite installs Fastify into out/http with npm and skips any server that is not installed. Its load client is one Node process on the same machine, so compare ratios, not absolute numbers. Results go to out/http-results.json.
+The HTTP suite compares tavi -m http-server with a shared node:http server running on Node.js, Bun and Deno, plus optional Fastify, nginx and Caddy for a small file, a 1 MiB file and a missing file. Each server uses one worker on loopback with request logs off. By default the suite installs Fastify into out/http with npm (set TAVI_OFFLINE=1 to skip it) and skips any server that is not installed. Its load client is one Node process on the same machine, so compare ratios, not absolute numbers. Results go to out/http-results.json.
 
 ### What is optimized
 

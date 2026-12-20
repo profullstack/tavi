@@ -480,15 +480,20 @@ tavi -m http-server 0 -d out/web --x402-preview</pre>
 <section id="benchmarks" data-group="Reference">
 <h2>Benchmarks</h2>
 <p><!--score--> These six workloads measure text and byte processing on one Linux x86-64 machine. They do not establish general app performance.</p>
+<p>The tables show median milliseconds. Lower is faster. Rank covers all 12 implementations. Node.js, Bun and Deno run identical JavaScript with the same input and output checks. Tavi runs a compiled native program.</p>
 <!--benchmarks-->
+<h3 id="http-bench">HTTP throughput</h3>
+<p>Median requests per second on loopback. Higher is better. The Tavi file server runs on Node.js. The three runtime columns use the same minimal <code>node:http</code> handler on each runtime. It only recognizes the two test files and returns 404 for everything else. Tavi handles general paths and additional checks. This compares server implementations and excludes native Tavi compilation.</p>
+<!--http-bench-->
+<p>One client opened 32 keep-alive connections on the server machine, checked status codes and checked the lengths of successful responses. Each case ran for one second to warm up, then five two-second rounds in shuffled order. The client can limit throughput. <a href="/http-results.json">Download HTTP samples and latency percentiles</a>.</p>
 <p>Open a benchmark card in the <a href="/lib">module directory</a> for check, build and launch times and binary sizes. Run <code>python3 bench/modules/run.py</code> from a clone to repeat those tests. The small examples mostly measure startup.</p>
-<p>Values below are median milliseconds. Lower is faster. Rankings also include Java, Node.js and Python. <a href="/#bench">Compare all ten implementations</a> or inspect the raw <a href="/cli-results.json">CLI samples</a> and <a href="/results.json">scan samples</a>.</p>
+<p><a href="/?compare=js#bench">Compare Node.js, Bun and Deno</a>, <a href="/#bench">see all 12 implementations</a> or inspect the raw <a href="/cli-results.json">CLI samples</a> and <a href="/results.json">scan samples</a>.</p>
 <pre data-label="Run the tests and all six benchmarks">tavi test &amp;&amp; tavi bench</pre>
-<p>Run <code>tavi bench cli</code> for fresh-process timings or <code>tavi bench scans</code> for in-memory scans. The full suite requires Linux, GCC, G++, Python 3, Node.js, Rust, Go, a Java 21 JDK and the .NET 10 SDK. Missing optional toolchains can leave results unmeasured.</p>
+<p>Run <code>tavi bench cli</code> for fresh-process timings or <code>tavi bench scans</code> for in-memory scans. The full suite requires Linux, GCC, G++, Python 3, Node.js, Bun, Deno, Rust, Go, a Java 21 JDK and the .NET 10 SDK. The runner reports unavailable JS runtimes. On Linux x64, <code>tavi bench --with-runtimes</code> downloads verified copies of Bun and Deno into the local cache. It leaves system installations alone. Run <code>tavi bench js</code> for the separate JS and TypeScript comparison. Use <code>tavi bench http</code> for loopback HTTP throughput or <code>tavi bench loop</code> for peak memory and build measurements.</p>
 <h3 id="method">How to read the numbers</h3>
-<p>All jobs run on one logical CPU with checked outputs. The first four tests include startup, pipes, computation and exit. Each uses 2 warmups and 15 timed rounds in shuffled order. The last two measure scans of an 8 MiB buffer, with 5 warmups and 9 timed scans per process across 3 processes.</p>
+<p>All jobs run on one logical CPU with checked outputs. The first four tests include startup, pipes, computation and exit. Each uses 2 warmups and 15 timed rounds in shuffled order. The last two measure scans of an 8 MiB buffer, with 5 warmups and 9 timed scans per process across 10 processes.</p>
 <p>On compatible CPUs, Tavi combines up to eight counters in one AVX-512 pass. Eligible native Linux x86-64 filters stream input in 64 KiB chunks and use a small static runtime. The C and C++ commands use the reference buffered reader and standard startup. Tuned C calls optimized counters in separate passes. These choices affect the CLI rankings. Small differences can be noise.</p>
-<p>To save the raw results under <code>out/</code>, run these scripts in a <a href="#source">source checkout</a>. The gate checks all six workloads. Exit 1 means a performance target was missed. Exit 2 means a required result is unavailable.</p>
+<p>To save the raw results under <code>out/</code>, run these scripts in a <a href="#source">source checkout</a>. The gate checks all six workloads. Exit 1 means a performance target was missed. Exit 2 means a required result is unavailable. Exit 3 means the confidence interval crosses a target.</p>
 <pre data-label="Reproduce and evaluate">python3 bench/run.py
 python3 bench/cli/run.py
 python3 bench/gate.py</pre>

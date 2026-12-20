@@ -1,10 +1,10 @@
-"""Compare tavi -m http-server with Fastify, nginx and Caddy on static files.
+"""Compare tavi -m http-server with Node.js, Bun, Deno, Fastify, nginx and Caddy on static files.
 
     python3 bench/http/run.py       writes out/http-results.json
 
 Every server serves the same folder on loopback with request logs off and one
 worker: nginx runs one worker process and Caddy runs with GOMAXPROCS=1, to match
-the single thread of the two Node servers. A server that is not installed is
+the single thread of the JS servers. A server that is not installed is
 skipped. Fastify is installed into out/http with npm. The load client is
 bench/http/load.mjs, one Node process on the same machine, so very fast servers
 can be limited by the client. Compare ratios, not absolute numbers.
@@ -13,6 +13,7 @@ from pathlib import Path as P
 import json, os, platform, random, shutil, socket, statistics, subprocess as sp, sys, time
 os.chdir(P(__file__).resolve().parents[2])
 sys.path.insert(0, 'bench')
+from runtimes import javascript
 from stats import summary, ratio, describe
 out = P('out/http').resolve(); shutil.rmtree(out, ignore_errors=True); root = out / 'site'; root.mkdir(parents=True)
 rounds = int(os.environ.get('TAVI_BENCH_ROUNDS', '5'))
@@ -32,13 +33,17 @@ def free_port():
 versions = {'node': probe('node', '--version'), 'tavi': probe('./tavi', '--version')}
 servers = {'Tavi': lambda port: ['./tavi', '-m', 'http-server', str(port), '-d', str(root), '--quiet']}
 skipped = {}
-install = sp.run(['npm', 'install', '--prefix', str(out), '--no-audit', '--no-fund', '--silent', 'fastify', '@fastify/static'], capture_output=True, text=True) if shutil.which('npm') else None
+for name, command in javascript(versions,'bench/http/runtime.mjs',access=root,network=True).items():
+    servers[name] = lambda port, cmd=command: [*cmd,str(port),str(root)]
+for name in ('Bun','Deno'):
+    if name not in servers: skipped[name]='runtime unavailable'
+install = sp.run(['npm', 'install', '--prefix', str(out), '--no-audit', '--no-fund', '--silent', 'fastify', '@fastify/static'], capture_output=True, text=True) if os.environ.get('TAVI_OFFLINE')!='1' and shutil.which('npm') else None
 if install and not install.returncode:
     shutil.copy('bench/http/fastify.mjs', out)
     for name in ('fastify', '@fastify/static'):
         versions[name] = json.loads((out / 'node_modules' / name / 'package.json').read_text())['version']
     servers['Fastify'] = lambda port: ['node', str(out / 'fastify.mjs'), str(port), str(root)]
-else: skipped['Fastify'] = 'npm install failed' if install else 'npm not found'
+else: skipped['Fastify'] = 'offline' if os.environ.get('TAVI_OFFLINE')=='1' else 'npm install failed' if install else 'npm not found'
 nginx = shutil.which('nginx') or next((p for p in ('/usr/sbin/nginx', '/usr/local/sbin/nginx') if os.path.exists(p)), None)
 if nginx:
     versions['nginx'] = sp.run([nginx, '-v'], capture_output=True, text=True).stderr.strip()

@@ -32,14 +32,14 @@ h1{letter-spacing:-.075em}.hero{padding:74px 0 52px}
 #book select{display:block;flex:1 0 100%;width:100%;min-width:0;padding:12px;border-radius:8px;color:#14261f;font:16px system-ui;border:1px solid #bfcebd;background:#fafdf7}
 #book form #format{margin-bottom:6px}
 
-.choices{display:flex;gap:22px;flex-wrap:wrap;margin:24px 0}.choices b{display:block;font-size:13px;margin-bottom:7px}
+.choices{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0}#runtime-versions{font-size:14px;color:#465a4a}.choices .tabs[role=group] button{white-space:normal}.choices b{display:block;font-size:13px;margin-bottom:7px}
 .choices .tabs{width:auto;max-width:100%;margin:0;flex-wrap:wrap;justify-content:start}
 .choices button{font-size:14px}.choices>div{max-width:100%}
 .device{background:#eef3e4;border-radius:14px;padding:18px 24px;margin:24px 0}.device output{margin-top:12px}
 .entry .track i{display:block;height:100%;background:#4a7158;border-radius:8px}.entry.tavi .track i{background:#14261f}
 #summary{max-width:90ch}#legend{font-size:14px}
 @media(max-width:840px){header nav a:nth-child(3){display:block}header nav{flex-wrap:wrap}.choices button{padding:9px 10px}.choices .tabs{gap:4px}.choices{gap:12px}.metric b{font-size:clamp(22px,6vw,32px)}}
-@media(max-width:470px){header{align-items:flex-start}header nav{justify-content:flex-start}header nav a{font-size:13px}.choices>div:first-child .tabs{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:470px){header{align-items:flex-start}header nav{justify-content:flex-start}header nav a{font-size:13px}.choices>div:first-child .tabs:not([role=group]){display:grid;grid-template-columns:1fr 1fr}}
 
 @media(max-width:840px){header nav a[href="#book"]{display:block}header nav{gap:9px}header{justify-content:flex-start;gap:12px}}
 

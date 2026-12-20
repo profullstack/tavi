@@ -12,7 +12,7 @@ export function tool(name){
   const [version,hash]=lock[name]
   const dest=join(cache,name+'-'+version+'-'+createHash('sha256').update(hash).digest('hex').slice(0,12))
   if(existsSync(dest))return dest
-  if(process.env.TAVI_OFFLINE==='1')throw Error('Offline cache missing '+name+'. Run tavi setup js while connected.')
+  if(process.env.TAVI_OFFLINE==='1')throw Error('Offline cache missing '+name+'. Run '+(name.startsWith('@deno/')||name.startsWith('@oven/')?'tavi bench --with-runtimes':'tavi setup js')+' while connected.')
   mkdirSync(dirname(dest),{recursive:true,mode:0o700})
   const tmp=mkdtempSync(join(dirname(dest),'.fetch-'))
   try{

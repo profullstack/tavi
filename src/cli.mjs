@@ -117,7 +117,11 @@ async function main(){
   }
   if(command==='test'||command==='bench'){
     const {checkRelease}=await import('../scripts/check-release.mjs')
-    return checkRelease(root,command,file)
+    const options=[file,...args].filter(Boolean)
+    const pinned=command==='bench'&&options.includes('--with-runtimes')
+    const modes=options.filter(arg=>arg!=='--with-runtimes')
+    if(modes.length>1)throw Error('Choose one benchmark suite')
+    return checkRelease(root,command,modes[0],pinned)
   }
   if(['search','info','install','add','remove','uninstall','list'].includes(command))return packages(command,process.argv.slice(3))
   if(command==='deploy'&&(!file||file.startsWith('-'))){
@@ -141,7 +145,7 @@ async function main(){
     console.log('       tavi -m hqtui [FILE.tavi] [--input TEXT] | tavi build FILE.tavi --hqtui')
     console.log('       tavi new app|form|charts|ios|android|desktop|pwa|extension|watch|cli|mcp|c0mpute [DIRECTORY] | tavi sync [DIRECTORY]')
     console.log('       tavi mcp [FILE.tavi [--list | --call NAME --input TEXT]]')
-    console.log('       tavi upgrade | demo | test | bench [all|scans|cli|charts|js] | --version')
+    console.log('       tavi upgrade | demo | test | bench [all|scans|cli|charts|js|http|loop] [--with-runtimes] | --version')
     process.exitCode=command==='--help'?0:1
     return
   }

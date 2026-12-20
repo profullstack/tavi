@@ -1,5 +1,6 @@
 """Build once, time only the scan, validate every sample. Run from repository root."""
 from pathlib import Path
+from runtimes import javascript
 import os, subprocess as sp, statistics, random, hashlib, json, platform, shutil
 os.chdir(Path(__file__).resolve().parents[1])
 D=Path('out/bench')
@@ -16,9 +17,9 @@ def run(*args,tries=1):
 def version(*args):
     try:return run(*args).splitlines()[0]
     except Exception:return None
-versions={k:v for k,v in ((k,version(k,flag)) for k,flag in [('gcc','--version'),('g++','--version'),('node','--version'),('python3','--version'),('java','-version'),('rustc','--version'),('go','version'),('dotnet','--version')]) if v}
+versions={k:v for k,v in ((k,version(k,flag)) for k,flag in [('gcc','--version'),('g++','--version'),('python3','--version'),('java','-version'),('rustc','--version'),('go','version'),('dotnet','--version')]) if v}
 if 'go' in versions and not versions['go'].startswith('go version'): del versions['go']
-print(versions,flush=True)
+
 flags=['-O3','-march=native','-ffp-contract=off']
 programs={}
 if 'rustc' in versions:
@@ -33,7 +34,8 @@ if 'dotnet' in versions and int(versions['dotnet'].split('.')[0])>=10:
     run('dotnet','build',D/'Comparison.csproj','-c','Release','-o',D/'net')
     programs['.NET']=['dotnet',D/'net/Comparison.dll']
 if 'java' in versions: programs['Java']=['java','bench/Run.java']
-programs['Node.js']=['node','bench/run.mjs']
+programs.update(javascript(versions,'bench/run.mjs',access=D/'input'))
+print(versions,flush=True)
 programs['Python']=['python3','bench/py.py']
 tasks=[]
 for kind in ('count','words'):
@@ -57,7 +59,7 @@ cpu=next((l.split(':',1)[-1].strip() for l in open('/proc/cpuinfo') if l.startsw
 if hasattr(os,'sched_getaffinity'):
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
 rounds=int(os.environ.get('TAVI_BENCH_ROUNDS','10'))
-result=dict(rounds=rounds,per_round=9,cpus=os.cpu_count(),load=[os.getloadavg()[0]],retries=retries,cpu=cpu,platform=platform.system()+' '+platform.machine(),versions=versions,flags=flags,bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),expected=refs,samples={k:{} for k in refs})
+result=dict(rounds=rounds,warmups=5,per_round=9,cpus=os.cpu_count(),load=[os.getloadavg()[0]],retries=retries,cpu=cpu,platform=platform.system()+' '+platform.machine(),versions=versions,flags=flags,bytes=len(data),sha256=hashlib.sha256(data).hexdigest(),expected=refs,samples={k:{} for k in refs})
 for round_id in range(rounds):
     rng.shuffle(tasks)
     for kind,k,cmd in tasks:

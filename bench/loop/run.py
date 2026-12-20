@@ -14,6 +14,7 @@ from time import perf_counter_ns
 import json, os, platform, random, re, shutil, statistics, subprocess as sp, sys
 os.chdir(P(__file__).resolve().parents[2])
 sys.path.insert(0, 'bench')
+from runtimes import javascript
 from stats import summary, ratio, describe
 src = P('bench/cli'); out = P('out/loop'); shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True)
 os.environ.update(DOTNET_CLI_TELEMETRY_OPTOUT='1', DOTNET_NOLOGO='1')
@@ -37,13 +38,15 @@ def timed(cmd, check=True, **kw):
     if check and r.returncode: raise RuntimeError(' '.join(map(str, cmd)) + '\n' + r.stderr.decode(errors='replace'))
     return ns, r
 
-versions = {k: v for k in ('gcc', 'g++', 'rustc', 'go', 'node', 'python3', 'javac') if (v := probe(k))}
+versions = {k: v for k in ('gcc', 'g++', 'rustc', 'go', 'python3', 'javac') if (v := probe(k))}
+if 'go' in versions and not versions['go'].startswith('go version'): del versions['go']
+runtime_cmds = javascript(versions,src/'cli.mjs')
 flags = ['-O3', '-march=native', '-ffp-contract=off']
 c = ['-DTAVI_INPUT=1', '-DCASE=0', '-Isrc', 'src/main.c', src / 'cli.c']
 have = lambda k: k in versions
 
 # 1. Source size. The same three commands in every language.
-files = {'Tavi': [src / 'summary.tavi', src / 'binary.tavi', src / 'logs.tavi'], 'Python': [src / 'cli.py'], 'Node.js': [src / 'cli.mjs'],
+files = {'Tavi': [src / 'summary.tavi', src / 'binary.tavi', src / 'logs.tavi'], 'Python': [src / 'cli.py'], 'Node.js, Bun and Deno': [src / 'cli.mjs'],
          'Go': [src / 'cli.go'], 'Rust': [src / 'cli.rs'], 'Java': [src / 'Main.java'], '.NET': [src / 'Program.cs'],
          'C, C++ and tuned C': [src / 'cli.c', P('src/main.c')]}
 token = re.compile(r'''"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[A-Za-z_]\w*|\d+(?:\.\d+)?|\S''')
@@ -98,7 +101,7 @@ data = (text * (8 * 1024 ** 2 // len(text) + 1))[:8 * 1024 ** 2]
 expected = [len(data.split()), len(data.decode()), data.count(b'\n'), len(data)]
 runs = {k: [p] for k, p in binaries.items()}
 if have('javac'): runs['Java'] = ['java', '-cp', out / 'java', 'Main']
-if have('node'): runs['Node.js'] = ['node', src / 'cli.mjs']
+runs.update(runtime_cmds)
 runs['Python'] = ['python3', src / 'cli.py']
 def peak(cmd):
     # bench/loop/peak.c explains why the harness cannot read this itself.

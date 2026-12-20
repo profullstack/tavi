@@ -1,5 +1,8 @@
 """Fresh process per sample, real stdin/stdout pipes, deterministic fixtures."""
 from pathlib import Path as P
+import sys
+sys.path.insert(0,str(P(__file__).resolve().parents[1]))
+from runtimes import javascript
 from time import perf_counter_ns
 from statistics import median
 import hashlib,json,os,platform,random,shutil,subprocess as sp
@@ -13,13 +16,15 @@ def probe(k):
     try:return sp.check_output([k,'version' if k=='go' else '--version'],text=True,stderr=sp.STDOUT).splitlines()[0]
     except (OSError,sp.CalledProcessError):return None
 flags=['-O3','-march=native','-ffp-contract=off']
-versions={k:v for k in ('rustc','go','node','dotnet','gcc','g++','java','python3') if (v:=probe(k))}
-tools={'Python':['python3',src/'cli.py'],'Node.js':['node',src/'cli.mjs']}
+versions={k:v for k in ('rustc','go','dotnet','gcc','g++','java','python3') if (v:=probe(k))}
+if 'go' in versions and not versions['go'].startswith('go version'):del versions['go']
+tools={'Python':['python3',src/'cli.py'],**javascript(versions,src/'cli.mjs')}
+print(versions,flush=True)
 if 'go' in versions:
     run('go','build','-o',out/'go',src/'cli.go');tools['Go']=[out/'go']
 if 'rustc' in versions:
     run('rustc','-C','opt-level=3','-C','target-cpu=native',src/'cli.rs','-o',out/'rs');tools['Rust']=[out/'rs']
-if 'dotnet' in versions:
+if 'dotnet' in versions and int(versions['dotnet'].split('.')[0])>=10:
     shutil.copy('bench/Comparison.csproj',out)
     shutil.copy(src/'Program.cs',out)
     run('dotnet','build',out/'Comparison.csproj','-c','Release','-o',out/'net')

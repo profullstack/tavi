@@ -1,4 +1,8 @@
 {
+  "@deno/linux-x64-glibc": [
+    "2.6.3",
+    "pL+HFzKRMf1IOubB2Ikd/MY2xFQ+/UEh6BSgzf3zQGuIo0mkzAfs6V0pMi3KU6bNHsdqoKLto9S2gZoY2JfjVg=="
+  ],
   "@esbuild/darwin-arm64": [
     "0.25.12",
     "N3zl+lxHCifgIlcMUP5016ESkeQjLj/959RxxNYIthIg+CQHInujFuXeWbWMgnTo4cp5XVHqFPmpyu9J65C1Yg=="
@@ -26,6 +30,10 @@
   "@esbuild/win32-x64": [
     "0.25.12",
     "alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="
+  ],
+  "@oven/bun-linux-x64": [
+    "1.3.5",
+    "n7zhKTSDZS0yOYg5Rq8easZu5Y/o47sv0c7yGr2ciFdcie9uYV55fZ7QMqhWMGK33ezCSikh5EDkUMCIvfWpjA=="
   ],
   "@types/node": [
     "24.10.1",

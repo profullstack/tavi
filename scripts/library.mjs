@@ -11,6 +11,7 @@ for(const [file,out] of [['docs/index.html','docs.html'],['lib/index.html','inde
     .replaceAll('href="/docs"','href="./docs.html"')
     .replaceAll('href="/lib#','href="./index.html#').replaceAll('href="/playground?','href="./playground.html?')
     .replaceAll('href="/#','href="https://tavi.pit.world/#').replaceAll('href="/examples/','href="https://tavi.pit.world/examples/')
+    .replaceAll('href="/http-results.json"','href="https://tavi.pit.world/http-results.json"').replaceAll('href="/?compare=js#bench"','href="https://tavi.pit.world/?compare=js#bench"')
     .replaceAll('href="/results.json"','href="https://tavi.pit.world/results.json"').replaceAll('href="/cli-results.json"','href="https://tavi.pit.world/cli-results.json"')
     .replaceAll('href="/lib"','href="./"').replaceAll('href="/playground"','href="./playground.html"')
     .replaceAll("'/charts/","'./charts/").replaceAll("'/starters/","'./starters/").replaceAll("'/docs#","'./docs.html#").replaceAll("'/examples/","'./examples/")

@@ -29,11 +29,30 @@ const rows=Object.entries(titles).map(([key,name])=>{
   if(rank===1)fastest++
   if(times.C/times.Tavi>=1.59)plain++
   if(times['Tuned C']/times.Tavi>=1.59)tuned++
-  const cells=['Tavi','C','Tuned C','C++','Rust','Go','.NET'].map(lang=>'<td>'+(times[lang]/1e6).toFixed(4)+'</td>')
-  return '<tr><th scope="row">'+name+'</th><td>'+rank+' / '+Object.keys(times).length+'</td>'+cells.join('')+'</tr>'
+  return {name,times,rank:rank+' / '+Object.keys(times).length}
 })
 const score='Tavi ranked first by median time in <strong>'+fastest+' of '+rows.length+'</strong> tests. It reached the 1.59× speed target against ordinary C in '+plain+' and against tuned C in '+tuned+'.'
-const table='<div class="scroll" tabindex="0" role="region" aria-label="Benchmark table, scroll for more columns"><table><caption>'+escape(scans.cpu)+' · '+escape(scans.platform)+'</caption><thead><tr>'+['Workload','Rank','Tavi','C','Tuned C','C++','Rust','Go','.NET'].map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'
+function comparison(caption,languages){
+  const body=rows.map(({name,times,rank})=>{
+    const cells=languages.map(lang=>{
+      assert.ok(times[lang]>0,'Missing '+lang+' measurement for '+name)
+      return '<td>'+(times[lang]/1e6).toFixed(4)+'</td>'
+    })
+    return '<tr><th scope="row">'+name+'</th><td>'+rank+'</td>'+cells.join('')+'</tr>'
+  })
+  const heads=['Workload','Rank',...languages].map(k=>'<th scope="col">'+k+'</th>').join('')
+  return '<div class="scroll" tabindex="0" role="region" aria-label="'+escape(caption)+'"><table><caption>'+escape(caption)+'</caption><thead><tr>'+heads+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div>'
+}
+const versions=scans.versions
+const table=comparison('Native Tavi and JavaScript · Node.js '+versions.node+' · Bun '+versions.bun+' · '+versions.deno,['Tavi','Node.js','Bun','Deno'])+
+  comparison(scans.cpu+' · '+scans.platform,['Tavi','C','Tuned C','C++','Rust','Go','.NET','Java','Python'])
+const http=json('bench/http-results.json')
+const servers=['Tavi','Node.js','Bun','Deno']
+const httpRows=Object.entries(http.cases).map(([label,{samples}])=>{
+  const cells=servers.map(name=>'<td>'+Math.round(median(samples[name])).toLocaleString('en-US')+'</td>')
+  return '<tr><th scope="row">'+escape(label)+'</th>'+cells.join('')+'</tr>'
+})
+const httpTable='<div class="scroll" tabindex="0" role="region" aria-label="HTTP requests per second"><table><caption>Requests per second · '+escape(http.cpu)+'</caption><thead><tr><th scope="col">Request</th>'+servers.map(name=>'<th scope="col">'+name+'</th>').join('')+'</tr></thead><tbody>'+httpRows.join('')+'</tbody></table></div>'
 const starterList=Object.entries(kits).map(([key,name])=>{
   const folder={cli:'my-cli',mcp:'my-tools',c0mpute:'fleet'}[key]||'my-'+key
   return '<div><b>'+name+'</b><code>tavi new '+key+' '+folder+'</code><a download href="/starters/'+key+'.zip" aria-label="Download '+name+' ZIP">ZIP ↓</a></div>'
@@ -55,7 +74,7 @@ let html=read('docs/index.html')
   .replaceAll('{{count}}',modules.length)
   .replace('<!--kits-->','<div class="kits">'+starterList.join('')+'</div>')
   .replace('<!--modules-->','<div class="packages">'+packages.join('')+'</div>')
-  .replace('<!--score-->',score).replace('<!--benchmarks-->',table)
+  .replace('<!--score-->',score).replace('<!--benchmarks-->',table).replace('<!--http-bench-->',httpTable)
   .replace(/<!--example:([\w-]+)-->/g,(_,key)=>'<pre data-label="'+names[key]+'">'+escape((key==='chart-input'?modulesByName.get('charts').live:modulesByName.get(key).example).trim())+'</pre>')
 const links=[]
 for(const [,id,group,title] of html.matchAll(/<section id="([^"]+)"(?: data-group="([^"]+)")?>\s*<h2>([^<]+)<\/h2>/g)){

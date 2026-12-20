@@ -53,27 +53,37 @@ const descriptions={
   count:'Count line feeds in an 8 MiB ASCII buffer.',
   words:'Count whitespace-delimited words in an 8 MiB ASCII buffer.'
 }
+const runtimeNames=['Node.js','Bun','Deno']
+let current='unicode'
+let focused=new URLSearchParams(location.search).get('compare')==='js'
 function show(task){
+  current=task
+  $('#all-runtimes').setAttribute('aria-pressed',String(!focused))
+  $('#js-runtimes').setAttribute('aria-pressed',String(focused))
   const full=Object.hasOwn(cli.cases,task)
   const data=full?cli:scans
   const samples=full?cli.cases[task].samples:scans.samples[task]
   const times={}
   for(const [name,list] of Object.entries(samples)){
+    if(focused&&name!=='Tavi'&&!runtimeNames.includes(name))continue
     const a=[...list].sort((a,b)=>a-b)
-    times[name]=a[Math.floor(a.length/2)]
+    const mid=Math.floor(a.length/2)
+    times[name]=(a[mid]+a[a.length-1-mid])/2
   }
   const ratio=k=>times[k]/times.Tavi
   const value=k=>full?times[k]/1e6:scans.bytes/times[k]
   const format=k=>ratio(k).toFixed(2)+'×'
   const rank=1+Object.values(times).filter(t=>t<times.Tavi).length
-  $('#summary').textContent=descriptions[task]+' Tavi ranked '+rank+' of '+Object.keys(times).length+' and reached '+format('C')+' the speed of C and '+format('Tuned C')+' the speed of tuned C.'
+  $('#summary').textContent=descriptions[task]+' Tavi ranked '+rank+' of '+Object.keys(times).length+(focused?' in this view.':' and reached '+format('C')+' the speed of C and '+format('Tuned C')+' the speed of tuned C.')
+  const versions=data.versions
+  $('#runtime-versions').textContent='Same JavaScript source on Node.js '+versions.node+', Bun '+versions.bun+' and Deno '+versions.deno.split(' ')[1]+'.'
   $('#legend').textContent=(full?'Lower times are better.':'Higher throughput is better.')+' The bar shows relative speed. A Tavi ratio above 1 means Tavi ran faster. Ratios use unrounded medians.'
   $('#method').textContent=data.cpu+' · '+data.platform+'. One logical CPU. '+(full?
     'Each sample includes launching a fresh process, stdin, computation, stdout and exit. We ran two warmup rounds and 15 measured rounds in shuffled order, checking every output. Startup includes runtime and JIT overhead for managed languages. Compilation was separate. Tavi uses a small static Linux runtime, a 64 KiB input buffer and fused AVX-512 counters. C and C++ use the reference buffered reader and system runtime. Tuned C uses optimized counters in separate passes. This compares complete tools, including their linking and input strategies. Rust validates UTF-8 for text.':
-    'Each result uses 27 scans across three processes after five warmups each. This test excludes I/O, process launch and compilation. Tuned C uses vector instructions and population counts. Python allocates a list when splitting words.')+' C, C++ and Tavi use GCC with -O3 -march=native. Rust uses opt-level=3 with the native CPU target.'
+    'Each result uses '+scans.rounds*scans.per_round+' scans across '+scans.rounds+' processes after '+scans.warmups+' warmups each. This test excludes I/O, process launch and compilation. Tuned C uses vector instructions and population counts. Python allocates a list when splitting words.')+' C, C++ and Tavi use GCC with -O3 -march=native. Rust uses opt-level=3 with the native CPU target.'
   for(const t of Object.keys(descriptions))$('#'+t).setAttribute('aria-pressed',String(t===task))
   const table=$('#table')
-  table.innerHTML='<div class="entry head"><span>Language</span><span>Speed</span><span>'+(full?'Time (ms)':'GB/s')+'</span><span>Tavi ratio</span></div>'
+  table.innerHTML='<div class="entry head"><span>Runtime</span><span>Speed</span><span>'+(full?'Time (ms)':'GB/s')+'</span><span>Tavi ratio</span></div>'
   const best=Math.min(...Object.values(times))
   for(const k of Object.keys(times).sort((a,b)=>times[a]-times[b])){
     const row=document.createElement('div')
@@ -93,4 +103,15 @@ function show(task){
   }
 }
 for(const task of Object.keys(descriptions))$('#'+task).onclick=()=>show(task)
-show('unicode')
+function focusRuntimes(enabled){
+  focused=enabled
+  const url=new URL(location.href)
+  if(enabled)url.searchParams.set('compare','js')
+  else url.searchParams.delete('compare')
+  url.hash='bench'
+  history.replaceState(history.state,'',url)
+  show(current)
+}
+$('#all-runtimes').onclick=()=>focusRuntimes(false)
+$('#js-runtimes').onclick=()=>focusRuntimes(true)
+show(current)
