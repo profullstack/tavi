@@ -22,7 +22,15 @@ async function start(){
   // Load scripts in the current process. Node handles erasure and module
   // resolution. Only TS constructs requiring code generation need a transform.
   registerHooks({load(url,context,next){
-    const loaded=next(url,context)
+    let loaded
+    try{loaded=next(url,context)}
+    catch(error){
+      // For .ts outside a package, ESM format detection itself can attempt
+      // erasure before it returns the source (for example enum + await).
+      if(error.code!=='ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'||!url.startsWith('file:')||!new URL(url).pathname.endsWith('.ts'))throw error
+      const text=readFileSync(new URL(url),'utf8')
+      return {shortCircuit:true,format:'module',source:stripTypeScriptTypes(text,{mode:'transform',sourceUrl:url})}
+    }
     if(!loaded.format?.endsWith('typescript')||loaded.source==null)return loaded
     const code=typeof loaded.source==='string'?loaded.source:Buffer.from(loaded.source).toString()
     if(!/\b(enum|namespace|module|private|protected|public|readonly|import\s+\w+\s*=|export\s*=)\b/.test(code))return loaded
