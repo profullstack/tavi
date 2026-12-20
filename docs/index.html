@@ -30,12 +30,12 @@
 <div class="eyebrow"><span></span> Language preview &nbsp; / &nbsp; v{{version}}</div>
 <h1>Tavi docs</h1>
 <p>Start with a small program. Run it in a terminal, compile a standalone binary, or share a screen across five platforms.</p>
-<div class="shortcuts"><a href="#first-program">Try an example <span>↗</span></a><a href="#starters">Get a starter kit</a><a href="#troubleshooting">Fix a problem</a></div>
+<div class="shortcuts"><a href="#javascript">JavaScript and TypeScript</a><a href="#first-program">Try Tavi</a><a href="#starters">Get a starter kit</a><a href="#troubleshooting">Fix a problem</a></div>
 </div>
 
 <section id="install" data-group="Get started">
 <h2>Install Tavi</h2>
-<p>On Linux or macOS, use Node.js 22.18 or newer, curl and tar. A C11 compiler such as GCC or Clang is required for native builds and <code>tavi run</code>. The <a href="/playground">browser playground</a> works without installation.</p>
+<p>On Linux or macOS, use Node.js 22.18 or newer, curl and tar. A C11 compiler such as GCC or Clang is required for native device builds and running .tavi files. Ordinary JS and TS scripts use Node directly. The <a href="/playground">browser playground</a> works without installation.</p>
 <pre data-label="Terminal">curl -fsSL https://tavi.pit.world/install.sh | sh</pre>
 <p>The installer verifies the archive and puts the command in <code>~/.local/bin</code>. Check your installation with the built-in demo.</p>
 <pre data-label="Terminal">export PATH="$HOME/.local/bin:$PATH"
@@ -58,6 +58,39 @@ tavi run hello.tavi</pre>
 <p>The program reports 2 words, 10 characters and 10 bytes. <code>readText()</code> reads one line in a terminal. A pipe supplies all input, including any trailing newline. A <code>const</code> binding reads the value silently. Use <code>print</code> to display it.</p>
 <pre data-label="Supply input without a prompt">tavi run hello.tavi --input "Hello Tavi"
 printf 'Hello Tavi' | tavi run hello.tavi</pre>
+</section>
+
+<section id="javascript">
+<h2>JavaScript and TypeScript</h2>
+<p>Run an existing script directly. No package manager or configuration step is required. Tavi uses your installed Node runtime for general code, including Node built-ins, CommonJS, ES modules, promises and local imports. Install any third-party packages your script imports. Use explicit extensions on relative imports.</p>
+<pre data-label="Terminal">echo 'console.log("Hello", process.argv[2])' &gt; hello.js
+tavi hello.js Tavi
+echo 'const answer: number = await Promise.resolve(42); console.log(answer)' &gt; answer.mts
+tavi run answer.mts
+tavi check answer.mts
+tavi build answer.mts
+./out/app</pre>
+<p>Use <code>.js</code>, <code>.mjs</code>, <code>.cjs</code>, <code>.ts</code>, <code>.mts</code> or <code>.cts</code>. Use <code>.mts</code> for top-level await in a CommonJS project. Arguments after the filename go to your script. Run trusted code only. Scripts have the same permissions as your shell.</p>
+<h3>Check and package scripts</h3>
+<p><code>run</code> erases or transforms types. <code>check</code> checks JavaScript syntax or runs strict TypeScript with built-in defaults and Node declarations. Use <code>--syntax-only</code> to skip type checking. Project-specific tsconfig settings, decorators and JSX are outside this runner’s scope.</p>
+<p><code>build</code> bundles dependencies with esbuild and embeds Node in a standalone executable for the current platform. The larger executable runs without a separate Node installation on compatible systems. Dynamic paths, external data and native add-ons may need separate packaging. For browser code, <code>tavi web app.ts</code> creates a PWA under <code>out/web</code> with an empty <code>#app</code> element. Preview it with <code>tavi -m http-server 0 -d out/web</code>. Node-only APIs require a server.</p>
+<p>Type checking and packaging download verified, version-pinned tools from the npm registry on first use via curl and tar. Run <code>tavi setup js</code> to cache everything ahead of time. Set <code>TAVI_OFFLINE=1</code> to refuse tool downloads. No npm command is needed.</p>
+<h3 id="device">A shared device program</h3>
+<p>Static imports from <code>tavi:</code> packages select Tavi’s portable compiler. The example below builds to a small native CLI and the same logic runs as WebAssembly in the browser. Use <a href="/starters/ts.zip">TypeScript</a> or <a href="/starters/js.zip">vanilla JavaScript</a>.</p>
+<!--device-example-->
+<pre data-label="Generate, run and refresh five targets">tavi new ts field-notes
+cd field-notes
+tavi run packages/shared/main.ts -- Hello Tavi
+tavi sync
+tavi -m http-server 0 -d apps/pwa</pre>
+<p>Expect 2 words, 10 characters and 12.5% of the limit. Use <code>tavi new js</code> for the JS version. Run <code>tavi export packages/shared/main.ts</code> for a binary and native projects under <code>out</code>. Build Apple and Android projects using their SDKs.</p>
+<p>Device code uses Tavi semantics. Use named imports, a single awaited input, immutable values, expression functions and Tavi widgets. Strings count Unicode code points. Loops, arbitrary promises, DOM APIs, Node packages and local JS imports belong in ordinary scripts. The compiler rejects unsupported device code.</p>
+<h3>Work with your agent</h3>
+<p><a href="#agents">Connect Claude Code</a> and ask it to add a reading-time metric using <code>readingMinutes(title, 200)</code> from <code>tavi:text</code>. Local MCP tools <code>tavi_run</code> and <code>tavi_check</code> accept <code>language</code> set to <code>js</code> or <code>ts</code> for portable programs. They use the Tavi compiler and WebAssembly. They never execute general scripts. The hosted Playground and hosted MCP accept Tavi source.</p>
+<h3 id="js-bench">Node, Bun and Deno</h3>
+<p>Run <code>tavi bench js</code> to compare fresh processes counting newline bytes, including stdin, stdout and startup. Each result is a median in milliseconds over 15 launches after two warmups. The harness shuffles the order and verifies every output. Smaller is faster.</p>
+<!--js-bench-->
+<p>All script runners use the same loop. The separate device binary uses Tavi’s compiled line counter. It wins this workload. Ordinary Tavi scripts use Node and include launcher overhead. These timings say little about long-running servers or full apps. The source repository includes <code>bench/javascript.mjs</code> and raw samples in <code>bench/js-results.json</code>.</p>
 </section>
 
 <section id="language">
@@ -110,7 +143,7 @@ tavi -m http-server 0 --directory apps/pwa</pre>
 <pre data-label="Inside the monorepo">tavi sync
 tavi run packages/shared/main.tavi -- Hello Tavi</pre>
 <p>Sync preserves your platform shells. It replaces generated kernels, configuration headers, <code>Fields.java</code>, the Wasm module, manifest, service worker and app metadata. Run sync again after changing PWA icons, HTML or JavaScript so offline users get the new cache.</p>
-<h3 id="downloads">All twelve downloads</h3>
+<h3 id="downloads">All fourteen downloads</h3>
 <p>Use <code>tavi new --list</code> to see the starters. Each command needs a fresh destination. <code>tavi install starter app my-app</code> is another way to create the full kit.</p>
 <!--kits-->
 <p><a href="/starters/SHA256SUMS">Verify starter ZIP checksums</a></p>

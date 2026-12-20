@@ -1,6 +1,19 @@
-# Tavi 0.2
+# Tavi 0.3 · An agentic language for Gen X
 
 [Documentation](https://tavi.pit.world/docs) · [Troubleshooting](https://tavi.pit.world/docs#troubleshooting) · [Starter kits](https://tavi.pit.world/docs#starters)
+
+Run vanilla JavaScript and TypeScript with Node 22.18+ or use Tavi device imports for native apps. Connect Claude Code with the [MCP setup](https://tavi.pit.world/docs#agents). See [device limits and measured times](https://tavi.pit.world/docs#javascript).
+
+~~~sh
+tavi run app.js
+tavi check app.ts
+tavi build app.ts
+tavi new ts field-notes
+cd field-notes
+tavi run packages/shared/main.ts -- Hello Tavi
+~~~
+
+General scripts use Node. Their executable embeds Node and a bundled entry. Device entries import from tavi: packages and compile the Tavi subset to C and WebAssembly. Use tavi setup js to prefetch pinned build and type-check tools. Set TAVI_OFFLINE=1 to prevent tool downloads. Use tavi bench js for measured process times. Set TAVI_TEST_JS_BUILD=1 when running node test.mjs to exercise standalone JS packaging too.
 
 Write small, typed programs with familiar JavaScript syntax. Compile to a native executable or an import-free WebAssembly module. This is an experimental language for single-input numeric and text utilities.
 

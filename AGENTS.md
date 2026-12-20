@@ -10,6 +10,10 @@ claude mcp add --transport stdio --scope user tavi -- "$PWD/tavi" mcp
 
 For a single-command setup, use curl -fsSL https://tavi.pit.world/claude.sh | sh. It installs tavi and registers the local server at user scope. Other MCP clients can launch $HOME/.local/bin/tavi with the argument mcp. The ChatGPT plugin uses its own managed authentication.
 
+## JavaScript and TypeScript
+
+Run trusted scripts with ./tavi run FILE. Use ./tavi check FILE.ts for strict defaults. Create a device project with ./tavi new ts field-notes or ./tavi new js field-notes. The shared source is packages/shared/main.ts or main.js. Edit that file and run tavi sync from the project. Static tavi: imports opt into the portable grammar. In local MCP calls, set language to ts or js for portable entries only. Keep general scripts outside the agent's WebAssembly tool. Use tavi bench js to compare process times.
+
 ## Move a release between machines
 
 Work from a complete clone. Commit changes, review the history for secrets, and run the following command. The output directory must be new.

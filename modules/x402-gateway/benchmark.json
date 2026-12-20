@@ -1,27 +1,27 @@
 {
   "version": "0.22.0",
-  "tavi": "Tavi 0.2.9",
-  "measured": "2026-12-17",
+  "tavi": "Tavi 0.3.0",
+  "measured": "2026-12-20",
   "cpu": "AMD EPYC 9V74 80-Core Processor",
   "cpus": 9,
-  "load": 0.9,
+  "load": 1.0,
   "rounds": 10,
   "check_ms": {
-    "median": 90.247,
-    "fastest": 70.169,
-    "spread": 0.066
+    "median": 69.805,
+    "fastest": 64.534,
+    "spread": 0.051
   },
   "build_ms": {
-    "median": 188.061,
-    "fastest": 171.178,
-    "spread": 0.057
+    "median": 139.97,
+    "fastest": 128.694,
+    "spread": 0.041
   },
   "run_ms": {
-    "median": 1.211,
-    "fastest": 0.806,
-    "spread": 0.112
+    "median": 0.896,
+    "fastest": 0.71,
+    "spread": 0.153
   },
-  "floor_ms": 0.708,
+  "floor_ms": 0.603,
   "tokens": 47,
   "executable_bytes": 16880,
   "wasm_bytes": 155,

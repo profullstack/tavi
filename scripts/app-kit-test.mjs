@@ -9,7 +9,7 @@ const run=(cmd,args)=>execFileSync(cmd,args,{cwd:dir,encoding:'utf8',stdio:'pipe
 const tavi=(...args)=>run(bin,args)
 const read=name=>readFileSync(join(dir,name),'utf8')
 try{
-  assert.equal(tavi('new','--list').trim().split('\n').length,12)
+  assert.equal(tavi('new','--list').trim().split('\n').length,14)
   tavi('install','starter','app','draft')
   assert.throws(()=>tavi('new','app','draft'))
   run('sh',['draft/apps/cli/build.sh'])

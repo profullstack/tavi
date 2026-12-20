@@ -10,7 +10,7 @@ export function checkRelease(root,command,mode='all') {
     for(const name of ['tavi','package.json','src','modules','templates','examples','scripts','bench','test.mjs'])
       cpSync(join(root,name),join(cwd,name),{recursive:true})
     const test=command==='test'
-    const jobs={charts:['bench/charts.mjs'],all:['bench/run.py','bench/cli/run.py'],scans:['bench/run.py'],cli:['bench/cli/run.py']}
+    const jobs={js:['bench/javascript.mjs'],charts:['bench/charts.mjs'],all:['bench/run.py','bench/cli/run.py'],scans:['bench/run.py'],cli:['bench/cli/run.py']}
     if(!test&&!Object.hasOwn(jobs,mode))throw Error('Usage: tavi bench [all|scans|cli|charts]')
     for(const script of test?['test.mjs']:jobs[mode]){
       const run=spawnSync(script.endsWith('.mjs')?process.execPath:'python3',[script],{cwd,stdio:'inherit'})

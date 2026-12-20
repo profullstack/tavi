@@ -1,3 +1,4 @@
+import {deviceSource} from './js-entry.mjs'
 // Local stdio only. Evaluate through the import-free WebAssembly target.
 import {createInterface} from 'node:readline'
 import {compileProject} from './packages.mjs'
@@ -5,10 +6,10 @@ import {compile} from './compiler.mjs'
 import {wasm} from './wasm.mjs'
 const tools=['check','run'].map(action=>({
   name:'tavi_'+action,description:action==='check'?'Check a Tavi program':'Run Tavi on a UTF-8 string using WebAssembly',
-  inputSchema:{type:'object',properties:{source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
+  inputSchema:{type:'object',properties:{language:{type:'string',enum:['tavi','js','ts'],description:'JS and TS require static tavi: imports. Only the portable device subset runs here.'},source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
 export function dispatch(method,params={}){
-  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.2.9'}}
+  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.3.0'}}
   if(method==='ping')return {}
   if(method==='tools/list')return {tools}
   if(method!=='tools/call')return null
@@ -16,7 +17,11 @@ export function dispatch(method,params={}){
     const {source,input=''}=params.arguments??{}
     if(!tools.some(t=>t.name===params.name))throw Error('Unknown Tavi tool')
     if(typeof source!=='string'||source.length>4096||typeof input!=='string'||input.length>65536)throw Error('Expected source up to 4096 characters and input up to 65536')
-    const ir=compile(source)
+    const language=params.arguments.language??'tavi'
+    if(!['tavi','js','ts'].includes(language))throw Error('Expected tavi, js or ts')
+    const program=language==='tavi'?source:deviceSource('main.'+language,source)
+    if(program===null)throw Error('MCP accepts device programs with static tavi: imports. Use the CLI for general scripts.')
+    const ir=compile(program)
     const module=new WebAssembly.Module(wasm(ir))
     let text='OK'
     if(params.name==='tavi_run'){

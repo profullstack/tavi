@@ -1,3 +1,4 @@
+import {isScript,deviceSource} from './js-entry.mjs'
 import {modules} from './modules.mjs'
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
@@ -139,5 +140,10 @@ async function download(spec){
 }
 export function compileProject(file,allowStats=false){
   const p=project(dirname(file)),deps=p.config.dependencies
-  return compile(readFileSync(file,'utf8'),deps,name=>Object.hasOwn(deps,name)?load(p.file,name,deps[name]):null,allowStats)
+  let source=readFileSync(file,'utf8')
+  if(isScript(file)){
+    source=deviceSource(file,source)
+    if(source===null)throw Error('Expected a device entry. Import from "tavi:ui" or run tavi new ts to start.')
+  }
+  return compile(source,deps,name=>Object.hasOwn(deps,name)?load(p.file,name,deps[name]):null,allowStats)
 }

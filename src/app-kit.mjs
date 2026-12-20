@@ -33,16 +33,24 @@ function guide(list){
     'Commit the generated files so each target can build independently. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, app.webmanifest and sw.js where applicable. Edit the other platform files freely. Keep the targets list in tavi.json aligned with the project directories. Native builds need the corresponding SDKs. This kit contains source projects and an installable web app, with no signing credentials.'].join('\n\n')+'\n'
 }
 export function createKit(type,dir){
-  const list=type==='charts'||type==='form'||type==='app'||type==='ui'?targets:[type]
+  const lang=['js','ts'].includes(type)?type:null
+  const list=lang||type==='charts'||type==='form'||type==='app'||type==='ui'?targets:[type]
   if(!list.every(t=>known.includes(t)))throw Error('Unknown starter')
   const ui=modules.find(m=>m.name==='ui')
   mkdirSync(dir)
   mkdirSync(join(dir,'packages/shared'),{recursive:true})
-  writeFileSync(join(dir,'packages/shared/main.tavi'),type==='charts'?modules.find(m=>m.name==='charts').example:type==='form'?ui.form:ui.example)
+  const entry='packages/shared/main.'+(lang||'tavi')
+  writeFileSync(join(dir,entry),lang?read('examples/device.'+lang):type==='charts'?modules.find(m=>m.name==='charts').example:type==='form'?ui.form:ui.example)
   const config={name:basename(dir),version:'0.1.0',dependencies:{ui:ui.version,...(type==='charts'?{charts:modules.find(m=>m.name==='charts').version}:{})},targets:list}
+  if(lang){
+    config.entry=entry
+    config.dependencies.text=modules.find(m=>m.name==='text').version
+    writeFileSync(join(dir,'packages/shared/tavi.d.ts'),read('src/tavi.d.ts'))
+    writeFileSync(join(dir,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ESNext',module:'Preserve',allowJs:true,noEmit:true,strict:true},include:['packages/shared']},null,2)+'\n')
+  }
   writeFileSync(join(dir,'tavi.json'),JSON.stringify(config,null,2)+'\n')
   writeFileSync(join(dir,'.gitignore'),'out/\n.tavi/\n.gradle/\n.idea/\n.cxx/\nbuild/\nlocal.properties\nxcuserdata/\napps/cli/draft\napps/desktop/tavi-desktop\n')
-  writeFileSync(join(dir,'README.md'),type==='charts'?read('templates/charts.md'):type==='form'?read('templates/form.md'):guide(list))
+  writeFileSync(join(dir,'README.md'),type==='charts'?read('templates/charts.md'):type==='form'?read('templates/form.md'):lang?['# Field notes · '+(lang==='ts'?'TypeScript':'JavaScript'),'Tavi 0.3.0 or later. Run these commands from the project root.','~~~sh','tavi run '+entry+' -- Hello Tavi','tavi sync','tavi -m http-server 0 -d apps/pwa','~~~','Edit '+entry+' and run tavi sync. Static tavi: imports select the portable compiler. Ordinary Node APIs and dynamic JS are unavailable in device code.','See https://tavi.pit.world/docs#javascript for the two execution modes.',...list.filter(t=>t!=='cli').map(t=>instructions[t]),'## CLI','sh apps/cli/build.sh && apps/cli/draft Hello Tavi'].join('\n\n')+'\n':guide(list))
   const copy=(template,name)=>cpSync(join(root,'templates',template),join(dir,'apps',name),{recursive:true})
   for(const t of list){
     if(t==='cli'){
@@ -69,13 +77,14 @@ export function createKit(type,dir){
     }
   }
   sync(dir)
-  console.log('Created '+dir+'\nEdit packages/shared/main.tavi and run tavi sync. See README.md for build commands.')
+  console.log('Created '+dir+'\nEdit '+entry+' and run tavi sync. See README.md for build commands.')
 }
 export function sync(dir){
   dir=resolve(dir)
-  const {targets:list}=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
+  const {targets:list,entry='packages/shared/main.tavi'}=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
   if(!Array.isArray(list)||!list.length||!list.every(t=>known.includes(t)))throw Error('Expected a Tavi app kit with valid targets in tavi.json')
-  const source=join(dir,'packages/shared/main.tavi')
+  if(!/^packages\/shared\/main\.(tavi|js|ts)$/.test(entry))throw Error('Invalid shared entry in tavi.json')
+  const source=join(dir,entry)
   const ir=compileProject(source)
   // Check only paths we write. Projects may contain symlinks to external build tools.
   function check(path){

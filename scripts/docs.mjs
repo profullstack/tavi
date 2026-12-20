@@ -9,7 +9,7 @@ const dest=resolve(process.argv[2]||'out/site')
 const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const kits={extension:'Browser extension',watch:'Apple Watch and Wear OS',charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
+const kits={js:'JavaScript',ts:'TypeScript',extension:'Browser extension',watch:'Apple Watch and Wear OS',charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
 const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{
@@ -41,7 +41,12 @@ const starterList=Object.entries(kits).map(([key,name])=>{
 const packages=modules.map(m=>'<a href="/lib#'+m.name+'">'+m.name+'</a>')
 const uiModule=modulesByName.get('ui')
 const tags=values=>'<div class="packages">'+values.map(name=>'<code>'+name+'</code>').join(' ')+'</div>'
+const jsBench=json('bench/js-results.json')
+const jsRows=Object.keys(jsBench.cases['16']).map(name=>'<tr><th scope="row">'+escape(name)+'</th>'+['16','1048576'].map(size=>'<td>'+median(jsBench.cases[size][name]).toFixed(2)+'</td>').join('')+'</tr>').join('')
+const jsTable='<div class="scroll"><table><caption>'+escape(jsBench.cpu+' · '+jsBench.platform+' · '+jsBench.versions.tavi+' · Node '+jsBench.versions.node+' · Bun '+jsBench.versions.bun+' · '+jsBench.versions.deno)+'</caption><thead><tr><th>Implementation</th><th>16 B</th><th>1 MiB</th></tr></thead><tbody>'+jsRows+'</tbody></table></div>'
 let html=read('docs/index.html')
+  .replace('<!--device-example-->','<pre data-label="packages/shared/main.ts">'+escape(read('examples/device.ts').trim())+'</pre>')
+  .replace('<!--js-bench-->',jsTable)
   .replace('<!--form-example-->','<pre data-label="workshop.tavi">'+escape(uiModule.form.trim())+'</pre>')
   .replace('<!--stl-helpers-->',Object.entries(helpers).map(([title,names])=>'<h3>'+title+'</h3>'+tags(names.split(' ').concat(title==='Math'?['average']:[]))).join(''))
   .replace('<!--input-types-->',tags(uiModule.inputTypes))

@@ -12,3 +12,5 @@ HQTUI is the native C11 core of https://github.com/profullstack/hqtui
 at cb491f09cda85a20f3f2c2304ef6008c49c590dc. The contents of ports/c/src,
 ports/c/include and LICENSE are unmodified. Only Tavi terminal dashboards
 link this renderer. The Tavi binding has its own version.
+
+Acorn 8.15.0 (MIT) from acorn@8.15.0, unmodified dist/acorn.mjs and LICENSE. Parses device module imports without executing project code.
