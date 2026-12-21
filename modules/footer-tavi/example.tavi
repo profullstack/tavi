@@ -1,6 +1,6 @@
 import { main, h1, p } from "ui"
-import { look } from "css"
-import { siteFooter } from "footer"
+import { look } from "css-tavi"
+import { siteFooter } from "footer-tavi"
 
 look("swiss")
 main({class: "container section stack"},

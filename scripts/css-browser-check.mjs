@@ -62,7 +62,7 @@ try{
   const repeat=original.findIndex((rule,i)=>i>order&&rule===original[order])
   if(order<0||repeat<0)throw Error('The vendored files no longer state the layer order twice')
   original.splice(repeat,1)
-  const house=modules.find(m=>m.name==='css'),used=new Set()
+  const house=modules.find(m=>m.name==='css-tavi'),used=new Set()
   for(const look of ['',...Object.keys(house.looks)]){
     const want=original.filter(rule=>{
       const at=rule.indexOf(' || '),text=rule.slice(at+4)

@@ -1,0 +1,5 @@
+import { auth } from "auth-system-tavi"
+
+const text = await readText()
+auth({protect: true, accessMinutes: 30})
+print("Words", text.words())

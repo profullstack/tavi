@@ -328,9 +328,9 @@ table({id: "tests"},
 
 <section id="themes">
 <h2>Themes and house CSS</h2>
-<p><a href="/playground?package=css">Edit a themed page in the Playground</a> · <a href="/lib#css">Package details</a></p>
-<p>Import from <code>css</code> and the page is styled with the Profullstack house design system in place of Tavi’s default styles. It is <code>@profullstack/css</code> with its widgets and platform layers, all 27 looks, and the <code>@profullstack/modern-css</code> classes. The package is bundled, so <code>tavi install css</code> writes a pin and uses no network. <code>@profullstack/css</code> and <code>@profullstack/modern-css</code> are aliases for the same package.</p>
-<!--example:css-->
+<p><a href="/playground?package=css-tavi">Edit a themed page in the Playground</a> · <a href="/lib#css-tavi">Package details</a></p>
+<p>Import from <code>css-tavi</code> and the page is styled with the Profullstack house design system in place of Tavi’s default styles. It is <code>@profullstack/css</code> with its widgets and platform layers, all 27 looks, and the <code>@profullstack/modern-css</code> classes. The package is bundled, so <code>tavi install css-tavi</code> writes a pin and uses no network. <code>css</code>, <code>@profullstack/css</code> and <code>@profullstack/modern-css</code> are aliases for the same package.</p>
+<!--example:css-tavi-->
 <p>The stylesheet is inlined in the page. A page carries the base sheet and the one look it names, about 51 KB before compression, and loads nothing from the network. It works the same in the PWA, the desktop and mobile shells, the standalone HTML that the CLI prints and the Playground preview.</p>
 <h3 id="theme-settings">Page settings</h3>
 <div class="scroll"><table><thead><tr><th>Call</th><th>Values</th><th>Effect</th></tr></thead><tbody>
@@ -339,7 +339,7 @@ table({id: "tests"},
 <tr><th scope="row"><code>corners("squircle")</code></th><td><!--css-corners--></td><td>Reshapes every surface where the browser supports <code>corner-shape</code>. Others keep round corners.</td></tr>
 <tr><th scope="row"><code>inputMode("tv")</code></th><td><!--css-input-modes--></td><td>Ten-foot sizes, an overscan-safe inset and loud focus rings for a TV app.</td></tr>
 </tbody></table></div>
-<p>Each call is optional and may appear once. Without <code>look</code> you get the plain house style. Importing from <code>css</code> without HTML elements is an error, because the metric widgets and native charts do not read CSS.</p>
+<p>Each call is optional and may appear once. Without <code>look</code> you get the plain house style. Importing from <code>css-tavi</code> without HTML elements is an error, because the metric widgets and native charts do not read CSS.</p>
 <h3 id="looks">All 27 looks</h3>
 <!--css-looks-->
 <h3 id="theme-classes">Write the markup the stylesheet expects</h3>
@@ -363,9 +363,9 @@ table({id: "tests"},
 
 <section id="footer">
 <h2>House footer and webring</h2>
-<p><a href="/playground?package=footer">Try it in the Playground</a> · <a href="/lib#footer">Package details</a></p>
-<p>Import <code>siteFooter</code> from <code>footer</code> to end a page with the Profullstack footer: your links, the shared house links, the <code>&lt;&lt; Profullstack &gt;&gt;</code> webring row, the newsletter form, the directory badges and the copyright line. It is <code>@profullstack/footer</code> <!--footer-version-->, and <code>@profullstack/footer</code> is an alias for the bundled package. The name is <code>siteFooter</code> because <code>footer</code> is the HTML element in <code>ui</code>.</p>
-<!--example:footer-->
+<p><a href="/playground?package=footer-tavi">Try it in the Playground</a> · <a href="/lib#footer-tavi">Package details</a></p>
+<p>Import <code>siteFooter</code> from <code>footer-tavi</code> to end a page with the Profullstack footer: your links, the shared house links, the <code>&lt;&lt; Profullstack &gt;&gt;</code> webring row, the newsletter form, the directory badges and the copyright line. It is <code>@profullstack/footer</code> <!--footer-version-->, and <code>footer</code> and <code>@profullstack/footer</code> are aliases for the bundled package. The name is <code>siteFooter</code> because <code>footer</code> is the HTML element in <code>ui</code>.</p>
+<!--example:footer-tavi-->
 <p>Tavi renders the footer when it builds the page, from the template bundled with this release. The ring checks membership by reading the page source and runs no script, so a footer added in the browser would not count. To pick up a newer footer, upgrade Tavi and build again.</p>
 <div class="scroll"><table><thead><tr><th>Setting</th><th>Value</th><th>Effect</th></tr></thead><tbody>
 <tr><th scope="row"><code>site</code></th><td>Your homepage, required</td><td>The address every ring hop starts from. A longer address is cut to the homepage.</td></tr>
@@ -404,9 +404,10 @@ table({id: "tests"},
 
 <section id="server-features">
 <h2>Server features</h2>
-<p><a href="/lib#leaderboard">leaderboard</a> · <a href="/lib#throttle">throttle</a></p>
+<p><a href="/lib#leaderboard-tavi">leaderboard-tavi</a> · <a href="/lib#throttle-tavi">throttle-tavi</a> · <a href="/lib#auth-system-tavi">auth-system-tavi</a></p>
 <p>A Tavi program has no network and no storage. A server feature is one line in the program that turns on a house package in the API target, where a server already runs the program for every request. <code>tavi sync</code> copies the feature and the packages it uses into <code>apps/api</code>, so the target still runs with Node 22 or newer and nothing to install. The other targets ignore the line.</p>
-<!--example:leaderboard-->
+<p>A port of a house npm package is named after it with <code>-tavi</code> added: <code>leaderboard-tavi</code>, <code>throttle-tavi</code>, <code>auth-system-tavi</code>, <code>css-tavi</code>, <code>footer-tavi</code>. The npm name, with or without <code>@profullstack/</code>, is an alias, so <code>tavi install @profullstack/leaderboard</code> and <code>import { leaderboard } from "leaderboard"</code> both reach the port. The npm packages themselves are unchanged.</p>
+<!--example:leaderboard-tavi-->
 <pre data-label="Run it">tavi new api club
 cd club            # put the program in packages/shared/main.tavi
 tavi sync
@@ -426,11 +427,33 @@ curl -s localhost:8080/run -H 'content-type: application/json' \
 <p>Settings are <code>name</code>, <code>site</code> (your public address, used in share links), <code>path</code> (default <code>/leaderboard</code>) and <code>ladder</code> for the commission ladder. Scores are kept in <code>leaderboard.sqlite</code> under <code>TAVI_DATA_DIR</code>, using the SQLite built into Node. Without that variable they are kept in memory and a restart clears them. On c0mpute, deploy with <code>--state /data</code> and set <code>TAVI_DATA_DIR=/data</code>. The player id is whatever the caller sends, so treat the board as friendly until sign-in stands in front of it.</p>
 <h3 id="feature-throttle">throttle</h3>
 <p>Limits every route per caller. It is <code>@profullstack/throttle</code> <!--throttle-version-->.</p>
-<pre data-label="main.tavi">import { throttle } from "throttle"
+<pre data-label="main.tavi">import { throttle } from "throttle-tavi"
 
 throttle({limit: 100}, {"/run": 20, "/leaderboard/": 300})
 print("Ready", 1)</pre>
 <p><code>limit</code> is requests per caller per window, <code>windowSeconds</code> defaults to 60, and <code>headroom</code> defaults to 5: write the limit a normal visitor needs and only a caller five times past it is refused. The second argument gives single paths their own limit. A path that ends in a slash covers everything under it. <code>/health</code> is never counted. A refused caller gets <code>429</code> with <code>Retry-After</code>. Set <code>X402_SITE_URL</code>, <code>CRAWL_PAY_TO</code> and <code>COINPAY_X402_KEY</code> and the refusal becomes a <code>402</code> offer for a crawl pass, settled by CoinPay through the x402 gateway.</p>
+<h3 id="feature-auth">auth</h3>
+<p>Email and password accounts in front of the program. It is <code>@profullstack/auth-system</code> <!--auth-version-->, imported as <code>auth-system-tavi</code>.</p>
+<pre data-label="main.tavi">import { auth } from "auth-system-tavi"
+import { leaderboard } from "leaderboard-tavi"
+
+const text = await readText()
+auth({protect: true})
+leaderboard({name: "Draft club"}, {Words: "Most words"})
+print("Words", text.words())</pre>
+<div class="scroll"><table><thead><tr><th>Request</th><th>JSON body</th><th>Answer</th></tr></thead><tbody>
+<tr><th scope="row"><code>POST /auth/register</code></th><td><code>email</code>, <code>password</code>, optional <code>name</code></td><td>The account and its tokens</td></tr>
+<tr><th scope="row"><code>POST /auth/login</code></th><td><code>email</code>, <code>password</code></td><td><code>accessToken</code>, <code>refreshToken</code>, <code>expiresIn</code></td></tr>
+<tr><th scope="row"><code>GET /auth/me</code></th><td></td><td>The signed-in account</td></tr>
+<tr><th scope="row"><code>POST /auth/refresh</code></th><td><code>refreshToken</code></td><td>New tokens</td></tr>
+<tr><th scope="row"><code>POST /auth/logout</code></th><td><code>refreshToken</code></td><td>Both tokens stop working</td></tr>
+<tr><th scope="row"><code>POST /auth/profile</code></th><td><code>profile</code></td><td>Merges fields such as <code>name</code></td></tr>
+<tr><th scope="row"><code>POST /auth/password</code></th><td><code>currentPassword</code>, <code>newPassword</code></td><td>Changes the password</td></tr>
+<tr><th scope="row"><code>POST /auth/password/reset</code>, <code>/confirm</code>, <code>POST /auth/verify</code></th><td><code>email</code>, or <code>token</code> and <code>password</code></td><td>Need a mail webhook, see below</td></tr>
+</tbody></table></div>
+<p>Send the access token as <code>Authorization: Bearer ACCESS_TOKEN</code>. With <code>protect: true</code>, <code>POST /run</code> answers 401 without one. With a leaderboard in the same program, each signed-in run is scored for that account and any <code>player</code> in the body is ignored, so nobody can post a score under another name.</p>
+<p>Settings are <code>protect</code>, <code>path</code> (default <code>/auth</code>), <code>minLength</code> for passwords (default 8), <code>accessMinutes</code> (default 60) and <code>refreshDays</code> (default 7). Passwords are stored as bcrypt hashes in <code>auth.sqlite</code> under <code>TAVI_DATA_DIR</code>. Set <code>AUTH_SECRET</code> to 32 or more random characters to sign tokens. Without it the server writes its own secret to <code>auth-secret</code> in the data directory.</p>
+<p>The server sends no mail itself. Set <code>AUTH_MAIL_WEBHOOK</code> to an address you run and it receives each message as JSON with <code>to</code>, <code>from</code>, <code>subject</code>, <code>text</code> and <code>html</code>. New accounts then have to verify their address before signing in, and password reset works. Without the webhook, accounts are usable at once and reset answers 501. Serve the API over HTTPS: passwords and tokens travel in the request.</p>
 <p>The server counts callers by the address of the connection. Behind a proxy you run, set <code>TAVI_TRUST_PROXY=1</code> so the forwarded address is used, or every visitor shares one allowance. Set <code>TAVI_PUBLIC_URL</code> to the public address so links in pages and feeds are right.</p>
 </section>
 

@@ -43,7 +43,7 @@ const htmlCSS=[
 ].join('\n')
 // The house stylesheet: @profullstack/css with only the look the page names.
 function houseCSS({look,corners}){
-  const {styles,upstream}=modules.find(m=>m.name==='css')
+  const {styles,upstream}=modules.find(m=>m.name==='css-tavi')
   return '/* '+Object.entries(upstream).map(([name,version])=>name+' '+version).join(', ')+', MIT */'+styles.base+
     (look?'@layer pf.looks{'+styles.looks.filter(([names])=>!names||names.split(' ').includes(look)).map(part=>part[1]).join('')+'}':'')+
     (corners?':root{--pf-corner-shape:'+corners+'}':'')+'pre[data-tavi-result]{white-space:pre-wrap;overflow-wrap:anywhere}'
@@ -107,6 +107,14 @@ export function htmlPreview(ui){
     return t.innerHTML
   }
   return htmlPage({...ui,body:clean(ui.body),footerHtml:clean(houseFooter(ui))},nonce)
+}
+// The bundled package a name refers to. The house ports are named NAME-tavi, and the npm name of the
+// package they port (footer, @profullstack/footer) is an alias. Other names are left for the registry.
+export function packageName(spec){
+  if(spec==='lodash')return 'stl'
+  const bare=spec.replace(/^@profullstack\//,''),name=bare==='modern-css'||bare==='modern-css-tavi'?'css-tavi':bare
+  const has=n=>modules.some(m=>m.name===n)
+  return has(name)?name:has(name+'-tavi')?name+'-tavi':name.endsWith('-tavi')&&has(name.slice(0,-5))?name.slice(0,-5):spec
 }
 // Small recursive-descent parser. The IR holds typed, immutable values.
 // No source text is evaluated or spliced into generated identifiers.
@@ -359,7 +367,7 @@ function parse(source, pins, library=false, lookup) {
       while (take(',')) names.push(name())
       need('}'); need('from')
       const requested=literal()
-      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested==='@profullstack/css'||requested==='@profullstack/modern-css'?'css':requested==='@profullstack/footer'?'footer':requested==='@profullstack/leaderboard'?'leaderboard':requested==='@profullstack/throttle'?'throttle':requested
+      const spec=packageName(requested)
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       const legacy=spec==="ui" && pins.ui==="0.1.0"
@@ -368,7 +376,7 @@ function parse(source, pins, library=false, lookup) {
       const exports=parse(pkg.source,{},true).functions
       for(const name of pkg.builtins??[])exports.set(name,{builtin:true})
       for(const key of pkg.elements??[])exports.set(key,{builtin:true,element:true})
-      if(spec==='css')ui.css??={}
+      if(spec==='css-tavi')ui.css??={}
       for(const key of names){
         if(legacy && pkg.elements.includes(key))fail('Run tavi install ui to update the 0.1.0 pin for HTML controls',at)
         if(!exports.has(key)) fail(spec+' exports '+pkg.exports.join(', '),at)
@@ -394,21 +402,20 @@ function parse(source, pins, library=false, lookup) {
     }
     else if(functions.get(peek())?.builtin&&modules.find(m=>m.name===functions.get(peek()).package)?.feature){
       // A server feature such as leaderboard({name: "Draft"}, {Words: "Most words"}). It configures the API target.
-      const pkg=modules.find(m=>m.name===functions.get(peek()).package),kinds=pkg.feature.settings
-      i++
-      if(features.some(f=>f.name===pkg.name))fail('Only one '+pkg.name+' is supported per program',at)
+      const pkg=modules.find(m=>m.name===functions.get(peek()).package),kinds=pkg.feature.settings,call=tokens[i++][0]
+      if(features.some(f=>f.name===pkg.name))fail('Only one '+call+' is supported per program',at)
       need('(')
       const options=peek()==='{'?record():{}
       const items=take(',')?record():{}
       need(')')
       for(const [key,value] of Object.entries(options)){
-        if(!kinds[key])fail('Unknown '+pkg.name+' setting '+key+'. Use '+Object.keys(kinds).join(', '),at)
+        if(!kinds[key])fail('Unknown '+call+' setting '+key+'. Use '+Object.keys(kinds).join(', '),at)
         if(typeof value!==kinds[key])fail('Use a '+kinds[key]+' for '+key,at)
         if(kinds[key]==='number'&&!(value>0&&value<=1e9))fail('Use a positive number for '+key,at)
       }
       features.push({at,name:pkg.name,options,items})
     }
-    else if(functions.get(peek())?.package==='footer'){
+    else if(functions.get(peek())?.package==='footer-tavi'){
       // siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"}): the house footer, placed after the page content.
       i++
       if(ui.footer)fail('Only one siteFooter is supported per page',at)
@@ -427,9 +434,9 @@ function parse(source, pins, library=false, lookup) {
         if(typeof href!=='string'||!href.trim()||!label.trim()||safeUrl(href)===null)fail('Use a web address for the '+label+' link',at)
       ui.footer={...options,links:Object.entries(links).map(([label,href])=>({label,href}))}
     }
-    else if(functions.get(peek())?.package==='css'){
+    else if(functions.get(peek())?.package==='css-tavi'){
       // look("bento"), theme("dark"), corners("squircle"), inputMode("tv"): page settings, not elements.
-      const kind=tokens[i++][0],house=modules.find(m=>m.name==='css')
+      const kind=tokens[i++][0],house=modules.find(m=>m.name==='css-tavi')
       need('(')
       const value=literal()
       need(')')
@@ -657,7 +664,7 @@ export function compile(source,pins={},lookup,allowStats=false) {
   if(stats&&(input||outputs.some(o=>o.tool)))fail('Machine dashboards cannot also read input or serve MCP tools')
   // Check each server feature against what the program prints, then hand it to the API target as plain data.
   for(const f of features){
-    if(f.name==='leaderboard'){
+    if(f.name==='leaderboard-tavi'){
       const numeric=outputs.filter(o=>o.label&&o.ref.type==='number'&&!o.chart&&!o.tool)
       if(!numeric.length)fail('A leaderboard ranks printed numbers. Add print("Label", value)',f.at)
       for(const [label,title] of Object.entries(f.items)){
@@ -668,7 +675,12 @@ export function compile(source,pins={},lookup,allowStats=false) {
       if(f.options.site!==undefined&&!/^https?:\/\/[^\s/]+/.test(f.options.site))fail('Use your homepage for site, such as "https://example.com"',f.at)
       const boards=Object.keys(f.items).length?f.items:Object.fromEntries(numeric.map(o=>[o.label,o.label]))
       f.items=Object.entries(boards).map(([label,title])=>({label,title}))
-    }else if(f.name==='throttle'){
+    }else if(f.name==='auth-system-tavi'){
+      if(f.options.path!==undefined&&!/^\/[a-z0-9][a-z0-9/-]{0,62}$/.test(f.options.path))fail('Use a path such as "/auth"',f.at)
+      if(f.options.minLength!==undefined&&!(Number.isInteger(f.options.minLength)&&f.options.minLength>=8&&f.options.minLength<=128))fail('Use a minLength from 8 to 128',f.at)
+      if(Object.keys(f.items).length)fail('auth takes one argument of settings',f.at)
+      f.items=[]
+    }else if(f.name==='throttle-tavi'){
       f.items=Object.entries(f.items).map(([path,limit])=>{
         if(!path.startsWith('/')||typeof limit!=='number'||!(limit>0))fail('Use a path and a positive limit, such as {"/run": 20}',f.at)
         return {path,limit}

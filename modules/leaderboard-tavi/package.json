@@ -1,5 +1,5 @@
 {
-  "name": "leaderboard",
+  "name": "leaderboard-tavi",
   "version": "0.1.0",
   "description": "Rank the numbers your program prints. The API target gets public leaderboards by day, week and month with streaks, badges, share cards, RSS and an embeddable widget. It is @profullstack/leaderboard 0.3.1 with no packages to install.",
   "builtins": ["leaderboard"],

@@ -1,5 +1,5 @@
 import { main, header, h1, p, section, article, h2, form, label, input, button, span } from "ui"
-import { look, theme, corners } from "css"
+import { look, theme, corners } from "css-tavi"
 
 look("bento")
 theme("light")

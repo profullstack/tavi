@@ -42,3 +42,10 @@ https://github.com/profullstack/throttle at ce1a45d3974f0fe82542b2eecf887e8e2655
 unmodified src/, LICENSE and package.json. throttle imports @profullstack/x402-gateway by name; the
 copy step in src/platforms.mjs points that at the vendored x402-gateway folder. The adapters that
 connect a package to the generated server are in templates/api-features.
+
+auth-system/ is @profullstack/auth-system 0.8.4 (MIT per its package.json; the package ships no
+LICENSE file) from the npm tarball: src/ without src/cli, and package.json, unmodified. Its three
+npm dependencies are handled so the API target needs no install. bcryptjs/ is bcryptjs 2.4.3 (MIT):
+dist/bcrypt.js as src/index.js with its LICENSE. jsonwebtoken/ and uuid/ are NOT the npm packages:
+they are small stand-ins written for Tavi with node:crypto, covering the calls auth-system makes
+(HS256 sign, verify and decode; v4). The copy step points the bare imports at these folders.

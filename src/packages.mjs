@@ -1,5 +1,6 @@
 import {isScript,deviceSource} from './js-entry.mjs'
 import {modules} from './modules.mjs'
+import {packageName} from './compiler.mjs'
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
 export function project(dir=process.cwd()){
@@ -23,7 +24,11 @@ export function project(dir=process.cwd()){
 export async function packages(command,args){
   if(command==='uninstall')command='remove'
   if(args[0]==='plugin'&&['add','install','remove'].includes(command))args=args.slice(1)
-  args=args.map(spec=>spec.replace(/^lodash(?=@|$)/,"stl").replace(/^@profullstack\/(x402-gateway|hqtui|charts|css|footer|leaderboard|throttle)(?=@|$)/,'$1').replace(/^@profullstack\/modern-css(?=@|$)/,'css'))
+  // A scoped npm name has its own @, so the version is whatever follows the last one.
+  args=args.map(spec=>{
+    const at=spec.lastIndexOf('@'),name=at>0?spec.slice(0,at):spec
+    return /^(https:|ssh:|c0mpute:|file:|git@|\/)/.test(spec)||spec.includes('#')?spec:packageName(name)+(at>0?spec.slice(at):'')
+  })
   const [query='']=args
   if(command==='search'){
     const results=modules.filter(m=>[m.name,m.description,...m.exports].join(' ').toLowerCase().includes(query.toLowerCase()))

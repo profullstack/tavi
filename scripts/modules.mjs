@@ -32,7 +32,7 @@ const catalog = readdirSync('modules',{withFileTypes:true}).filter(e=>e.isDirect
   }
   if(name==='charts')meta.live=readFileSync('examples/chart-input.tavi','utf8')
   // The house stylesheet travels in the catalog, so the CLI, browser and MCP compilers inline the same bytes.
-  if(name==='css')Object.assign(meta,houseCSS())
+  if(name==='css-tavi')Object.assign(meta,houseCSS())
   return {...meta,exports,source,example:read('example.tavi'),benchmark:benchmark(name,meta.version)}
 }).sort((a,b)=>a.name.localeCompare(b.name))
 // The footer renderer is real code, so it travels as its own module beside the compiler.

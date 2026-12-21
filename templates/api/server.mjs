@@ -25,7 +25,7 @@ for(const feature of config.features??[])features.push(await (await import('./fe
 features.sort((a,b)=>(b.first?1:0)-(a.first?1:0))
 // A feature sees the address of the socket. Behind a proxy you run yourself, TAVI_TRUST_PROXY=1
 // keeps the forwarded headers so each visitor is counted as themselves.
-function webRequest(req){
+function webRequest(req,body){
   const headers=new Headers()
   for(const [key,value] of Object.entries(req.headers)){
     if(process.env.TAVI_TRUST_PROXY!=='1'&&(key==='forwarded'||key.startsWith('x-forwarded-')||key==='cf-connecting-ip'||key==='x-real-ip'))continue
@@ -33,7 +33,19 @@ function webRequest(req){
   }
   if(!headers.has('x-real-ip')&&!headers.has('x-forwarded-for'))headers.set('x-real-ip',req.socket.remoteAddress??'')
   const origin=process.env.TAVI_PUBLIC_URL||'http://'+(req.headers.host||'localhost')
-  return new Request(new URL(req.url,origin),{method:['GET','HEAD'].includes(req.method)?req.method:'GET',headers})
+  // /run is read by the server itself, so features see its headers only. Any other body goes to them.
+  if(body===undefined)return new Request(new URL(req.url,origin),{method:['GET','HEAD'].includes(req.method)?req.method:'GET',headers})
+  return new Request(new URL(req.url,origin),{method:req.method,headers,body})
+}
+async function readBody(req){
+  const chunks=[]
+  let size=0
+  for await(const chunk of req){
+    size+=chunk.length
+    if(size>LIMIT+1024)return null
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
 }
 async function sendWeb(req,res,reply){
   const headers=Object.fromEntries(reply.headers)
@@ -61,7 +73,7 @@ export function run(input=''){
 
 function send(res,status,body,type='application/json'){
   const headers={'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff'}
-  if(cors)Object.assign(headers,{'access-control-allow-origin':cors,'access-control-allow-headers':'content-type','access-control-allow-methods':'GET, POST, OPTIONS'})
+  if(cors)Object.assign(headers,{'access-control-allow-origin':cors,'access-control-allow-headers':'content-type, authorization','access-control-allow-methods':'GET, POST, OPTIONS'})
   res.writeHead(status,headers)
   res.end(Buffer.isBuffer(body)||typeof body==='string'?body:JSON.stringify(body))
 }
@@ -72,10 +84,23 @@ export const server=createServer(async(req,res)=>{
   if(req.method==='OPTIONS')return send(res,204,'')
   if(features.length){
     try{
-      const request=webRequest(req)
+      let body
+      if(path!=='/run'&&!['GET','HEAD'].includes(req.method)){
+        body=await readBody(req)
+        if(body===null)return fail(res,413,'The body is larger than '+LIMIT+' bytes.')
+      }
+      const request=webRequest(req,body)
       for(const feature of features){
         const reply=await feature.handle?.(request)
         if(reply)return await sendWeb(req,res,reply)
+      }
+      if(path==='/run'&&req.method==='POST'){
+        for(const feature of features){
+          const reply=await feature.guard?.(request)
+          if(reply)return await sendWeb(req,res,reply)
+        }
+        // Who is running the program, when a feature such as auth can tell.
+        for(const feature of features)req.user??=await feature.session?.(request)
       }
     }catch(e){
       console.error(e)
@@ -107,7 +132,7 @@ export const server=createServer(async(req,res)=>{
       if(typeof input!=='string')throw Error('Expected input to be a string.')
       if(Buffer.byteLength(input)>LIMIT)return fail(res,413,'The input is larger than '+LIMIT+' bytes.')
       const result=run(input)
-      for(const feature of features)await feature.ran?.({input,body:fields,result})
+      for(const feature of features)await feature.ran?.({input,body:fields,result,user:req.user??null,accounts:features.some(f=>f.session)})
       send(res,200,result)
     }catch(e){fail(res,400,e instanceof SyntaxError?'The body is not valid JSON.':e.message)}
   })

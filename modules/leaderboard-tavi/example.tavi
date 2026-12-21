@@ -1,4 +1,4 @@
-import { leaderboard } from "leaderboard"
+import { leaderboard } from "leaderboard-tavi"
 
 const text = await readText()
 leaderboard({name: "Draft club"}, {Words: "Most words", Characters: "Longest drafts"})

@@ -74,7 +74,7 @@ function serverFeatures(dest,features){
       else if(entry.name.endsWith('.js')){
         const source=readFileSync(path,'utf8')
         const depth=path.slice(join(dest,'vendor').length+1).split(/[\\/]/).length-1
-        const fixed=source.replace(/(from\s*['"])@profullstack\/([a-z0-9-]+)(['"])/g,(_,a,pkg,b)=>a+'../'.repeat(depth)+pkg+'/src/index.js'+b)
+        const fixed=source.replace(/(from\s*['"])(?:@profullstack\/)?([a-z0-9-]+)(['"])/g,(all,a,pkg,b)=>vendor.has(pkg)?a+'../'.repeat(depth)+pkg+'/src/index.js'+b:all)
         if(fixed!==source)writeFileSync(path,fixed)
       }
     }

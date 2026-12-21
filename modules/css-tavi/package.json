@@ -1,5 +1,5 @@
 {
-  "name": "css",
+  "name": "css-tavi",
   "version": "0.1.0",
   "description": "Style HTML interfaces with the Profullstack house design system: @profullstack/css 0.6.3 with its widgets, 27 looks, light and dark themes and a TV mode, plus the @profullstack/modern-css 0.2.0 classes. The stylesheet is inlined, so a page needs no network.",
   "builtins": ["look", "theme", "corners", "inputMode"],

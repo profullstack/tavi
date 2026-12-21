@@ -7,7 +7,7 @@ import {modules} from '../src/modules.mjs'
 import {compile} from '../src/compiler.mjs'
 import {minify,rules} from './house-css.mjs'
 
-const house=modules.find(m=>m.name==='css')
+const house=modules.find(m=>m.name==='css-tavi')
 const looks=Object.keys(house.looks)
 assert.equal(looks.length,27)
 assert.deepEqual(Object.values(house.categories).flat().sort(),[...looks].sort())
@@ -69,10 +69,10 @@ const tavi=(...args)=>execFileSync(resolve('tavi'),args,{cwd:root,encoding:'utf8
 try{
   writeFileSync(join(root,'tavi.json'),'{}\n')
   tavi('install','@profullstack/css')
-  assert.deepEqual(JSON.parse(readFileSync(join(root,'tavi.json'),'utf8')).dependencies,{css:house.version})
+  assert.deepEqual(JSON.parse(readFileSync(join(root,'tavi.json'),'utf8')).dependencies,{'css-tavi':house.version})
   tavi('install','@profullstack/modern-css','ui')
-  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(root,'tavi.json'),'utf8')).dependencies),['css','ui'])
-  assert.match(tavi('search','looks'),/^css@/)
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(root,'tavi.json'),'utf8')).dependencies),['css-tavi','ui'])
+  assert.match(tavi('search','looks'),/^css-tavi@/)
   assert.match(tavi('info','css'),/High converting: clarity, split, midnight, urgency\n/)
   writeFileSync(join(root,'page.tavi'),house.example)
   assert.equal(tavi('run','page.tavi'),compile(house.example).ui.page)

@@ -1,0 +1,13 @@
+{
+  "name": "auth-system-tavi",
+  "version": "0.1.0",
+  "description": "Accounts for the API target: register, sign in, refresh, sign out, profile and password change with email and password. It is @profullstack/auth-system 0.8.4 with users kept in SQLite. With protect on, the program only runs for signed-in callers, and a leaderboard ranks accounts instead of names anyone can send.",
+  "builtins": ["auth"],
+  "upstream": {"@profullstack/auth-system": "0.8.4", "bcryptjs": "2.4.3"},
+  "feature": {
+    "settings": {"protect": "boolean", "path": "string", "minLength": "number", "accessMinutes": "number", "refreshDays": "number"},
+    "vendor": ["auth-system", "bcryptjs", "jsonwebtoken", "uuid"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2]
+}

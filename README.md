@@ -127,7 +127,7 @@ Edit packages/shared/main.tavi and run tavi sync. The browser validates named fi
 
 ~~~js
 import { main, h1, form, label, input, button } from "ui"
-import { look, theme } from "css"
+import { look, theme } from "css-tavi"
 
 look("midnight")
 main({class: "container section stack"},
@@ -145,7 +145,7 @@ Importing from css styles the page with the Profullstack house design system ins
 
 ~~~js
 import { main, h1 } from "ui"
-import { siteFooter } from "footer"
+import { siteFooter } from "footer-tavi"
 
 main(h1("Field notes"))
 siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"})
@@ -158,8 +158,8 @@ siteFooter ends the page with the Profullstack footer: your links, the house lin
 [Routes, settings and storage](https://tavi.pit.world/docs#server-features)
 
 ~~~js
-import { leaderboard } from "leaderboard"
-import { throttle } from "throttle"
+import { leaderboard } from "leaderboard-tavi"
+import { throttle } from "throttle-tavi"
 
 const text = await readText()
 throttle({limit: 100}, {"/run": 20})
@@ -168,6 +168,20 @@ print("Words", text.words())
 ~~~
 
 A server feature is one line that turns on a house package in the API target. tavi sync copies the feature and its packages into apps/api, so the server still runs with no npm install. leaderboard is @profullstack/leaderboard 0.3.1: POST /run with a player records the printed numbers, and /leaderboard serves the boards, RSS, share cards and the embed widget, kept in SQLite under TAVI_DATA_DIR. throttle is @profullstack/throttle 0.5.2: per-caller limits on every route, answered with 429 or with an x402 offer when the gateway is configured.
+
+### Accounts in Tavi 0.3.5
+
+[Routes and settings](https://tavi.pit.world/docs#feature-auth)
+
+~~~js
+import { auth } from "auth-system-tavi"
+
+const text = await readText()
+auth({protect: true})
+print("Words", text.words())
+~~~
+
+auth-system-tavi is @profullstack/auth-system 0.8.4 as a server feature: register, sign in, refresh, sign out, profile and password change under /auth, with bcrypt hashes in SQLite under TAVI_DATA_DIR. With protect on, POST /run needs a bearer token. A leaderboard in the same program then ranks accounts. Ports of house npm packages are named NAME-tavi (css-tavi, footer-tavi, leaderboard-tavi, throttle-tavi, auth-system-tavi); the npm name is an alias and the npm packages are unchanged.
 
 ### UI library
 

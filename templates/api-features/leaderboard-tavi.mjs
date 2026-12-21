@@ -36,15 +36,16 @@ export default async function leaderboard({options,items},config,env=process.env
     routes:[basePath,basePath+'.json',basePath+'/embed.js'],
     handle:request=>lb.handle(request),
     // POST /run with {"player": "id", "name": "Shown name"} records this run's numbers.
-    // The player id is whatever the caller sends. Put sign-in in front before it is worth cheating.
-    async ran({body,result}){
-      const player=body?.player
+    // Without the auth feature the player id is whatever the caller sends.
+    async ran({body,result,user,accounts}){
+      // With the auth feature on, the player is the signed-in account and nothing the caller types.
+      const player=accounts?user?.id:body?.player
       if(typeof player!=='string'||!/^[\w.@:-]{1,64}$/.test(player))return
       const scores={}
       for(const output of result.outputs)
         if(metrics.has(output.label)&&typeof output.value==='number'&&Number.isFinite(output.value))scores[metrics.get(output.label)]=output.value
       if(!Object.keys(scores).length)return
-      const name=typeof body.name==='string'?body.name.slice(0,60):undefined
+      const name=accounts?user.name:typeof body?.name==='string'?body.name.slice(0,60):undefined
       const badges=await lb.record({player,name,metrics:scores})
       result.leaderboard={player,recorded:scores,badges:(badges??[]).map(b=>b.label??b.id??b),board:basePath}
     }

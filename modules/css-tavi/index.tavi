@@ -1,4 +1,4 @@
-// Built into Tavi 0.3.2. Importing from "css" swaps Tavi's default page styles
+// Built into Tavi 0.3.2. Importing from "css-tavi" swaps Tavi's default page styles
 // for @profullstack/css. Write the same semantic HTML and the documented classes.
 // look("bento")       one of the 27 house looks, listed by tavi info css
 // theme("dark")       "light", "dark" or "auto" (the default, follows the device)

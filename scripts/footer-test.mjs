@@ -7,7 +7,7 @@ import {modules} from '../src/modules.mjs'
 import {compile} from '../src/compiler.mjs'
 import {template} from '../src/footer.mjs'
 
-const m=modules.find(m=>m.name==='footer')
+const m=modules.find(m=>m.name==='footer-tavi')
 assert.deepEqual(m.exports,['siteFooter'])
 assert.equal(template.version,m.upstream['@profullstack/footer'])
 const page=source=>compile('import { main, h1, html, head, body, title, footer } from "ui"\nimport { siteFooter } from "footer"\n'+source).ui.page
@@ -39,7 +39,7 @@ const tavi=(...args)=>execFileSync(resolve('tavi'),args,{cwd:root,encoding:'utf8
 try{
   writeFileSync(join(root,'tavi.json'),'{}\n')
   tavi('install','@profullstack/footer')
-  assert.deepEqual(JSON.parse(readFileSync(join(root,'tavi.json'),'utf8')).dependencies,{footer:m.version})
+  assert.deepEqual(JSON.parse(readFileSync(join(root,'tavi.json'),'utf8')).dependencies,{'footer-tavi':m.version})
   writeFileSync(join(root,'page.tavi'),m.example)
   assert.equal(tavi('run','page.tavi'),compile(m.example).ui.page)
   tavi('web','page.tavi')

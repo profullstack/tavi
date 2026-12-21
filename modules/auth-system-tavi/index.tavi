@@ -1,0 +1,9 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// auth()                       accounts under /auth, the program stays open to everyone
+// auth({protect: true})        POST /run needs Authorization: Bearer ACCESS_TOKEN
+// Settings: protect, path (default "/auth"), minLength (default 8), accessMinutes (60), refreshDays (7).
+// Set AUTH_SECRET to 32 or more random characters, and TAVI_DATA_DIR to keep accounts.
+// See https://tavi.pit.world/docs#feature-auth for the routes.
+function sessionSeconds(minutes: number): number {
+  return minutes * 60
+}

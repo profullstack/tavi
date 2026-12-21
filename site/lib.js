@@ -145,7 +145,7 @@ main({class: "container section stack"},
 `
 function themeGallery(card,m){
   const links=child(card,'div','','actions')
-  child(links,'a','Edit in Playground','primary').href='/playground?package=css'
+  child(links,'a','Edit in Playground','primary').href='/playground?package=css-tavi'
   child(links,'a','Classes and settings').href='/docs#themes'
   child(card,'pre','import { look } from "css"\nlook("bento")')
   const gallery=child(card,'div','','looks')
@@ -187,7 +187,7 @@ function themeGallery(card,m){
     copy.onclick=async()=>{
       try{await navigator.clipboard.writeText(line);copy.textContent='Copied';setTimeout(()=>copy.textContent=line,1300)}catch{}
     }
-    child(foot,'a','Edit in Playground','primary').href='/playground?package=css'
+    child(foot,'a','Edit in Playground','primary').href='/playground?package=css-tavi'
     view.showModal()
     big.srcdoc=await page(name)
   }
@@ -288,7 +288,7 @@ for(const m of modules){
     child(card,'a','Plot live text statistics').href='/playground?package=chart-input'
   }
   else if(m.name==='ui')uiGuide(card,m)
-  else if(m.name==='css')themeGallery(card,m)
+  else if(m.name==='css-tavi')themeGallery(card,m)
   else{
     const details=child(card,'details')
     child(details,'summary','Example and source')
@@ -377,4 +377,6 @@ function filter(){
 }
 $('search').oninput=filter
 filter()
-if(rows.some(row=>row.card.id===location.hash.slice(1)))$(location.hash.slice(1)).scrollIntoView()
+// An anchor written before a port took its -tavi name still finds its card.
+const wanted=[location.hash.slice(1),location.hash.slice(1)+'-tavi'].find(id=>rows.some(row=>row.card.id===id))
+if(wanted)$(wanted).scrollIntoView()

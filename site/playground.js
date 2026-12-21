@@ -6,7 +6,8 @@ const examples=[{name:'Hello Tavi',example:'const text = await readText()\nprint
 const choices=$('examples')
 const query=new URLSearchParams(location.search)
 for(const item of examples)choices.add(new Option(item.name,item.name))
-choices.selectedIndex=Math.max(0,examples.findIndex(m=>m.name===query.get('package')))
+// Links written before a port took its -tavi name still open it.
+choices.selectedIndex=Math.max(0,examples.findIndex(m=>m.name===query.get('package')),examples.findIndex(m=>m.name===query.get('package')+'-tavi'))
 let plots,revision=0
 async function run(){
   const current=++revision
