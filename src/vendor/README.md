@@ -14,3 +14,17 @@ ports/c/include and LICENSE are unmodified. Only Tavi terminal dashboards
 link this renderer. The Tavi binding has its own version.
 
 Acorn 8.15.0 (MIT) from acorn@8.15.0, unmodified dist/acorn.mjs and LICENSE. Parses device module imports without executing project code.
+
+The css package inlines @profullstack/css 0.6.3 (css/) and @profullstack/modern-css 0.2.0
+(modern-css/), both MIT, from https://github.com/profullstack/css and
+https://github.com/profullstack/modern-css. The files are unmodified copies of the published
+css/ directory, modern.css, functions.css and each LICENSE. scripts/house-css.mjs flattens
+the imports, strips comments and cuts looks.css into one chunk per look, and
+node scripts/modules.mjs writes the result into src/modules.mjs. After replacing the files
+with a newer release, run node scripts/modules.mjs and then node scripts/css-browser-check.mjs,
+which uses headless Chrome to compare the rules parsed from the inlined sheet with the
+rules parsed from these files, for the base sheet and for every look.
+
+Original registry tarball checksums (SHA-512)
+6b70c2c61859631b6bc89a0b93bd69c21c63b5332759e795383d7b7f22166aeb5a002f80fbffc4225c92856b436b5d63c95a82d2dd73a6bad6f233cee180097b  profullstack-css-0.6.3.tgz
+729ebb69de241f220a8e623af210b9cd3c9c21ebd2b15238ef304528f3b90c8b44d64c65f2a4d296b399f9561cad479fef524a6f376970aedb2bdc5cba219e82  profullstack-modern-css-0.2.0.tgz

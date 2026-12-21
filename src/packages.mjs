@@ -23,7 +23,7 @@ export function project(dir=process.cwd()){
 export async function packages(command,args){
   if(command==='uninstall')command='remove'
   if(args[0]==='plugin'&&['add','install','remove'].includes(command))args=args.slice(1)
-  args=args.map(spec=>spec.replace(/^lodash(?=@|$)/,"stl").replace(/^@profullstack\/(x402-gateway|hqtui|charts)(?=@|$)/,'$1'))
+  args=args.map(spec=>spec.replace(/^lodash(?=@|$)/,"stl").replace(/^@profullstack\/(x402-gateway|hqtui|charts|css)(?=@|$)/,'$1').replace(/^@profullstack\/modern-css(?=@|$)/,'css'))
   const [query='']=args
   if(command==='search'){
     const results=modules.filter(m=>[m.name,m.description,...m.exports].join(' ').toLowerCase().includes(query.toLowerCase()))
@@ -34,7 +34,8 @@ export async function packages(command,args){
   if(command==='info'){
     const m=modules.find(m=>m.name===query)
     if(!m)throw Error('Try tavi search for bundled packages')
-    console.log(m.name+'@'+m.version+'  '+m.description+'\n'+m.exports.join(', ')+'\n\n'+m.example)
+    console.log(m.name+'@'+m.version+'  '+m.description+'\n'+m.exports.join(', ')+'\n'+
+      (m.categories?'\n'+Object.entries(m.categories).map(([group,names])=>group+': '+names.join(', ')).join('\n')+'\n':'')+'\n'+m.example)
     return
   }
   const {config,file}=project()

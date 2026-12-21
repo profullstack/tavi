@@ -1,5 +1,6 @@
 // Bundle the same versioned Tavi sources into the CLI, browser and MCP compiler.
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs'
+import {houseCSS} from './house-css.mjs'
 // Every module carries a benchmark of its example for its current version.
 // python3 bench/modules/run.py --save writes it. --check rejects a module without one.
 const checking = process.argv.includes('--check')
@@ -30,6 +31,8 @@ const catalog = readdirSync('modules',{withFileTypes:true}).filter(e=>e.isDirect
     exports.push(...meta.elements)
   }
   if(name==='charts')meta.live=readFileSync('examples/chart-input.tavi','utf8')
+  // The house stylesheet travels in the catalog, so the CLI, browser and MCP compilers inline the same bytes.
+  if(name==='css')Object.assign(meta,houseCSS())
   return {...meta,exports,source,example:read('example.tavi'),benchmark:benchmark(name,meta.version)}
 }).sort((a,b)=>a.name.localeCompare(b.name))
 const file='src/modules.mjs'

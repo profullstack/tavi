@@ -42,7 +42,7 @@ import {mkdirSync,writeFileSync,rmSync,mkdtempSync} from 'node:fs'
 import {resolve} from 'node:path'
 execFileSync(process.execPath,['scripts/modules.mjs','--check'])
 for(const m of modules){
-  if(m.name==="charts") continue // Visual output is checked separately below.
+  if(m.name==="charts"||m.name==="css") continue // Visual output is checked separately below.
   const ir=compile(m.example)
   const app=new WebAssembly.Instance(new WebAssembly.Module(wasm(ir))).exports
   const data=Buffer.from(m.input)
@@ -143,6 +143,7 @@ await import('./scripts/stats-test.mjs')
 await import('./scripts/bench-runtimes-test.mjs')
 await import('./scripts/reductions-test.mjs')
 await import('./scripts/forms-test.mjs')
+await import('./scripts/css-test.mjs')
 await import('./scripts/charts-test.mjs')
 await import('./scripts/stl-test.mjs')
 await import('./scripts/deploy-test.mjs')

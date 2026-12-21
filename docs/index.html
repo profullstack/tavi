@@ -326,6 +326,41 @@ table({id: "tests"},
 <p>Use <code>screen</code> for a title and subtitle. HTML screens and the original single-input metric widgets use separate renderers. To supply your own document and skip Tavi’s theme and local form handler, use one top-level <code>html</code> call with <code>head</code> and <code>body</code>. In a trusted local build, <code>style</code> and <code>script</code> accept literal CSS and JavaScript. Treat these as executable source.</p>
 </section>
 
+<section id="themes">
+<h2>Themes and house CSS</h2>
+<p><a href="/playground?package=css">Edit a themed page in the Playground</a> · <a href="/lib#css">Package details</a></p>
+<p>Import from <code>css</code> and the page is styled with the Profullstack house design system in place of Tavi’s default styles. It is <code>@profullstack/css</code> with its widgets and platform layers, all 27 looks, and the <code>@profullstack/modern-css</code> classes. The package is bundled, so <code>tavi install css</code> writes a pin and uses no network. <code>@profullstack/css</code> and <code>@profullstack/modern-css</code> are aliases for the same package.</p>
+<!--example:css-->
+<p>The stylesheet is inlined in the page. A page carries the base sheet and the one look it names, about 51 KB before compression, and loads nothing from the network. It works the same in the PWA, the desktop and mobile shells, the standalone HTML that the CLI prints and the Playground preview.</p>
+<h3 id="theme-settings">Page settings</h3>
+<div class="scroll"><table><thead><tr><th>Call</th><th>Values</th><th>Effect</th></tr></thead><tbody>
+<tr><th scope="row"><code>look("bento")</code></th><td>Any look below</td><td>Sets <code>data-look</code> on the html element and adds that look’s rules.</td></tr>
+<tr><th scope="row"><code>theme("dark")</code></th><td><!--css-themes--></td><td>Sets <code>data-theme</code>. The default, <code>auto</code>, follows the device. A look brings its own colors and ignores the theme.</td></tr>
+<tr><th scope="row"><code>corners("squircle")</code></th><td><!--css-corners--></td><td>Reshapes every surface where the browser supports <code>corner-shape</code>. Others keep round corners.</td></tr>
+<tr><th scope="row"><code>inputMode("tv")</code></th><td><!--css-input-modes--></td><td>Ten-foot sizes, an overscan-safe inset and loud focus rings for a TV app.</td></tr>
+</tbody></table></div>
+<p>Each call is optional and may appear once. Without <code>look</code> you get the plain house style. Importing from <code>css</code> without HTML elements is an error, because the metric widgets and native charts do not read CSS.</p>
+<h3 id="looks">All 27 looks</h3>
+<!--css-looks-->
+<h3 id="theme-classes">Write the markup the stylesheet expects</h3>
+<p>Use semantic elements first: <code>main</code>, <code>header</code>, <code>nav</code>, <code>section</code>, <code>article</code>, <code>form</code>, <code>label</code>, <code>button</code>, <code>table</code>, <code>details</code> and <code>dialog</code> are styled without classes. Then add the documented classes and data attributes. Quote an attribute name that has a hyphen.</p>
+<pre data-label="Layout, components and widgets">main({class: "container section stack"},
+  section({class: "grid", "data-columns": "3"},
+    article({class: "card stack"}, h2("Plan"), p("Twelve seats")),
+    article({class: "card stack"}, span({class: "badge", "data-tone": "success"}, "Open"))),
+  p({class: "alert", role: "status", "data-tone": "warning"}, "Two seats left"),
+  button({"data-variant": "secondary"}, "Cancel"))</pre>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Names</th></tr></thead><tbody>
+<tr><th scope="row">Layout</th><td><code>container</code> <code>prose</code> <code>stack</code> <code>cluster</code> <code>grid</code> <code>split</code> <code>section</code>, with <code>data-space</code>, <code>data-columns</code>, <code>data-rules</code>, <code>data-reveal</code> and <code>data-justify</code></td></tr>
+<tr><th scope="row">Components</th><td><code>card</code> <code>button</code> <code>alert</code> <code>badge</code> <code>carousel</code>, with <code>data-variant</code> and <code>data-tone</code></td></tr>
+<tr><th scope="row">Widgets</th><td><code>scroller</code> <code>tile</code> <code>icon-button</code> <code>menu</code> <code>media</code> <code>avatar</code> <code>calendar</code> <code>field-group</code> <code>swatches</code> <code>segmented</code> <code>toasts</code> <code>steps</code> <code>skeleton</code> <code>stat</code> <code>ring</code> <code>breadcrumbs</code> <code>pagination</code> <code>rating</code> <code>dropzone</code> <code>timeline</code> <code>inbox</code></td></tr>
+<tr><th scope="row">Modern CSS</th><td><code>subgrid-cards</code> <code>subgrid-card</code> <code>squircle</code> <code>corner-bevel</code> <code>corner-notch</code> <code>corner-scoop</code> <code>stuck-header</code> <code>grid-rules</code> <code>accordion</code> <code>reading-flow-grid</code> <code>reading-flow-flex</code></td></tr>
+<tr><th scope="row">Tokens</th><td><code>--pf-color-*</code> <code>--pf-space-*</code> <code>--pf-radius-*</code> <code>--pf-font-*</code> <code>--pf-text-*</code> for your own rules in a <code>style</code> element</td></tr>
+</tbody></table></div>
+<p>When the program starts with its own <code>main</code>, Tavi leaves the layout to you. Otherwise it wraps the page in <code>main</code> with <code>container section stack</code>. With a top-level <code>html</code> call, Tavi adds the stylesheet to your <code>head</code> and the look to your <code>html</code> element. The stylesheet only styles markup. Opening a dialog, switching a tab or paging a scroller is still native HTML or your own <code>script</code>.</p>
+<p>The vendored sources are <code>@profullstack/css</code> <!--css-version--> and <code>@profullstack/modern-css</code> <!--modern-css-version-->, both MIT.</p>
+</section>
+
 <section id="platforms">
 <h2>Platform projects</h2>
 <p>Start in the monorepo root after <a href="#sync">syncing the shared program</a>. The ZIP contains buildable source projects. You supply the platform SDKs, app identifiers and signing credentials.</p>

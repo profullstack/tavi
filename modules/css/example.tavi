@@ -1,0 +1,19 @@
+import { main, header, h1, p, section, article, h2, form, label, input, button, span } from "ui"
+import { look, theme, corners } from "css"
+
+look("bento")
+theme("light")
+corners("squircle")
+
+main({class: "container section stack"},
+  header({class: "stack", "data-space": "sm"},
+    span({class: "badge", "data-tone": "success"}, "Open"),
+    h1("Workshop signup"),
+    p({class: "muted"}, "Two hours, twelve seats, bring a laptop.")),
+  section({class: "grid", "data-columns": "2"},
+    article({class: "card stack"}, h2("When"), p("Saturday at ten.")),
+    article({class: "card stack"}, h2("Where"), p("The upstairs room."))),
+  form({class: "stack"},
+    label("Name", input({name: "name", required: true})),
+    label("Email", input({name: "email", type: "email", required: true})),
+    button("Save my seat")))

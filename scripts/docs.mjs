@@ -10,7 +10,7 @@ const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const kits={js:'JavaScript',ts:'TypeScript',extension:'Browser extension',watch:'Apple Watch and Wear OS',charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
-const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
+const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',css:'signup.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{
   const sorted=[...a].sort((a,b)=>a-b)
@@ -59,6 +59,7 @@ const starterList=Object.entries(kits).map(([key,name])=>{
 })
 const packages=modules.map(m=>'<a href="/lib#'+m.name+'">'+m.name+'</a>')
 const uiModule=modulesByName.get('ui')
+const house=modulesByName.get('css')
 const tags=values=>'<div class="packages">'+values.map(name=>'<code>'+name+'</code>').join(' ')+'</div>'
 const jsBench=json('bench/js-results.json')
 const jsRows=Object.keys(jsBench.cases['16']).map(name=>'<tr><th scope="row">'+escape(name)+'</th>'+['16','1048576'].map(size=>'<td>'+median(jsBench.cases[size][name]).toFixed(2)+'</td>').join('')+'</tr>').join('')
@@ -69,6 +70,10 @@ let html=read('docs/index.html')
   .replace('<!--form-example-->','<pre data-label="workshop.tavi">'+escape(uiModule.form.trim())+'</pre>')
   .replace('<!--stl-helpers-->',Object.entries(helpers).map(([title,names])=>'<h3>'+title+'</h3>'+tags(names.split(' ').concat(title==='Math'?['average']:[]))).join(''))
   .replace('<!--input-types-->',tags(uiModule.inputTypes))
+  .replace('<!--css-themes-->',tags(house.themes)).replace('<!--css-corners-->',tags(house.corners)).replace('<!--css-input-modes-->',tags(house.inputModes))
+  .replace('<!--css-version-->',house.upstream['@profullstack/css']).replace('<!--modern-css-version-->',house.upstream['@profullstack/modern-css'])
+  .replace('<!--css-looks-->','<div class="scroll"><table><thead><tr><th>Group</th><th>Look</th><th>What it looks like</th></tr></thead><tbody>'+
+    Object.entries(house.categories).flatMap(([group,looks])=>looks.map(look=>'<tr><td>'+escape(group)+'</td><th scope="row"><code>'+look+'</code></th><td>'+escape(house.looks[look])+'</td></tr>')).join('')+'</tbody></table></div>')
   .replace('<!--html-elements-->',tags(uiModule.elements.map(name=>name+'()')))
   .replaceAll('{{version}}',json('package.json').version)
   .replaceAll('{{count}}',modules.length)

@@ -121,6 +121,24 @@ tavi -m http-server 0 -d apps/pwa
 
 Edit packages/shared/main.tavi and run tavi sync. The browser validates named fields and shows a local JSON preview. Set an explicit action and method for browser submission. HTML screens use WebKitGTK on Linux, WKWebView on Apple platforms and Android WebView. The CLI emits a standalone HTML document. Use tavi install ui to update an existing project pin. Older native shells need a fresh starter.
 
+### House themes in Tavi 0.3.2
+
+[Edit a themed page](https://tavi.pit.world/playground?package=css) · [All 27 looks and the class list](https://tavi.pit.world/docs#themes)
+
+~~~js
+import { main, h1, form, label, input, button } from "ui"
+import { look, theme } from "css"
+
+look("midnight")
+main({class: "container section stack"},
+  h1("Join the list"),
+  form({class: "stack"},
+    label("Email", input({type: "email", name: "email", required: true})),
+    button("Review")))
+~~~
+
+Importing from css styles the page with the Profullstack house design system instead of Tavi's default form styles: @profullstack/css 0.6.3 with its widgets, 27 looks, light and dark themes and TV mode, plus the @profullstack/modern-css 0.2.0 classes. css, @profullstack/css and @profullstack/modern-css are bundled aliases, so tavi install css uses no network. look, theme, corners and inputMode set the page. The stylesheet is inlined with only the look the page names, about 51 KB, so the page works offline on every target that shows HTML. Run tavi info css for the list of looks.
+
 ### UI library
 
 [Try Draft next to its source](https://tavi.pit.world/lib#ui) or [look up each UI control](https://tavi.pit.world/docs#ui-controls). Type Hello Tavi to see 2 words and 5% progress. In the app starter, run `tavi run packages/shared/main.tavi -- --sample` to use the sample button from a terminal.

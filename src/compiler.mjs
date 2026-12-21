@@ -40,16 +40,36 @@ const htmlCSS=[
  'input[type=checkbox],input[type=radio]{margin:0 8px 0 0;vertical-align:middle;width:18px;height:18px}button,input[type=submit],input[type=reset]{cursor:pointer;padding:11px 18px;border:1px solid #173527;background:#173527;color:#e6ffa0;font-weight:650;border-radius:10px;margin:4px 8px 4px 0}',
  'button[type=reset],input[type=reset]{background:white;color:#173527;border-color:#b4c7b7}summary{cursor:pointer}summary:focus-visible,:focus-visible{outline:3px solid #609344;outline-offset:3px}pre[data-tavi-result]{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#152d20;color:#dcfa94;border-radius:12px}'
 ].join('\n')
+// The house stylesheet: @profullstack/css with only the look the page names.
+function houseCSS({look,corners}){
+  const {styles,upstream}=modules.find(m=>m.name==='css')
+  return '/* '+Object.entries(upstream).map(([name,version])=>name+' '+version).join(', ')+', MIT */'+styles.base+
+    (look?'@layer pf.looks{'+styles.looks.filter(([names])=>!names||names.split(' ').includes(look)).map(part=>part[1]).join('')+'}':'')+
+    (corners?':root{--pf-corner-shape:'+corners+'}':'')+'pre[data-tavi-result]{white-space:pre-wrap;overflow-wrap:anywhere}'
+}
 function htmlPage(ui,nonce=''){
   const title=escapeUI(ui.screen||'Tavi')
   const intro=(ui.screen?'<h1>'+title+'</h1>':'')+(ui.subtitle?'<p>'+escapeUI(ui.subtitle)+'</p>':'')
   const helper='<script'+(nonce?' nonce="'+nonce+'"':'')+'>('+previewForms.toString()+')()<'+'/script>'
   const policy=nonce?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'nonce-'+nonce+'\'; form-action \'none\'; base-uri \'none\'; img-src data:">':''
-  if(/^<html[ >]/.test(ui.body)&&!nonce)return '<!doctype html>'+ui.body
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8">'+policy+
+  const css=ui.css
+  const style='<style>'+(css?houseCSS(css):htmlCSS)+'</style>'
+  const look=css?(css.look?' data-look="'+css.look+'"':'')+(css.theme&&css.theme!=='auto'?' data-theme="'+css.theme+'"':'')+(css.input?' data-input="'+css.input+'"':''):''
+  if(/^<html[ >]/.test(ui.body)&&!nonce){
+    if(!css)return '<!doctype html>'+ui.body
+    // The program wrote its own document. Add the look to its html element and the sheet to its head.
+    const open=ui.body.indexOf('>')
+    const named=new Set([...ui.body.slice(0,open).matchAll(/ ([^\s=>]+)/g)].map(m=>m[1].toLowerCase()))
+    const rest=ui.body.slice(open+1)
+    return '<!doctype html>'+ui.body.slice(0,open)+look.split(/ (?=data-)/).filter(a=>a&&!named.has(a.split('=')[0])).map(a=>' '+a).join('')+'>'+
+      (/^<head[ >]/.test(rest)?rest.replace(/^<head[^>]*>/,m=>m+style):'<head>'+style+'</head>'+rest)
+  }
+  // With the house sheet a page that brings its own main keeps it. Otherwise Tavi supplies the page column.
+  const open=!css?'<main class="tavi-page">':/^<main[ >]/.test(ui.body)?'':'<main class="container section stack">'
+  return '<!doctype html><html lang="en"'+look+'><head><meta charset="utf-8">'+policy+
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
-    (nonce?'':'<link rel="manifest" href="./app.webmanifest">')+'<style>'+htmlCSS+'</style>'+helper+
-    '</head><body><main class="tavi-page">'+intro+ui.body+'</main></body></html>'
+    (nonce?'':'<link rel="manifest" href="./app.webmanifest">')+style+helper+
+    '</head><body>'+open+intro+ui.body+(open?'</main>':'')+'</body></html>'
 }
 
 // No user code runs on the Playground origin. The child frame has a unique
@@ -302,7 +322,7 @@ function parse(source, pins, library=false, lookup) {
       while (take(',')) names.push(name())
       need('}'); need('from')
       const requested=literal()
-      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested
+      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested==='@profullstack/css'||requested==='@profullstack/modern-css'?'css':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       const legacy=spec==="ui" && pins.ui==="0.1.0"
@@ -311,6 +331,7 @@ function parse(source, pins, library=false, lookup) {
       const exports=parse(pkg.source,{},true).functions
       for(const name of pkg.builtins??[])exports.set(name,{builtin:true})
       for(const key of pkg.elements??[])exports.set(key,{builtin:true,element:true})
+      if(spec==='css')ui.css??={}
       for(const key of names){
         if(legacy && pkg.elements.includes(key))fail('Run tavi install ui to update the 0.1.0 pin for HTML controls',at)
         if(!exports.has(key)) fail(spec+' exports '+pkg.exports.join(', '),at)
@@ -333,6 +354,17 @@ function parse(source, pins, library=false, lookup) {
     else if(functions.get(peek())?.package==='charts'&&functions.get(peek()).builtin)parseChart(at)
     else if(functions.get(peek())?.element){
       ui.body=(ui.body||'')+element()
+    }
+    else if(functions.get(peek())?.package==='css'){
+      // look("bento"), theme("dark"), corners("squircle"), inputMode("tv"): page settings, not elements.
+      const kind=tokens[i++][0],house=modules.find(m=>m.name==='css')
+      need('(')
+      const value=literal()
+      need(')')
+      const [key,allowed]={look:['look',Object.keys(house.looks)],theme:['theme',house.themes],corners:['corners',house.corners],inputMode:['input',house.inputModes]}[kind]
+      if(Object.hasOwn(ui.css,key))fail('Only one '+kind+' is supported per page',at)
+      if(!allowed.includes(value))fail('Unknown '+kind+' '+value+'. Use '+allowed.join(', '),at)
+      ui.css[key]=value
     }
     else if(functions.get(peek())?.package==='ui' && functions.get(peek()).builtin){
       const kind=tokens[i++][0]
@@ -536,6 +568,7 @@ export function compile(source,pins={},lookup,allowStats=false) {
       globals.set(s.key,check(r,s.type,s.at))
     }
   }
+  if(ui.css&&!ui.body)fail('The css package styles HTML elements. Add one from "ui", such as main(h1("Title"))',0)
   if(ui.body){
     if(statements.length||ui.input||ui.sampleButton||ui.clearButton)fail('Keep HTML elements separate from native input, metrics and print statements',0)
     ui.page=htmlPage(ui)
