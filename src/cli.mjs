@@ -78,6 +78,10 @@ async function main(){
   if(command==='sync')return (await import('./app-kit.mjs')).sync(file??'.')
   if(command==='install'&&file==='starter')return (await import('./starter.mjs')).starter(args[0],args.slice(1))
   if(command==='new')return (await import('./starter.mjs')).starter(file,args)
+  if(command==='publish'&&file?.endsWith('.tavi')){
+    const {project}=await import('./packages.mjs')
+    return (await import('./registry.mjs')).publishModule(file,args,project().config)
+  }
   if(command==='publish')return (await import('./publish.mjs')).publish(file,args)
   if(command==='pay')return (await import('./pay.mjs')).main(file,args)
   if(['login','logout','whoami'].includes(command))return (await import('./login.mjs')).session(command,file,args)
@@ -135,6 +139,7 @@ async function main(){
     console.log('       tavi build FILE.tavi [--ci | --local]   (c0mpute CI when c0mpute.toml has the tavi job)')
     console.log('       tavi login|logout coinpay|c0mpute | tavi whoami   (each service signs in with its own OAuth flow)')
     console.log('       tavi pay login|setup|status|fetch URL|URL   (x402 payments under a budget, CoinPay account)')
+    console.log('       tavi publish FILE.tavi [--to GIT_URL] [--dry-run]   (a module, to a Git registry) | tavi install GIT_URL#NAME')
     console.log('       tavi publish chrome|firefox [DIRECTORY] [--dry-run]   (browser extension stores)')
     console.log('       tavi deploy [FILE.tavi] [--name NAME] [--domain DOMAIN]... [--dry-run]   (c0mpute hosting)')
     console.log('       tavi search [TERM] | info NAME | install [plugin] [NAME[@VERSION] | HTTPS_URL]... | remove NAME... | list')

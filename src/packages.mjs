@@ -40,7 +40,7 @@ export async function packages(command,args){
   const {config,file}=project()
   const deps=config.dependencies
   if(command==='list'){
-    console.log(Object.entries(deps).map(([name,v])=>typeof v==='string'?name+'@'+v:name+'  '+v.url+'  sha256:'+v.sha256).join('\n')||'No project pins. Use tavi search for bundled packages.')
+    console.log(Object.entries(deps).map(([name,v])=>typeof v==='string'?name+'@'+v:name+'  '+(v.git?v.git+'#'+name+'  commit:'+v.commit:v.url)+'  sha256:'+v.sha256).join('\n')||'No project pins. Use tavi search for bundled packages.')
     return
   }
   if(!args.length){
@@ -50,7 +50,7 @@ export async function packages(command,args){
       else{
         const path=cache(file,dep)
         if(!existsSync(path)){
-          const result=await download(dep.url)
+          const result=dep.git?(await import('./registry.mjs')).fetchModule(dep.git+'#'+name,dep.commit):await download(dep.url)
           if(result.sha256!==dep.sha256)throw Error('SHA-256 mismatch for '+name)
           save(file,result)
         }
@@ -65,8 +65,9 @@ export async function packages(command,args){
     if(command==='remove'){
       if(!Object.hasOwn(deps,spec))throw Error('No version pin for '+spec)
       delete deps[spec]
-    }else if(spec.includes(':')){
-      const result=await download(spec)
+    }else if(spec.includes(':')||spec.startsWith('/')||remote(spec)){
+      const registry=spec.includes('#')||!spec.includes(':')?await import('./registry.mjs'):null
+      const result=registry?registry.fetchModule(spec.includes('#')?spec:registry.registryOf(config)+'#'+spec):await download(spec)
       const {name,url,sha256,source}=result
       const bundled=modules.find(m=>m.name===name)
       if(bundled){
@@ -75,7 +76,7 @@ export async function packages(command,args){
       }else{
         if(Object.hasOwn(deps,name)&&deps[name]?.sha256!==sha256)
           throw Error('Conflicting source for '+name+'. Remove its pin first.')
-        deps[name]={url,sha256}
+        deps[name]=result.git?{git:result.git,commit:result.commit,sha256}:{url,sha256}
         fetched.push(result)
       }
     }else{
@@ -93,6 +94,10 @@ export async function packages(command,args){
 import {createHash} from 'node:crypto'
 import {compile,inspectModule} from './compiler.mjs'
 const digest=data=>createHash('sha256').update(data).digest('hex')
+// A bare name that is not bundled comes from the Git registry.
+function remote(spec){
+  return /^[a-z][a-z0-9_-]{0,62}$/.test(spec)&&!modules.some(m=>m.name===spec)
+}
 function builtin(spec){
   if(spec==='ui@0.1.0')return {...modules.find(m=>m.name==='ui'),version:'0.1.0'}
   const m=modules.find(m=>m.name===spec||m.name+'@'+m.version===spec)

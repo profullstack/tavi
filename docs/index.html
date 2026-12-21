@@ -366,7 +366,10 @@ tavi -m http-server 0 --directory out/web</pre>
 <dt><code>tavi info NAME</code></dt><dd>Show a package's version, exports and an example.</dd>
 <dt><code>tavi install NAME[@VERSION]...</code></dt><dd>Pin bundled packages in <code>tavi.json</code>. The word <code>plugin</code> is optional before a name or URL.</dd>
 <dt><code>tavi install HTTPS_URL</code></dt><dd>Download one <code>.tavi</code> file, cache it and pin its URL and SHA-256 digest.</dd>
+<dt><code>tavi install NAME</code></dt><dd>A name that is not bundled comes from the <a href="#registry">Git registry</a>. Its commit and digest are pinned.</dd>
+<dt><code>tavi install GIT_URL#NAME</code></dt><dd>Install from any Git registry by its address.</dd>
 <dt><code>tavi install</code></dt><dd>Restore and verify every dependency in <code>tavi.json</code>.</dd>
+<dt><code>tavi publish FILE.tavi</code></dt><dd><a href="#publish-module">Publish a module</a> to a Git registry.</dd>
 <dt><code>tavi list</code></dt><dd>Print the project's pins.</dd>
 <dt><code>tavi remove NAME...</code></dt><dd>Drop a pin. <code>tavi uninstall</code> is the same command.</dd>
 </dl>
@@ -381,20 +384,39 @@ tavi list</pre>
 <pre data-label="Use a direct source URL">tavi install https://tavi.pit.world/modules/units.tavi</pre>
 <p>A third-party URL such as a file ending in <code>double.tavi</code> is imported as <code>"double"</code>. Review the file before installing it. Tavi caches external functions in <code>.tavi/modules</code>, verifies their SHA-256 digest and records the URL and hash in the manifest. Run <code>tavi install</code> without arguments to restore dependencies. Source files must fit in 64 KiB and contain standalone functions. Redirects, query strings, URL credentials and install scripts are unsupported.</p>
 <h3 id="manifest">The manifest</h3>
-<p><code>tavi.json</code> is the manifest and the lockfile in one. A bundled package is pinned by version. A package from a URL is pinned by its address and digest, so a file that changes later fails with a SHA-256 mismatch.</p>
+<p><code>tavi.json</code> is the manifest and the lockfile in one. A bundled package is pinned by version. A package from a Git registry is pinned by repository, commit and digest. A package from a file URL is pinned by its address and digest. A file that changes later fails with a SHA-256 mismatch.</p>
 <pre data-label="tavi.json">{
   "dependencies": {
     "ui": "0.2.0",
     "math": "0.1.0",
     "double": {
-      "url": "https://example.org/double.tavi",
+      "git": "https://example.org/my-modules.git",
+      "commit": "the commit recorded at install",
+      "sha256": "the 64 hex digits recorded at install"
+    },
+    "half": {
+      "url": "https://example.org/half.tavi",
       "sha256": "the 64 hex digits recorded at install"
     }
   }
 }</pre>
-<p>To accept a new digest for a URL, run <code>tavi remove double</code> and install it again. Builds read <code>.tavi/modules</code> and work offline.</p>
+<p>To move to a newer commit or digest, run <code>tavi remove double</code> and install it again. Builds read <code>.tavi/modules</code> and work offline.</p>
+<h3 id="registry">Git registries</h3>
+<p>A registry is a Git repository with one file per module at its root, named <code>NAME.tavi</code> or <code>NAME/index.tavi</code>. It works the way a Homebrew tap does: anyone can host one on any Git server, and installing reads the repository with your own <code>git</code>. The public registry is a <a href="https://gateway.c0mpute.com/git/0757886f2033d8037a8ff7d99641727c0f0bd9f4ef5da174f59039dbc4f4346c/tavi-modules">c0mpute Git repository</a> that anyone can read.</p>
+<pre data-label="From the public registry, then from your own">tavi install double
+tavi install https://example.org/my-modules.git#double</pre>
+<p>To use your own registry for bare names, set <code>"registry"</code> in <code>tavi.json</code> to its Git address, or set <code>TAVI_REGISTRY</code>. Addresses can be HTTPS, SSH, <code>c0mpute://</code> or an absolute path. Bundled names always win over a registry.</p>
+<h3 id="publish-module">Publish a module</h3>
+<p>A module is one file of standalone functions, at most 64 KiB. The file name is the package name, so <code>double.tavi</code> is imported as <code>"double"</code>.</p>
+<pre data-label="A module file named double">function twice(n: number): number {
+  return n * 2
+}</pre>
+<pre data-label="Check, then publish to a registry you can push to">tavi publish double.tavi --to git@example.org:me/my-modules.git --dry-run
+tavi publish double.tavi --to git@example.org:me/my-modules.git</pre>
+<p>Publishing clones the registry, commits the file as <code>Publish double</code>, pushes with your Git credentials and prints the install command to share. An empty repository works as a new registry. A dry run prints the digest and exports and pushes nothing. To skip <code>--to</code>, set <code>"registry"</code> in <code>tavi.json</code> or <code>TAVI_REGISTRY</code>. Publishing the same file again changes nothing. A changed file becomes a new commit, and projects keep the commit they pinned until they reinstall.</p>
+<p>To host a registry on c0mpute, create a repository with a first commit, run <code>c0mpute git init my-modules --public</code> and <code>git push origin main</code>, then publish to the <code>c0mpute://</code> address it printed. The install command uses the gateway's HTTPS address, so users need only <code>git</code>. Only maintainers can push to the public registry. A module in your own registry installs the same way by its address.</p>
 <h3 id="package-speed">Speed</h3>
-<p>Bundled packages ship inside the CLI, so installing one writes a pin and uses no network. On a Linux x86-64 machine with Tavi 0.3.1, <code>tavi install ui math text</code> took 0.17 seconds and <code>tavi install</code> verified four dependencies in 0.04 seconds. A URL package is one HTTPS request of at most 64 KiB.</p>
+<p>Bundled packages ship inside the CLI, so installing one writes a pin and uses no network. On a Linux x86-64 machine with Tavi 0.3.1, <code>tavi install ui math text</code> took 0.17 seconds and <code>tavi install</code> verified four dependencies in 0.04 seconds. A URL package is one HTTPS request of at most 64 KiB. A registry package is one Git clone: <code>tavi install double</code> from the public registry took 3.1 seconds.</p>
 <h3 id="cargo">Coming from Cargo</h3>
 <dl>
 <dt><code>cargo add NAME</code></dt><dd><code>tavi install NAME</code></dd>
@@ -402,10 +424,11 @@ tavi list</pre>
 <dt><code>cargo remove NAME</code></dt><dd><code>tavi remove NAME</code></dd>
 <dt><code>cargo search TERM</code></dt><dd><code>tavi search TERM</code></dd>
 <dt><code>cargo tree</code></dt><dd><code>tavi list</code></dd>
+<dt><code>cargo publish</code></dt><dd><code>tavi publish FILE.tavi</code></dd>
 <dt><code>Cargo.toml</code> and <code>Cargo.lock</code></dt><dd><code>tavi.json</code></dd>
-<dt>crates.io</dt><dd>The <a href="/lib">bundled catalog</a>, plus any public HTTPS URL.</dd>
+<dt>crates.io</dt><dd>The <a href="/lib">bundled catalog</a> and <a href="#registry">Git registries</a>.</dd>
 </dl>
-<p>Some Cargo features have no counterpart yet. There is no central registry to publish a package to. <code>tavi publish</code> uploads browser extensions to their stores. Each bundled module has one version, so there are no version ranges and no resolver. A URL package is a single file of standalone functions with no dependencies of its own.</p>
+<p>Some Cargo features have no counterpart yet. A registry package has no version number. Its commit is the version, so there are no version ranges and no resolver. A package is a single file of standalone functions with no dependencies of its own. There is no search across registries: <code>tavi search</code> covers bundled packages.</p>
 </section>
 
 <section id="cli">
