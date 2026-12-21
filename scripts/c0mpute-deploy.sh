@@ -1,6 +1,7 @@
 #!/bin/sh
 # Release this checkout on c0mpute. The static site goes to c0mpute hosting.
 # With --api the cookbook download service is redeployed on c0mpute apps too.
+# Set TAVI_PUBLISH_HOST to publish through a host that keeps the publisher running.
 # An app answer is limited to 5 MiB, so the bundle and Git mirror stay static.
 set -eu
 api=no
@@ -31,5 +32,13 @@ if [ "$api" = yes ]; then
   # Each deploy leaves a 370 MB image here. Keep only the newest.
   docker images --format '{{.Repository}}:{{.Tag}}' c0mpute-app/tavi | sort | sed '$d' | xargs -r docker rmi >/dev/null
 fi
-c0mpute hosting publish --name tavi --domain "$site_domain" "$work/site"
+if [ -n "${TAVI_PUBLISH_HOST:-}" ]; then
+  # The copies other nodes take come from the publisher, so it has to stay up
+  # and be reachable until they hold the release. TAVI_PUBLISH_HOST is an SSH
+  # host that runs the publish command as the user service tavi-publish.
+  rsync -a --delete --exclude .c0mpute "$work/site/" "$TAVI_PUBLISH_HOST:${TAVI_PUBLISH_DIR:-scratch/tavi-site}/"
+  ssh "$TAVI_PUBLISH_HOST" 'systemctl --user restart tavi-publish.service && sleep 15 && systemctl --user is-active tavi-publish.service'
+else
+  c0mpute hosting publish --name tavi --domain "$site_domain" "$work/site"
+fi
 echo "Released $(cat "$work/release/COMMIT") to https://$site_domain"
