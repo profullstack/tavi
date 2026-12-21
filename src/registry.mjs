@@ -8,6 +8,7 @@ import {basename,dirname,join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {inspectModule} from './compiler.mjs'
 import {modules} from './modules.mjs'
+import {signedIn} from './login.mjs'
 
 const namePattern=/^[a-z][a-z0-9_-]{0,62}$/
 // Only transports that cannot run a command. ext:: and option-like values are refused.
@@ -81,7 +82,13 @@ export function fetchModule(spec,commit){
 }
 
 const usage='Usage: tavi publish FILE.tavi [--to GIT_URL] [--dry-run]\n'+
-  '  Commits the module to a Git registry and pushes. The registry is --to, TAVI_REGISTRY or "registry" in tavi.json.'
+  '  Commits the module to a Git registry and pushes. The registry is --to, TAVI_REGISTRY or "registry" in tavi.json.\n'+
+  '  Sign in first with tavi login c0mpute.'
+
+// Publishing needs a signed-in c0mpute account. The c0mpute CLI holds the session.
+function account(env){
+  try{return signedIn('c0mpute',env)}catch(e){return false}
+}
 
 export function publishModule(file,args,config,env=process.env){
   let to,dry=false
@@ -101,7 +108,9 @@ export function publishModule(file,args,config,env=process.env){
   if(!isRegistry(url))throw Error(usage)
   const install='tavi install '+installUrl(url)+'#'+name
   console.log(name+'  sha256:'+module.sha256+'\nexports '+module.exports.join(', '))
-  if(dry){console.log('Would publish to '+url+'\n'+install);return}
+  const signed=account(env)
+  if(dry){console.log((signed?'Signed in to c0mpute':'Signed out. Run tavi login c0mpute before publishing')+'\nWould publish to '+url+'\n'+install);return}
+  if(!signed)throw Error('Sign in before publishing. Run tavi login c0mpute.')
   const tmp=mkdtempSync(join(tmpdir(),'tavi-publish-'))
   try{
     clone(url,tmp)

@@ -408,7 +408,7 @@ node web-test.mjs
 
 ## Package manager and bundled modules
 
-The package manager is built into the CLI: `tavi search`, `tavi info`, `tavi install`, `tavi list`, `tavi remove` and `tavi publish FILE.tavi`. Pins live in tavi.json. A registry is a Git repository of NAME.tavi files, like a Homebrew tap: `tavi publish double.tavi --to GIT_URL` commits and pushes a module, and `tavi install GIT_URL#double` or `tavi install double` (public registry) pins its commit and SHA-256 digest. See [the docs](https://tavi.pit.world/docs#modules) for the manifest format and a Cargo command map.
+The package manager is built into the CLI: `tavi search`, `tavi info`, `tavi install`, `tavi list`, `tavi remove` and `tavi publish FILE.tavi`. Pins live in tavi.json. A registry is a Git repository of NAME.tavi files, like a Homebrew tap: after `tavi login c0mpute`, `tavi publish double.tavi --to GIT_URL` commits and pushes a module, and `tavi install GIT_URL#double` or `tavi install double` (public registry) pins its commit and SHA-256 digest. See [the docs](https://tavi.pit.world/docs#modules) for the manifest format and a Cargo command map.
 
 [Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, c0mpute, cli, geometry, hqtui, math, mcp, percent, stats, text, time, ui, units and x402-gateway. Bundled functions are available offline. Machine counters require a native target.
 
