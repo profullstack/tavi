@@ -361,6 +361,28 @@ table({id: "tests"},
 <p>The vendored sources are <code>@profullstack/css</code> <!--css-version--> and <code>@profullstack/modern-css</code> <!--modern-css-version-->, both MIT.</p>
 </section>
 
+<section id="footer">
+<h2>House footer and webring</h2>
+<p><a href="/playground?package=footer">Try it in the Playground</a> · <a href="/lib#footer">Package details</a></p>
+<p>Import <code>siteFooter</code> from <code>footer</code> to end a page with the Profullstack footer: your links, the shared house links, the <code>&lt;&lt; Profullstack &gt;&gt;</code> webring row, the newsletter form, the directory badges and the copyright line. It is <code>@profullstack/footer</code> <!--footer-version-->, and <code>@profullstack/footer</code> is an alias for the bundled package. The name is <code>siteFooter</code> because <code>footer</code> is the HTML element in <code>ui</code>.</p>
+<!--example:footer-->
+<p>Tavi renders the footer when it builds the page, from the template bundled with this release. The ring checks membership by reading the page source and runs no script, so a footer added in the browser would not count. To pick up a newer footer, upgrade Tavi and build again.</p>
+<div class="scroll"><table><thead><tr><th>Setting</th><th>Value</th><th>Effect</th></tr></thead><tbody>
+<tr><th scope="row"><code>site</code></th><td>Your homepage, required</td><td>The address every ring hop starts from. A longer address is cut to the homepage.</td></tr>
+<tr><th scope="row"><code>name</code></th><td>Text</td><td>The site name in the webring descriptor.</td></tr>
+<tr><th scope="row"><code>since</code></th><td>A year</td><td>Shows a range such as 2024 to this year in the copyright line.</td></tr>
+<tr><th scope="row"><code>tagline</code></th><td>Text</td><td>Follows the copyright, for example MIT licensed.</td></tr>
+<tr><th scope="row"><code>houseLinks</code></th><td><code>false</code></td><td>Hides the shared Terms, Privacy, GitHub and other house links.</td></tr>
+<tr><th scope="row"><code>subscribe</code></th><td><code>false</code></td><td>Replaces the newsletter form with a plain link.</td></tr>
+<tr><th scope="row"><code>c0mputeBadge</code></th><td><code>true</code></td><td>Adds the c0mpute gallery badge for a site hosted on c0mpute.</td></tr>
+</tbody></table></div>
+<p>The optional second argument lists your own links as <code>{Label: "address"}</code>. They appear before the house links. Quote a label that has a space.</p>
+<h3 id="webring">Join the ring</h3>
+<p><code>tavi web</code> and <code>tavi deploy</code> also write <code>.well-known/openwebring.json</code> for a page with a footer. Serve it from the site root with the page, then submit the site at <a href="https://rssamplifier.com/ring/profullstack">rssamplifier.com/ring/profullstack</a>.</p>
+<h3 id="footer-notes">Good to know</h3>
+<p>The footer’s stylesheet hides every other <code>footer</code> element on the page, so put your own closing line in a <code>div</code> or <code>p</code>. Its colors come from the page, so it follows the look you chose. Badge images load from their own sites, and the newsletter form posts to pit.world. A site with a content security policy needs <code>img-src https:</code> and pit.world in <code>connect-src</code> and <code>form-action</code>. In the Playground preview the links, images and form are switched off. A site on pit.world or a Moshpit name also carries the pit.world network footer after this one. That footer is served by pit.world and is not part of this package.</p>
+</section>
+
 <section id="platforms">
 <h2>Platform projects</h2>
 <p>Start in the monorepo root after <a href="#sync">syncing the shared program</a>. The ZIP contains buildable source projects. You supply the platform SDKs, app identifiers and signing credentials.</p>

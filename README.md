@@ -139,6 +139,20 @@ main({class: "container section stack"},
 
 Importing from css styles the page with the Profullstack house design system instead of Tavi's default form styles: @profullstack/css 0.6.3 with its widgets, 27 looks, light and dark themes and TV mode, plus the @profullstack/modern-css 0.2.0 classes. css, @profullstack/css and @profullstack/modern-css are bundled aliases, so tavi install css uses no network. look, theme, corners and inputMode set the page. The stylesheet is inlined with only the look the page names, about 51 KB, so the page works offline on every target that shows HTML. Run tavi info css for the list of looks.
 
+### House footer in Tavi 0.3.3
+
+[Settings and the webring descriptor](https://tavi.pit.world/docs#footer)
+
+~~~js
+import { main, h1 } from "ui"
+import { siteFooter } from "footer"
+
+main(h1("Field notes"))
+siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"})
+~~~
+
+siteFooter ends the page with the Profullstack footer: your links, the house links, the webring row, the newsletter form and the copyright line. It is @profullstack/footer 0.7.13 rendered at build time from the bundled template, so the ring's verifier finds it in the page source. footer and @profullstack/footer are bundled aliases. tavi web also writes .well-known/openwebring.json for the ring.
+
 ### UI library
 
 [Try Draft next to its source](https://tavi.pit.world/lib#ui) or [look up each UI control](https://tavi.pit.world/docs#ui-controls). Type Hello Tavi to see 2 words and 5% progress. In the app starter, run `tavi run packages/shared/main.tavi -- --sample` to use the sample button from a terminal.

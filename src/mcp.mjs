@@ -9,7 +9,7 @@ const tools=['check','run'].map(action=>({
   inputSchema:{type:'object',properties:{language:{type:'string',enum:['tavi','js','ts'],description:'JS and TS require static tavi: imports. Only the portable device subset runs here.'},source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
 export function dispatch(method,params={}){
-  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.3.2'}}
+  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.3.3'}}
   if(method==='ping')return {}
   if(method==='tools/list')return {tools}
   if(method!=='tools/call')return null

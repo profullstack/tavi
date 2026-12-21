@@ -489,6 +489,53 @@ export const modules = [
     }
   },
   {
+    "name": "footer",
+    "version": "0.1.0",
+    "description": "Add the Profullstack house footer to an HTML page: your links, the copyright line, the newsletter form, directory badges and the Profullstack webring row. It is @profullstack/footer 0.7.13 rendered at build time from its bundled template, so the ring's verifier reads it in the page source.",
+    "builtins": [
+      "siteFooter"
+    ],
+    "upstream": {
+      "@profullstack/footer": "0.7.13"
+    },
+    "input": "",
+    "expected": [],
+    "exports": [
+      "siteFooter"
+    ],
+    "source": "// Built into Tavi 0.3.3. siteFooter adds the house footer after the page content.\n// siteFooter({site: \"https://example.com/\"})\n// siteFooter({site: \"https://example.com/\", since: 2025, tagline: \"MIT licensed\"}, {Docs: \"/docs\"})\n// Settings: site (required), name, since, tagline, houseLinks, subscribe, c0mputeBadge.\n// The second argument lists your own links as label: address.\n// See https://tavi.pit.world/docs#footer for every setting and the webring descriptor.\n",
+    "example": "import { main, h1, p } from \"ui\"\nimport { look } from \"css\"\nimport { siteFooter } from \"footer\"\n\nlook(\"swiss\")\nmain({class: \"container section stack\"},\n  h1(\"Field notes\"),\n  p(\"A small site with the house footer and the webring row.\"))\nsiteFooter({site: \"https://example.com/\", since: 2025, tagline: \"MIT licensed\"},\n  {Docs: \"/docs\", Pricing: \"/pricing\"})\n",
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.3",
+      "measured": "2026-12-21",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 37.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 55.23,
+        "fastest": 37.421,
+        "spread": 0.115
+      },
+      "build_ms": {
+        "median": 131.608,
+        "fastest": 114.045,
+        "spread": 0.109
+      },
+      "run_ms": {
+        "median": 0.967,
+        "fastest": 0.525,
+        "spread": 0.158
+      },
+      "floor_ms": 0.46,
+      "tokens": 70,
+      "executable_bytes": 82448,
+      "wasm_bytes": 57,
+      "outputs_verified": 0
+    }
+  },
+  {
     "name": "geometry",
     "version": "0.1.0",
     "description": "Find the area of circles, rectangles and triangles.",

@@ -1,0 +1,6 @@
+// Built into Tavi 0.3.3. siteFooter adds the house footer after the page content.
+// siteFooter({site: "https://example.com/"})
+// siteFooter({site: "https://example.com/", since: 2025, tagline: "MIT licensed"}, {Docs: "/docs"})
+// Settings: site (required), name, since, tagline, houseLinks, subscribe, c0mputeBadge.
+// The second argument lists your own links as label: address.
+// See https://tavi.pit.world/docs#footer for every setting and the webring descriptor.

@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync,cpSync,mkdirSync,rmSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join,basename} from 'node:path'
 import {wasm} from './wasm.mjs'
+import {descriptor} from './footer.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 export function web(dest,ir,file,init=true){
   if(init)cpSync(join(root,'templates/web'),dest,{recursive:true})
@@ -16,6 +17,11 @@ export function web(dest,ir,file,init=true){
     title:ir.ui.screen||basename(file,'.tavi').replaceAll('-',' ').replace(/^./,s=>s.toUpperCase())}
   writeFileSync(join(dest,'app.json'),JSON.stringify(config))
   writeFileSync(join(dest,'app.wasm'),wasm(ir))
+  // A page with the house footer is a webring member. The ring reads this descriptor from the site root.
+  if(ir.ui.footer){
+    mkdirSync(join(dest,'.well-known'),{recursive:true})
+    writeFileSync(join(dest,'.well-known/openwebring.json'),JSON.stringify(descriptor({site:ir.ui.footer.site,name:ir.ui.footer.name??config.title}),null,2)+'\n')
+  }
   const icons=[192,512].map(s=>({src:'icon'+s+'.png',sizes:s+'x'+s,type:'image/png'}))
   writeFileSync(join(dest,'app.webmanifest'),JSON.stringify({name:config.title,short_name:config.title,start_url:'./',scope:'./',display:'standalone',theme_color:'#172722',background_color:'#f3f5ef',icons}))
   const hash=createHash('sha256')

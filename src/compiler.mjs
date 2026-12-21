@@ -1,5 +1,6 @@
 import {standardLibrary,methods} from './stl.mjs'
 import {modules} from './modules.mjs'
+import {renderFooter,descriptor,safeUrl,template as footerTemplate} from './footer.mjs'
 const voidTags=new Set('area base br col embed hr img input link meta source track wbr'.split(' '))
 function escapeUI(text){
   return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -47,20 +48,34 @@ function houseCSS({look,corners}){
     (look?'@layer pf.looks{'+styles.looks.filter(([names])=>!names||names.split(' ').includes(look)).map(part=>part[1]).join('')+'}':'')+
     (corners?':root{--pf-corner-shape:'+corners+'}':'')+'pre[data-tavi-result]{white-space:pre-wrap;overflow-wrap:anywhere}'
 }
+// The house footer is rendered at build time from the template bundled with this release, so the page
+// source carries the webring row and loads no template from a CDN.
+export function houseFooter(ui){
+  return ui.footer?renderFooter(footerTemplate,{...ui.footer,version:'bundled'}):''
+}
+// In a document the program wrote itself the footer goes last in its body.
+function withFooter(html,foot){
+  if(!foot)return html
+  const at=html.lastIndexOf('</body>')
+  if(at>=0)return html.slice(0,at)+foot+html.slice(at)
+  const end=html.lastIndexOf('</html>')
+  return end>=0?html.slice(0,end)+foot+html.slice(end):html+foot
+}
 function htmlPage(ui,nonce=''){
   const title=escapeUI(ui.screen||'Tavi')
   const intro=(ui.screen?'<h1>'+title+'</h1>':'')+(ui.subtitle?'<p>'+escapeUI(ui.subtitle)+'</p>':'')
   const helper='<script'+(nonce?' nonce="'+nonce+'"':'')+'>('+previewForms.toString()+')()<'+'/script>'
   const policy=nonce?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'nonce-'+nonce+'\'; form-action \'none\'; base-uri \'none\'; img-src data:">':''
   const css=ui.css
+  const foot=ui.footerHtml??houseFooter(ui)
   const style='<style>'+(css?houseCSS(css):htmlCSS)+'</style>'
   const look=css?(css.look?' data-look="'+css.look+'"':'')+(css.theme&&css.theme!=='auto'?' data-theme="'+css.theme+'"':'')+(css.input?' data-input="'+css.input+'"':''):''
   if(/^<html[ >]/.test(ui.body)&&!nonce){
-    if(!css)return '<!doctype html>'+ui.body
+    if(!css)return '<!doctype html>'+withFooter(ui.body,foot)
     // The program wrote its own document. Add the look to its html element and the sheet to its head.
     const open=ui.body.indexOf('>')
     const named=new Set([...ui.body.slice(0,open).matchAll(/ ([^\s=>]+)/g)].map(m=>m[1].toLowerCase()))
-    const rest=ui.body.slice(open+1)
+    const rest=withFooter(ui.body.slice(open+1),foot)
     return '<!doctype html>'+ui.body.slice(0,open)+look.split(/ (?=data-)/).filter(a=>a&&!named.has(a.split('=')[0])).map(a=>' '+a).join('')+'>'+
       (/^<head[ >]/.test(rest)?rest.replace(/^<head[^>]*>/,m=>m+style):'<head>'+style+'</head>'+rest)
   }
@@ -69,25 +84,29 @@ function htmlPage(ui,nonce=''){
   return '<!doctype html><html lang="en"'+look+'><head><meta charset="utf-8">'+policy+
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
     (nonce?'':'<link rel="manifest" href="./app.webmanifest">')+style+helper+
-    '</head><body>'+open+intro+ui.body+(open?'</main>':'')+'</body></html>'
+    '</head><body>'+open+intro+ui.body+(open?'</main>':'')+foot+'</body></html>'
 }
 
 // No user code runs on the Playground origin. The child frame has a unique
 // origin, no network access and only a nonce for the trusted local helper.
 export function htmlPreview(ui){
   const nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
-  const t=document.createElement('template')
-  t.innerHTML=ui.body
-  for(const el of t.content.querySelectorAll('*')){
-    if(['script','meta','object','embed','iframe','base','link','template','svg','math','noscript'].includes(el.localName)){
-      el.remove()
-      continue
+  // Links, images and the form of the footer are inert in the preview, like the page's own.
+  const clean=html=>{
+    const t=document.createElement('template')
+    t.innerHTML=html
+    for(const el of t.content.querySelectorAll('*')){
+      if(['script','meta','object','embed','iframe','base','link','template','svg','math','noscript'].includes(el.localName)){
+        el.remove()
+        continue
+      }
+      for(const attr of [...el.attributes]){
+        if(/^(on|src|href|target|nonce|action|formaction|formtarget|ping|poster|background|data$)/i.test(attr.name))el.removeAttribute(attr.name)
+      }
     }
-    for(const attr of [...el.attributes]){
-      if(/^(on|src|href|target|nonce|action|formaction|formtarget|ping|poster|background|data$)/i.test(attr.name))el.removeAttribute(attr.name)
-    }
+    return t.innerHTML
   }
-  return htmlPage({...ui,body:t.innerHTML},nonce)
+  return htmlPage({...ui,body:clean(ui.body),footerHtml:clean(houseFooter(ui))},nonce)
 }
 // Small recursive-descent parser. The IR holds typed, immutable values.
 // No source text is evaluated or spliced into generated identifiers.
@@ -322,7 +341,7 @@ function parse(source, pins, library=false, lookup) {
       while (take(',')) names.push(name())
       need('}'); need('from')
       const requested=literal()
-      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested==='@profullstack/css'||requested==='@profullstack/modern-css'?'css':requested
+      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested==='@profullstack/css'||requested==='@profullstack/modern-css'?'css':requested==='@profullstack/footer'?'footer':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       const legacy=spec==="ui" && pins.ui==="0.1.0"
@@ -354,6 +373,41 @@ function parse(source, pins, library=false, lookup) {
     else if(functions.get(peek())?.package==='charts'&&functions.get(peek()).builtin)parseChart(at)
     else if(functions.get(peek())?.element){
       ui.body=(ui.body||'')+element()
+    }
+    else if(functions.get(peek())?.package==='footer'){
+      // siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"}): the house footer, placed after the page content.
+      i++
+      const record=()=>{
+        need('{')
+        const out={}
+        while(!take('}')){
+          const key=peek().startsWith('"')?literal():name()
+          if(Object.hasOwn(out,key))fail('Duplicate '+key)
+          need(':')
+          if(take('true'))out[key]=true
+          else if(take('false'))out[key]=false
+          else if(peek().startsWith('"'))out[key]=literal()
+          else if(/^\d/.test(peek()))out[key]=Number(tokens[i++][0])
+          else fail('Use a string, number or boolean for '+key)
+          if(peek()!=='}')need(',')
+        }
+        return out
+      }
+      if(ui.footer)fail('Only one siteFooter is supported per page',at)
+      need('(')
+      const options=record(),links=take(',')?record():{}
+      need(')')
+      const kinds={site:'string',name:'string',tagline:'string',since:'number',houseLinks:'boolean',subscribe:'boolean',c0mputeBadge:'boolean'}
+      for(const [key,value] of Object.entries(options)){
+        if(!kinds[key])fail('Unknown footer setting '+key+'. Use '+Object.keys(kinds).join(', '),at)
+        if(typeof value!==kinds[key])fail('Use a '+kinds[key]+' for '+key,at)
+      }
+      if(!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(options.site||''))fail('Give siteFooter your homepage, such as {site: "https://example.com/"}',at)
+      try{descriptor(options)}catch{fail('Give siteFooter your homepage, such as {site: "https://example.com/"}',at)}
+      if(options.since!==undefined&&!(Number.isInteger(options.since)&&options.since>=1990&&options.since<=2100))fail('Use a four-digit year for since',at)
+      for(const [label,href] of Object.entries(links))
+        if(typeof href!=='string'||!href.trim()||!label.trim()||safeUrl(href)===null)fail('Use a web address for the '+label+' link',at)
+      ui.footer={...options,links:Object.entries(links).map(([label,href])=>({label,href}))}
     }
     else if(functions.get(peek())?.package==='css'){
       // look("bento"), theme("dark"), corners("squircle"), inputMode("tv"): page settings, not elements.
@@ -568,6 +622,7 @@ export function compile(source,pins={},lookup,allowStats=false) {
       globals.set(s.key,check(r,s.type,s.at))
     }
   }
+  if(ui.footer&&!ui.body)fail('siteFooter needs an HTML page. Add an element from "ui", such as main(h1("Title"))',0)
   if(ui.css&&!ui.body)fail('The css package styles HTML elements. Add one from "ui", such as main(h1("Title"))',0)
   if(ui.body){
     if(statements.length||ui.input||ui.sampleButton||ui.clearButton)fail('Keep HTML elements separate from native input, metrics and print statements',0)

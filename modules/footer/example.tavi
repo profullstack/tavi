@@ -1,0 +1,10 @@
+import { main, h1, p } from "ui"
+import { look } from "css"
+import { siteFooter } from "footer"
+
+look("swiss")
+main({class: "container section stack"},
+  h1("Field notes"),
+  p("A small site with the house footer and the webring row."))
+siteFooter({site: "https://example.com/", since: 2025, tagline: "MIT licensed"},
+  {Docs: "/docs", Pricing: "/pricing"})
