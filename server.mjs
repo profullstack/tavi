@@ -27,7 +27,7 @@ const scriptHash=createHash('sha256').update(formScript).digest('base64')
 const server=http.createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-"+scriptHash+"'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://pit.world; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-"+scriptHash+"'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://pit.world https://nichedb.dev; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
   const staticOrigin=process.env.TAVI_STATIC_ORIGIN
   const fromStatic=staticOrigin && req.headers.origin===staticOrigin
   const send=(status,body='',mime='text/plain')=>{res.writeHead(status,{'Content-Type':mime});res.end(body)}

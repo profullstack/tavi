@@ -44,6 +44,18 @@ $('#runtest').onclick=async()=>{
   }catch(e){$('#localresult').textContent=e.message}
   finally{$('#runtest').disabled=false}
 }
+$('#runfetch').onclick=async()=>{
+  $('#runfetch').disabled=true
+  $('#fetchresult').textContent='Asking NicheDB…'
+  try{
+    const response=await fetch('https://nichedb.dev/api/v1/collections')
+    if(!response.ok)throw Error('NicheDB answered '+response.status)
+    const {collections}=await response.json()
+    const largest=collections.sort((a,b)=>b.items-a.items).slice(0,5)
+    $('#fetchresult').textContent=largest.map(({name,items})=>name.padEnd(20)+' '+items.toLocaleString('en-US')).join('\n')
+  }catch(e){$('#fetchresult').textContent=e instanceof TypeError?'This browser could not reach nichedb.dev. Try tavi run fetch.ts in a terminal.':e.message}
+  finally{$('#runfetch').disabled=false}
+}
 const [scans,cli]=await Promise.all(['results.json','cli-results.json'].map(async p=>(await fetch('./'+p)).json()))
 const descriptions={
   unicode:'About 1 MiB of multilingual UTF-8 text. Count words, code points, line feeds and bytes.',
