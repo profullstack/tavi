@@ -1,0 +1,9 @@
+// Built into Tavi 0.3.4. A server feature: it runs in the API target that tavi sync writes.
+// throttle({limit: 100})                      requests per caller per minute, before headroom
+// throttle({limit: 100}, {"/run": 20})        a tighter allowance for one path
+// Settings: limit, windowSeconds, headroom (default 5: only a caller five times over is refused).
+// With X402_SITE_URL, CRAWL_PAY_TO and COINPAY_X402_KEY set, going over is a 402 offer.
+// See https://tavi.pit.world/docs#server-features.
+function perHour(limit: number, windowSeconds: number): number {
+  return limit * 3600 / windowSeconds
+}

@@ -1,0 +1,4 @@
+import { throttle, perHour } from "throttle"
+
+throttle({limit: 10, windowSeconds: 60}, {"/run": 5})
+print("Requests per hour", perHour(10, 60))

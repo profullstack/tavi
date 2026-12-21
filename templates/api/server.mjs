@@ -1,4 +1,5 @@
-// The shared Tavi program as an HTTP API. No dependencies: Node 22 or newer.
+// The shared Tavi program as an HTTP API. No packages to install: Node 22 or newer.
+// Server features (features/, vendor/) are copied in by tavi sync when the program uses them.
 //
 //   GET  /health        {"ok":true}
 //   GET  /openapi.json  the OpenAPI 3.1 description (also served at /)
@@ -16,6 +17,32 @@ const program=new WebAssembly.Module(readFileSync(here('./app.wasm')))
 const LIMIT=65536
 // Set TAVI_API_CORS to an origin (or *) to let a page on another origin call this.
 const cors=process.env.TAVI_API_CORS
+
+// Server features the program asked for, such as throttle(...) or leaderboard(...).
+// Each one is a file in features/ that answers a request, or lets it pass.
+const features=[]
+for(const feature of config.features??[])features.push(await (await import('./features/'+feature.name+'.mjs')).default(feature,config))
+features.sort((a,b)=>(b.first?1:0)-(a.first?1:0))
+// A feature sees the address of the socket. Behind a proxy you run yourself, TAVI_TRUST_PROXY=1
+// keeps the forwarded headers so each visitor is counted as themselves.
+function webRequest(req){
+  const headers=new Headers()
+  for(const [key,value] of Object.entries(req.headers)){
+    if(process.env.TAVI_TRUST_PROXY!=='1'&&(key==='forwarded'||key.startsWith('x-forwarded-')||key==='cf-connecting-ip'||key==='x-real-ip'))continue
+    headers.set(key,String(value))
+  }
+  if(!headers.has('x-real-ip')&&!headers.has('x-forwarded-for'))headers.set('x-real-ip',req.socket.remoteAddress??'')
+  const origin=process.env.TAVI_PUBLIC_URL||'http://'+(req.headers.host||'localhost')
+  return new Request(new URL(req.url,origin),{method:['GET','HEAD'].includes(req.method)?req.method:'GET',headers})
+}
+async function sendWeb(req,res,reply){
+  const headers=Object.fromEntries(reply.headers)
+  const cookies=reply.headers.getSetCookie()
+  if(cookies.length)headers['set-cookie']=cookies
+  if(cors&&!headers['access-control-allow-origin'])headers['access-control-allow-origin']=cors
+  res.writeHead(reply.status,headers)
+  res.end(req.method==='HEAD'?undefined:Buffer.from(await reply.arrayBuffer()))
+}
 
 // A new instance per request: no state is shared between callers.
 export function run(input=''){
@@ -40,9 +67,21 @@ function send(res,status,body,type='application/json'){
 }
 const fail=(res,status,message)=>send(res,status,{error:{message,status}})
 
-export const server=createServer((req,res)=>{
+export const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname
   if(req.method==='OPTIONS')return send(res,204,'')
+  if(features.length){
+    try{
+      const request=webRequest(req)
+      for(const feature of features){
+        const reply=await feature.handle?.(request)
+        if(reply)return await sendWeb(req,res,reply)
+      }
+    }catch(e){
+      console.error(e)
+      return fail(res,500,'A server feature failed.')
+    }
+  }
   if(req.method==='GET'&&path==='/health')return send(res,200,{ok:true})
   if(req.method==='GET'&&(path==='/'||path==='/openapi.json'))return send(res,200,openapi)
   if(path!=='/run')return fail(res,404,'Not found. Try POST /run or GET /openapi.json.')
@@ -54,19 +93,22 @@ export const server=createServer((req,res)=>{
     if(size>LIMIT+1024){fail(res,413,'The body is larger than '+LIMIT+' bytes.');req.destroy()}
     else chunks.push(chunk)
   })
-  req.on('end',()=>{
+  req.on('end',async()=>{
     if(res.writableEnded)return
     try{
       const body=Buffer.concat(chunks).toString('utf8')
-      let input=body
+      let input=body,fields=null
       if((req.headers['content-type']||'').includes('json')){
         const parsed=body?JSON.parse(body):{}
         if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Expected a JSON object.')
         input=parsed.input??''
+        fields=parsed
       }
       if(typeof input!=='string')throw Error('Expected input to be a string.')
       if(Buffer.byteLength(input)>LIMIT)return fail(res,413,'The input is larger than '+LIMIT+' bytes.')
-      send(res,200,run(input))
+      const result=run(input)
+      for(const feature of features)await feature.ran?.({input,body:fields,result})
+      send(res,200,result)
     }catch(e){fail(res,400,e instanceof SyntaxError?'The body is not valid JSON.':e.message)}
   })
 })

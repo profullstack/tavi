@@ -1,0 +1,14 @@
+{
+  "name": "leaderboard",
+  "version": "0.1.0",
+  "description": "Rank the numbers your program prints. The API target gets public leaderboards by day, week and month with streaks, badges, share cards, RSS and an embeddable widget. It is @profullstack/leaderboard 0.3.1 with no packages to install.",
+  "builtins": ["leaderboard"],
+  "upstream": {"@profullstack/leaderboard": "0.3.1"},
+  "feature": {
+    "settings": {"site": "string", "name": "string", "path": "string", "ladder": "boolean"},
+    "items": "boards",
+    "vendor": ["leaderboard"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2, 10]
+}

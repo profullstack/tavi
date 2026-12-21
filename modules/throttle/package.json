@@ -1,0 +1,14 @@
+{
+  "name": "throttle",
+  "version": "0.1.0",
+  "description": "Limit every route of the API target per caller. Going over is answered with 429 and Retry-After, or with a 402 crawl-pass offer when the x402 gateway is configured. It is @profullstack/throttle 0.5.2 with no packages to install.",
+  "builtins": ["throttle"],
+  "upstream": {"@profullstack/throttle": "0.5.2", "@profullstack/x402-gateway": "0.22.0"},
+  "feature": {
+    "settings": {"limit": "number", "windowSeconds": "number", "headroom": "number"},
+    "items": "rules",
+    "vendor": ["throttle", "x402-gateway", "keys"]
+  },
+  "input": "",
+  "expected": [600]
+}

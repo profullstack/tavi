@@ -402,6 +402,38 @@ table({id: "tests"},
 <pre data-label="From the monorepo root">sh apps/cli/build.sh &amp;&amp; apps/cli/draft --sample</pre>
 </section>
 
+<section id="server-features">
+<h2>Server features</h2>
+<p><a href="/lib#leaderboard">leaderboard</a> · <a href="/lib#throttle">throttle</a></p>
+<p>A Tavi program has no network and no storage. A server feature is one line in the program that turns on a house package in the API target, where a server already runs the program for every request. <code>tavi sync</code> copies the feature and the packages it uses into <code>apps/api</code>, so the target still runs with Node 22 or newer and nothing to install. The other targets ignore the line.</p>
+<!--example:leaderboard-->
+<pre data-label="Run it">tavi new api club
+cd club            # put the program in packages/shared/main.tavi
+tavi sync
+TAVI_DATA_DIR=./data node apps/api/server.mjs
+curl -s localhost:8080/run -H 'content-type: application/json' \
+  -d '{"input":"one two three","player":"alice","name":"Alice"}'</pre>
+<h3 id="feature-leaderboard">leaderboard</h3>
+<p>Ranks the numbers the program prints. It is <code>@profullstack/leaderboard</code> <!--leaderboard-version-->. The second argument picks the printed results that become boards, as <code>{Label: "Board title"}</code>. Leave it out and every printed number is a board. A <code>POST /run</code> that carries a <code>player</code> id, and an optional <code>name</code>, records that run’s numbers as scores and answers with the badges it earned.</p>
+<div class="scroll"><table><thead><tr><th>Path</th><th>What it serves</th></tr></thead><tbody>
+<tr><th scope="row"><code>/leaderboard</code></th><td>The full page, with <code>?board=</code>, <code>?period=</code> and <code>?me=</code></td></tr>
+<tr><th scope="row"><code>/leaderboard.json</code></th><td>Boards, periods and badges</td></tr>
+<tr><th scope="row"><code>/leaderboard/words.json</code></th><td>Ranked rows for one board. The board id is the label in lowercase.</td></tr>
+<tr><th scope="row"><code>/leaderboard/words.xml</code></th><td>RSS of the board</td></tr>
+<tr><th scope="row"><code>/leaderboard/u/alice</code></th><td>A share card for one player</td></tr>
+<tr><th scope="row"><code>/leaderboard/embed.js</code></th><td>The widget script for any page: <code>&lt;div data-leaderboard&gt;&lt;/div&gt;</code> and a script tag pointing here</td></tr>
+</tbody></table></div>
+<p>Settings are <code>name</code>, <code>site</code> (your public address, used in share links), <code>path</code> (default <code>/leaderboard</code>) and <code>ladder</code> for the commission ladder. Scores are kept in <code>leaderboard.sqlite</code> under <code>TAVI_DATA_DIR</code>, using the SQLite built into Node. Without that variable they are kept in memory and a restart clears them. On c0mpute, deploy with <code>--state /data</code> and set <code>TAVI_DATA_DIR=/data</code>. The player id is whatever the caller sends, so treat the board as friendly until sign-in stands in front of it.</p>
+<h3 id="feature-throttle">throttle</h3>
+<p>Limits every route per caller. It is <code>@profullstack/throttle</code> <!--throttle-version-->.</p>
+<pre data-label="main.tavi">import { throttle } from "throttle"
+
+throttle({limit: 100}, {"/run": 20, "/leaderboard/": 300})
+print("Ready", 1)</pre>
+<p><code>limit</code> is requests per caller per window, <code>windowSeconds</code> defaults to 60, and <code>headroom</code> defaults to 5: write the limit a normal visitor needs and only a caller five times past it is refused. The second argument gives single paths their own limit. A path that ends in a slash covers everything under it. <code>/health</code> is never counted. A refused caller gets <code>429</code> with <code>Retry-After</code>. Set <code>X402_SITE_URL</code>, <code>CRAWL_PAY_TO</code> and <code>COINPAY_X402_KEY</code> and the refusal becomes a <code>402</code> offer for a crawl pass, settled by CoinPay through the x402 gateway.</p>
+<p>The server counts callers by the address of the connection. Behind a proxy you run, set <code>TAVI_TRUST_PROXY=1</code> so the forwarded address is used, or every visitor shares one allowance. Set <code>TAVI_PUBLIC_URL</code> to the public address so links in pages and feeds are right.</p>
+</section>
+
 <section id="http-server" data-group="Tools and services">
 <h2>HTTP server</h2>
 <p>Omit the port or pass <code>0</code> to let the operating system choose a free port in Tavi 0.2.6+. Explicit <code>0</code> also works in older releases. Use the printed address for IPv4 or IPv6. The default listener stays on loopback.</p>

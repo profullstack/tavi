@@ -10,7 +10,7 @@ const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const kits={js:'JavaScript',ts:'TypeScript',extension:'Browser extension',watch:'Apple Watch and Wear OS',charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
-const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',css:'signup.tavi',footer:'site.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
+const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi',css:'signup.tavi',footer:'site.tavi',leaderboard:'packages/shared/main.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{
   const sorted=[...a].sort((a,b)=>a-b)
@@ -71,6 +71,7 @@ let html=read('docs/index.html')
   .replace('<!--stl-helpers-->',Object.entries(helpers).map(([title,names])=>'<h3>'+title+'</h3>'+tags(names.split(' ').concat(title==='Math'?['average']:[]))).join(''))
   .replace('<!--input-types-->',tags(uiModule.inputTypes))
   .replace('<!--css-themes-->',tags(house.themes)).replace('<!--css-corners-->',tags(house.corners)).replace('<!--css-input-modes-->',tags(house.inputModes))
+  .replace('<!--leaderboard-version-->',modulesByName.get('leaderboard').upstream['@profullstack/leaderboard']).replace('<!--throttle-version-->',modulesByName.get('throttle').upstream['@profullstack/throttle'])
   .replace('<!--footer-version-->',modulesByName.get('footer').upstream['@profullstack/footer'])
   .replace('<!--css-version-->',house.upstream['@profullstack/css']).replace('<!--modern-css-version-->',house.upstream['@profullstack/modern-css'])
   .replace('<!--css-looks-->','<div class="scroll"><table><thead><tr><th>Group</th><th>Look</th><th>What it looks like</th></tr></thead><tbody>'+

@@ -650,6 +650,69 @@ export const modules = [
     }
   },
   {
+    "name": "leaderboard",
+    "version": "0.1.0",
+    "description": "Rank the numbers your program prints. The API target gets public leaderboards by day, week and month with streaks, badges, share cards, RSS and an embeddable widget. It is @profullstack/leaderboard 0.3.1 with no packages to install.",
+    "builtins": [
+      "leaderboard"
+    ],
+    "upstream": {
+      "@profullstack/leaderboard": "0.3.1"
+    },
+    "feature": {
+      "settings": {
+        "site": "string",
+        "name": "string",
+        "path": "string",
+        "ladder": "boolean"
+      },
+      "items": "boards",
+      "vendor": [
+        "leaderboard"
+      ]
+    },
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      10
+    ],
+    "exports": [
+      "share",
+      "leaderboard"
+    ],
+    "source": "// Built into Tavi 0.3.4. A server feature: it runs in the API target that tavi sync writes.\n// leaderboard({name: \"Draft\"}, {Words: \"Most words\"})\n// The second argument picks which printed results become boards, as label: board title.\n// POST /run with a \"player\" (and an optional \"name\") records that run's results as scores.\n// Settings: site, name, path (default \"/leaderboard\"), ladder.\n// See https://tavi.pit.world/docs#server-features for the routes and where scores are kept.\nfunction share(score: number, total: number): number {\n  return score / total * 100\n}\n",
+    "example": "import { leaderboard } from \"leaderboard\"\n\nconst text = await readText()\nleaderboard({name: \"Draft club\"}, {Words: \"Most words\", Characters: \"Longest drafts\"})\nprint(\"Words\", text.words())\nprint(\"Characters\", text.length)\n",
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.4",
+      "measured": "2026-12-21",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 32.2,
+      "rounds": 10,
+      "check_ms": {
+        "median": 45.059,
+        "fastest": 41.291,
+        "spread": 0.082
+      },
+      "build_ms": {
+        "median": 164.643,
+        "fastest": 143.156,
+        "spread": 0.054
+      },
+      "run_ms": {
+        "median": 1.049,
+        "fastest": 0.547,
+        "spread": 0.187
+      },
+      "floor_ms": 0.446,
+      "tokens": 49,
+      "executable_bytes": 21816,
+      "wasm_bytes": 207,
+      "outputs_verified": 2
+    }
+  },
+  {
     "name": "math",
     "version": "0.1.0",
     "description": "Square, cube and interpolate numeric values.",
@@ -1170,6 +1233,70 @@ export const modules = [
       "executable_bytes": 21872,
       "wasm_bytes": 271,
       "outputs_verified": 3
+    }
+  },
+  {
+    "name": "throttle",
+    "version": "0.1.0",
+    "description": "Limit every route of the API target per caller. Going over is answered with 429 and Retry-After, or with a 402 crawl-pass offer when the x402 gateway is configured. It is @profullstack/throttle 0.5.2 with no packages to install.",
+    "builtins": [
+      "throttle"
+    ],
+    "upstream": {
+      "@profullstack/throttle": "0.5.2",
+      "@profullstack/x402-gateway": "0.22.0"
+    },
+    "feature": {
+      "settings": {
+        "limit": "number",
+        "windowSeconds": "number",
+        "headroom": "number"
+      },
+      "items": "rules",
+      "vendor": [
+        "throttle",
+        "x402-gateway",
+        "keys"
+      ]
+    },
+    "input": "",
+    "expected": [
+      600
+    ],
+    "exports": [
+      "perHour",
+      "throttle"
+    ],
+    "source": "// Built into Tavi 0.3.4. A server feature: it runs in the API target that tavi sync writes.\n// throttle({limit: 100})                      requests per caller per minute, before headroom\n// throttle({limit: 100}, {\"/run\": 20})        a tighter allowance for one path\n// Settings: limit, windowSeconds, headroom (default 5: only a caller five times over is refused).\n// With X402_SITE_URL, CRAWL_PAY_TO and COINPAY_X402_KEY set, going over is a 402 offer.\n// See https://tavi.pit.world/docs#server-features.\nfunction perHour(limit: number, windowSeconds: number): number {\n  return limit * 3600 / windowSeconds\n}\n",
+    "example": "import { throttle, perHour } from \"throttle\"\n\nthrottle({limit: 10, windowSeconds: 60}, {\"/run\": 5})\nprint(\"Requests per hour\", perHour(10, 60))\n",
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.4",
+      "measured": "2026-12-21",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 32.2,
+      "rounds": 10,
+      "check_ms": {
+        "median": 45.25,
+        "fastest": 38.21,
+        "spread": 0.086
+      },
+      "build_ms": {
+        "median": 109.644,
+        "fastest": 104.075,
+        "spread": 0.039
+      },
+      "run_ms": {
+        "median": 0.911,
+        "fastest": 0.464,
+        "spread": 0.161
+      },
+      "floor_ms": 0.446,
+      "tokens": 37,
+      "executable_bytes": 16904,
+      "wasm_bytes": 119,
+      "outputs_verified": 1
     }
   },
   {

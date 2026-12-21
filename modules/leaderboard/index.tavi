@@ -1,0 +1,9 @@
+// Built into Tavi 0.3.4. A server feature: it runs in the API target that tavi sync writes.
+// leaderboard({name: "Draft"}, {Words: "Most words"})
+// The second argument picks which printed results become boards, as label: board title.
+// POST /run with a "player" (and an optional "name") records that run's results as scores.
+// Settings: site, name, path (default "/leaderboard"), ladder.
+// See https://tavi.pit.world/docs#server-features for the routes and where scores are kept.
+function share(score: number, total: number): number {
+  return score / total * 100
+}

@@ -34,3 +34,11 @@ at 694281046c92daff2c33935bce2aa5633ebd1f7f. footer/ holds unmodified copies of 
 src/subscribe.js, src/template.js and LICENSE. node scripts/modules.mjs joins them into src/footer.mjs,
 dropping the one local import and naming the template export. The CDN template fetch in index.js is
 left out: Tavi renders the bundled template at build time.
+
+Server features copy these packages into a project's API target (apps/api/vendor) on tavi sync.
+leaderboard/ is @profullstack/leaderboard 0.3.1 (MIT) from https://github.com/profullstack/leaderboard
+at afd4d2750c42c9117f9650ace9c2ecec2413a310. throttle/ is @profullstack/throttle 0.5.2 (MIT) from
+https://github.com/profullstack/throttle at ce1a45d3974f0fe82542b2eecf887e8e265576e5. Both hold the
+unmodified src/, LICENSE and package.json. throttle imports @profullstack/x402-gateway by name; the
+copy step in src/platforms.mjs points that at the vendored x402-gateway folder. The adapters that
+connect a package to the generated server are in templates/api-features.

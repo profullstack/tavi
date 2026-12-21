@@ -235,6 +235,24 @@ function parse(source, pins, library=false, lookup) {
     return node
   }
   const ui={}
+  const features=[]
+  // A record of literal values, such as {site: "https://example.com/", since: 2025}.
+  const record=()=>{
+    need('{')
+    const out={}
+    while(!take('}')){
+      const key=peek().startsWith('"')?literal():name()
+      if(Object.hasOwn(out,key))fail('Duplicate '+key)
+      need(':')
+      if(take('true'))out[key]=true
+      else if(take('false'))out[key]=false
+      else if(peek().startsWith('"'))out[key]=literal()
+      else if(/^\d/.test(peek()))out[key]=Number(tokens[i++][0])
+      else fail('Use a string, number or boolean for '+key)
+      if(peek()!=='}')need(',')
+    }
+    return out
+  }
   // Parse HTML calls separately from numeric expressions. Only imported tags
   // can create elements. Child text and attribute values are literal data.
   function element(depth=0){
@@ -341,7 +359,7 @@ function parse(source, pins, library=false, lookup) {
       while (take(',')) names.push(name())
       need('}'); need('from')
       const requested=literal()
-      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested==='@profullstack/css'||requested==='@profullstack/modern-css'?'css':requested==='@profullstack/footer'?'footer':requested
+      const spec=requested==='lodash'?'stl':requested==='@profullstack/charts'?'charts':requested==='@profullstack/x402-gateway'?'x402-gateway':requested==='@profullstack/hqtui'?'hqtui':requested==='@profullstack/css'||requested==='@profullstack/modern-css'?'css':requested==='@profullstack/footer'?'footer':requested==='@profullstack/leaderboard'?'leaderboard':requested==='@profullstack/throttle'?'throttle':requested
       const pkg=modules.find(m=>m.name===spec)??lookup?.(spec)
       if(!pkg) fail('Unknown package '+spec+'. Run tavi search to list packages.',at)
       const legacy=spec==="ui" && pins.ui==="0.1.0"
@@ -374,25 +392,25 @@ function parse(source, pins, library=false, lookup) {
     else if(functions.get(peek())?.element){
       ui.body=(ui.body||'')+element()
     }
+    else if(functions.get(peek())?.builtin&&modules.find(m=>m.name===functions.get(peek()).package)?.feature){
+      // A server feature such as leaderboard({name: "Draft"}, {Words: "Most words"}). It configures the API target.
+      const pkg=modules.find(m=>m.name===functions.get(peek()).package),kinds=pkg.feature.settings
+      i++
+      if(features.some(f=>f.name===pkg.name))fail('Only one '+pkg.name+' is supported per program',at)
+      need('(')
+      const options=peek()==='{'?record():{}
+      const items=take(',')?record():{}
+      need(')')
+      for(const [key,value] of Object.entries(options)){
+        if(!kinds[key])fail('Unknown '+pkg.name+' setting '+key+'. Use '+Object.keys(kinds).join(', '),at)
+        if(typeof value!==kinds[key])fail('Use a '+kinds[key]+' for '+key,at)
+        if(kinds[key]==='number'&&!(value>0&&value<=1e9))fail('Use a positive number for '+key,at)
+      }
+      features.push({at,name:pkg.name,options,items})
+    }
     else if(functions.get(peek())?.package==='footer'){
       // siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"}): the house footer, placed after the page content.
       i++
-      const record=()=>{
-        need('{')
-        const out={}
-        while(!take('}')){
-          const key=peek().startsWith('"')?literal():name()
-          if(Object.hasOwn(out,key))fail('Duplicate '+key)
-          need(':')
-          if(take('true'))out[key]=true
-          else if(take('false'))out[key]=false
-          else if(peek().startsWith('"'))out[key]=literal()
-          else if(/^\d/.test(peek()))out[key]=Number(tokens[i++][0])
-          else fail('Use a string, number or boolean for '+key)
-          if(peek()!=='}')need(',')
-        }
-        return out
-      }
       if(ui.footer)fail('Only one siteFooter is supported per page',at)
       need('(')
       const options=record(),links=take(',')?record():{}
@@ -466,7 +484,7 @@ function parse(source, pins, library=false, lookup) {
     } else fail('Start with import, function, const or print')
     take(';')
   }
-  return {functions,statements,fail,ui}
+  return {functions,statements,fail,ui,features}
 }
 
 export function inspectModule(source) {
@@ -485,7 +503,7 @@ export function inspectModule(source) {
 }
 
 export function compile(source,pins={},lookup,allowStats=false) {
-  const {functions,statements,fail,ui}=parse(source,pins,false,lookup)
+  const {functions,statements,fail,ui,features}=parse(source,pins,false,lookup)
   const code=[], outputs=[], globals=new Map(), active=new Set()
   let input=null,prompt=null,inputName=null,cli=false
   function add(op,args=[],v=0,type='number') {
@@ -637,5 +655,26 @@ export function compile(source,pins={},lookup,allowStats=false) {
   if (outputs.length>64) fail('Use up to 64 results including computed chart points')
   if((ui.sampleButton||ui.clearButton)&&!ui.input)fail('Buttons need a textInput binding')
   if(stats&&(input||outputs.some(o=>o.tool)))fail('Machine dashboards cannot also read input or serve MCP tools')
-  return {code,input,outputs,prompt,inputName,cli,ui,stats}
+  // Check each server feature against what the program prints, then hand it to the API target as plain data.
+  for(const f of features){
+    if(f.name==='leaderboard'){
+      const numeric=outputs.filter(o=>o.label&&o.ref.type==='number'&&!o.chart&&!o.tool)
+      if(!numeric.length)fail('A leaderboard ranks printed numbers. Add print("Label", value)',f.at)
+      for(const [label,title] of Object.entries(f.items)){
+        if(typeof title!=='string'||!title.trim())fail('Give the '+label+' board a title',f.at)
+        if(!numeric.some(o=>o.label===label))fail('No printed number is labeled '+label+'. Use '+numeric.map(o=>o.label).join(', '),f.at)
+      }
+      if(f.options.path!==undefined&&!/^\/[a-z0-9][a-z0-9/-]{0,62}$/.test(f.options.path))fail('Use a path such as "/leaderboard"',f.at)
+      if(f.options.site!==undefined&&!/^https?:\/\/[^\s/]+/.test(f.options.site))fail('Use your homepage for site, such as "https://example.com"',f.at)
+      const boards=Object.keys(f.items).length?f.items:Object.fromEntries(numeric.map(o=>[o.label,o.label]))
+      f.items=Object.entries(boards).map(([label,title])=>({label,title}))
+    }else if(f.name==='throttle'){
+      f.items=Object.entries(f.items).map(([path,limit])=>{
+        if(!path.startsWith('/')||typeof limit!=='number'||!(limit>0))fail('Use a path and a positive limit, such as {"/run": 20}',f.at)
+        return {path,limit}
+      })
+    }
+    delete f.at
+  }
+  return {code,input,outputs,prompt,inputName,cli,ui,stats,features}
 }

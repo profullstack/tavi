@@ -1,0 +1,6 @@
+import { leaderboard } from "leaderboard"
+
+const text = await readText()
+leaderboard({name: "Draft club"}, {Words: "Most words", Characters: "Longest drafts"})
+print("Words", text.words())
+print("Characters", text.length)
