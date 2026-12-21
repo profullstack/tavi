@@ -17,6 +17,15 @@ printf '%s\n' "$origin" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$' || e
 sed -e "s/__TAVI_SHA256__/$digest/" -e "s|https://tavi.pit.world|$origin|g" scripts/install.sh > "$dest/install.sh"
 git bundle create "$dest/tavi.bundle" HEAD main
 git bundle verify "$dest/tavi.bundle"
+# A read-only mirror for git clone over plain HTTP. Its main is the released commit.
+rm -rf "$dest/tavi.git"
+git init -q --bare "$dest/tavi.git"
+git push -q "$dest/tavi.git" HEAD:refs/heads/main
+git -C "$dest/tavi.git" symbolic-ref HEAD refs/heads/main
+git -C "$dest/tavi.git" repack -q -a -d
+git -C "$dest/tavi.git" pack-refs --all
+git -C "$dest/tavi.git" update-server-info
+rm -rf "$dest/tavi.git/hooks" "$dest/tavi.git/description" "$dest/tavi.git/info/exclude" "$dest/tavi.git/config"
 (
  cd "$stage/tavi"
  node test.mjs
