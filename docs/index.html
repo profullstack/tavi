@@ -30,7 +30,7 @@
 <div class="eyebrow"><span></span> Language preview &nbsp; / &nbsp; v{{version}}</div>
 <h1>Tavi docs</h1>
 <p>Start with a small program. Run it in a terminal, compile a standalone binary, or share a screen across five platforms.</p>
-<div class="shortcuts"><a href="#javascript">JavaScript and TypeScript</a><a href="#first-program">Try Tavi</a><a href="#starters">Get a starter kit</a><a href="#troubleshooting">Fix a problem</a></div>
+<div class="shortcuts"><a href="#javascript">JavaScript and TypeScript</a><a href="#first-program">Try Tavi</a><a href="#starters">Get a starter kit</a><a href="#modules">Add a package</a><a href="#troubleshooting">Fix a problem</a></div>
 </div>
 
 <section id="install" data-group="Get started">
@@ -62,7 +62,7 @@ printf 'Hello Tavi' | tavi run hello.tavi</pre>
 
 <section id="javascript">
 <h2>JavaScript and TypeScript</h2>
-<p>Run an existing script directly. No package manager or configuration step is required. Tavi uses your installed Node runtime for general code, including Node built-ins, CommonJS, ES modules, promises and local imports. Install any third-party packages your script imports. Use explicit extensions on relative imports.</p>
+<p>Run an existing script directly. No npm install or configuration step is required. Tavi uses your installed Node runtime for general code, including Node built-ins, CommonJS, ES modules, promises and local imports. Install any third-party packages your script imports. Use explicit extensions on relative imports.</p>
 <pre data-label="Terminal">echo 'console.log("Hello", process.argv[2])' &gt; hello.js
 tavi hello.js Tavi
 echo 'const answer: number = await Promise.resolve(42); console.log(answer)' &gt; answer.mts
@@ -359,8 +359,17 @@ tavi -m http-server 0 --directory out/web</pre>
 </section>
 
 <section id="modules">
-<h2>Modules and plugins</h2>
-<p><a href="/lib">Browse all {{count}} bundled modules</a>. Import by name immediately, or install a package to pin its bundled version in the nearest <code>tavi.json</code>. Commit that file so teammates use the same versions. No npm install is required.</p>
+<h2 id="package-manager">Package manager</h2>
+<p>The package manager is part of the <code>tavi</code> command, so there is nothing extra to install. <code>tavi install</code> adds a module or plugin, <code>tavi.json</code> records the exact version or SHA-256 digest of each one, and <code>tavi install</code> with no arguments restores a fresh checkout. <a href="/lib">Browse all {{count}} bundled modules</a>. Import one by name immediately, or install it to pin its version in the nearest <code>tavi.json</code>. Commit that file so teammates use the same versions. No npm install is required.</p>
+<dl>
+<dt><code>tavi search [TERM]</code></dt><dd>List bundled packages whose name, description or exports match.</dd>
+<dt><code>tavi info NAME</code></dt><dd>Show a package's version, exports and an example.</dd>
+<dt><code>tavi install NAME[@VERSION]...</code></dt><dd>Pin bundled packages in <code>tavi.json</code>. The word <code>plugin</code> is optional before a name or URL.</dd>
+<dt><code>tavi install HTTPS_URL</code></dt><dd>Download one <code>.tavi</code> file, cache it and pin its URL and SHA-256 digest.</dd>
+<dt><code>tavi install</code></dt><dd>Restore and verify every dependency in <code>tavi.json</code>.</dd>
+<dt><code>tavi list</code></dt><dd>Print the project's pins.</dd>
+<dt><code>tavi remove NAME...</code></dt><dd>Drop a pin. <code>tavi uninstall</code> is the same command.</dd>
+</dl>
 <pre data-label="In a project directory">tavi search
 tavi info ui
 tavi install ui math@0.1.0
@@ -371,6 +380,32 @@ tavi list</pre>
 <h3 id="urls">Install from an HTTPS URL</h3>
 <pre data-label="Use a direct source URL">tavi install https://tavi.pit.world/modules/units.tavi</pre>
 <p>A third-party URL such as a file ending in <code>double.tavi</code> is imported as <code>"double"</code>. Review the file before installing it. Tavi caches external functions in <code>.tavi/modules</code>, verifies their SHA-256 digest and records the URL and hash in the manifest. Run <code>tavi install</code> without arguments to restore dependencies. Source files must fit in 64 KiB and contain standalone functions. Redirects, query strings, URL credentials and install scripts are unsupported.</p>
+<h3 id="manifest">The manifest</h3>
+<p><code>tavi.json</code> is the manifest and the lockfile in one. A bundled package is pinned by version. A package from a URL is pinned by its address and digest, so a file that changes later fails with a SHA-256 mismatch.</p>
+<pre data-label="tavi.json">{
+  "dependencies": {
+    "ui": "0.2.0",
+    "math": "0.1.0",
+    "double": {
+      "url": "https://example.org/double.tavi",
+      "sha256": "the 64 hex digits recorded at install"
+    }
+  }
+}</pre>
+<p>To accept a new digest for a URL, run <code>tavi remove double</code> and install it again. Builds read <code>.tavi/modules</code> and work offline.</p>
+<h3 id="package-speed">Speed</h3>
+<p>Bundled packages ship inside the CLI, so installing one writes a pin and uses no network. On a Linux x86-64 machine with Tavi 0.3.1, <code>tavi install ui math text</code> took 0.17 seconds and <code>tavi install</code> verified four dependencies in 0.04 seconds. A URL package is one HTTPS request of at most 64 KiB.</p>
+<h3 id="cargo">Coming from Cargo</h3>
+<dl>
+<dt><code>cargo add NAME</code></dt><dd><code>tavi install NAME</code></dd>
+<dt><code>cargo fetch</code></dt><dd><code>tavi install</code></dd>
+<dt><code>cargo remove NAME</code></dt><dd><code>tavi remove NAME</code></dd>
+<dt><code>cargo search TERM</code></dt><dd><code>tavi search TERM</code></dd>
+<dt><code>cargo tree</code></dt><dd><code>tavi list</code></dd>
+<dt><code>Cargo.toml</code> and <code>Cargo.lock</code></dt><dd><code>tavi.json</code></dd>
+<dt>crates.io</dt><dd>The <a href="/lib">bundled catalog</a>, plus any public HTTPS URL.</dd>
+</dl>
+<p>Some Cargo features have no counterpart yet. There is no central registry to publish a package to. <code>tavi publish</code> uploads browser extensions to their stores. Each bundled module has one version, so there are no version ranges and no resolver. A URL package is a single file of standalone functions with no dependencies of its own.</p>
 </section>
 
 <section id="cli">

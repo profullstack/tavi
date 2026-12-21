@@ -406,7 +406,9 @@ node test.mjs
 node web-test.mjs
 ```
 
-## Bundled modules
+## Package manager and bundled modules
+
+The package manager is built into the CLI: `tavi search`, `tavi info`, `tavi install`, `tavi list` and `tavi remove`. Pins live in tavi.json. See [the docs](https://tavi.pit.world/docs#modules) for the manifest format and a Cargo command map.
 
 [Browse modules](https://tavi.pit.world/lib) or [run a package](https://tavi.pit.world/playground?package=percent). The compiler includes bytes, c0mpute, cli, geometry, hqtui, math, mcp, percent, stats, text, time, ui, units and x402-gateway. Bundled functions are available offline. Machine counters require a native target.
 
