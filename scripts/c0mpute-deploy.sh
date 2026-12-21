@@ -28,7 +28,8 @@ sed -i "s|action=\"./api/cookbook\"|action=\"https://$api_domain/api/cookbook\"|
 if [ "$api" = yes ]; then
   c0mpute apps deploy "$work/server" --name tavi --port 8080 --state /data --health /healthz \
     --memory-mb 256 --cpus 0.5 --replicas 3 --domain "$api_domain" \
-    --env "TAVI_STATIC_ORIGIN=https://$site_domain"
+    --env "TAVI_STATIC_ORIGIN=https://$site_domain" \
+    --env "TAVI_ORIGIN=https://$api_domain" --env TAVI_MCP_PUBLIC=1
   # Each deploy leaves a 370 MB image here. Keep only the newest.
   docker images --format '{{.Repository}}:{{.Tag}}' c0mpute-app/tavi | sort | sed '$d' | xargs -r docker rmi >/dev/null
 fi
