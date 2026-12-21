@@ -34,7 +34,8 @@ const server=http.createServer(async(req,res)=>{
   const fromStatic=staticOrigin && req.headers.origin===staticOrigin
   const send=(status,body='',mime='text/plain')=>{res.writeHead(status,{'Content-Type':mime});res.end(body)}
   try{
-    const path=req.url.split('?')[0]
+    // /api/mcp is the public address: the site and this service share one host, split by /api.
+    const path=req.url.split('?')[0].replace(/^\/api\/mcp$/,'/mcp')
     if(path==='/mcp'||path==='/.well-known/oauth-protected-resource/mcp')return remote?await remote(path,req,res,send):send(503,'MCP is not configured: set TAVI_ORIGIN with TAVI_MCP_PUBLIC=1 or an OAuth issuer')
     if(path==='/healthz')return send(200,'ok')
     if(path==='/api/cookbook'){

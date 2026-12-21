@@ -416,7 +416,7 @@ tavi mcp main.tavi --call count_words --input "Hello Tavi"</pre>
 <pre data-label="Claude Code · available in all projects">curl -fsSL https://tavi.pit.world/claude.sh | sh</pre>
 <p>The installer registers a local server for all your projects. It leaves an existing registration in place. If you already installed tavi, use this manual registration instead. With other MCP clients set the command to the absolute path of <code>tavi</code> and the argument to <code>mcp</code>. Local execution keeps your source on your machine.</p>
 <pre data-label="Claude Code · local">claude mcp add --transport stdio --scope user tavi -- "$HOME/.local/bin/tavi" mcp</pre>
-<pre data-label="Claude Code · hosted, nothing to install">claude mcp add --transport http tavi https://tavi-api.pit.world/mcp</pre>
+<pre data-label="Claude Code · hosted, nothing to install">claude mcp add --transport http tavi https://tavi.pit.world/api/mcp</pre>
 <p>Ask the client to call <code>tavi_check</code> or <code>tavi_run</code>. To build the site independently, clone the full source and read <a href="/AGENTS.md">AGENTS.md</a> for release commands.</p>
 <p>The call returns <code>2</code>. Run <code>tavi mcp main.tavi</code> to wait for JSON-RPC messages. Copy the <code>mcpServers</code> entry from the generated <code>mcp.json</code> into your client. For the ZIP or a moved project, set the absolute path to <code>main.tavi</code>. The client needs <code>tavi</code> on its PATH.</p>
 <p>Run <code>tavi mcp</code> without a filename for the built-in <code>tavi_check</code> and <code>tavi_run</code> tools. The Tavi plugin in ChatGPT connects through a managed endpoint. Your local tools stay on your machine.</p>
