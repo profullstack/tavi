@@ -122,6 +122,102 @@ async function renderDraft(panel,m){
   input.oninput=update
   update()
 }
+// One live page per look, compiled in the browser from the same program and shown in a sandboxed frame.
+const gallerySource=name=>`import { main, header, nav, a, h1, h2, p, section, article, form, label, input, button, span, strong, small, div } from "ui"
+import { look } from "css"
+${name?'\nlook("'+name+'")\n':''}
+main({class: "container section stack"},
+  header({class: "stack", "data-space": "sm"},
+    span({class: "badge", "data-tone": "success"}, "New"),
+    h1("Ship the weekend project"),
+    p({class: "muted"}, "One page, three cards, a form and two buttons.")),
+  div({class: "cluster"},
+    button("Get started"),
+    button({"data-variant": "secondary"}, "Read the docs")),
+  section({class: "grid", "data-columns": "3"},
+    article({class: "card stack"}, h2("Fast"), p("Loads with no network.")),
+    article({class: "card stack"}, h2("Native"), p("Ten targets, one file.")),
+    article({class: "card stack"}, div({class: "stat"}, small("Signups"), strong("1,284")))),
+  p({class: "alert", role: "status"}, "Two seats left this week."),
+  form({class: "stack"},
+    label("Email", input({type: "email", name: "email", placeholder: "you@example.com"})),
+    button("Join the list")))
+`
+function themeGallery(card,m){
+  const links=child(card,'div','','actions')
+  child(links,'a','Edit in Playground','primary').href='/playground?package=css'
+  child(links,'a','Classes and settings').href='/docs#themes'
+  child(card,'pre','import { look } from "css"\nlook("bento")')
+  const gallery=child(card,'div','','looks')
+  const pending=new Map()
+  let tools
+  const page=async name=>{
+    tools??=import('./compiler.mjs')
+    const {compile,htmlPreview}=await tools
+    return htmlPreview(compile(gallerySource(name)).ui)
+  }
+  const frame=(parent,title)=>{
+    const f=child(parent,'iframe')
+    f.title=title
+    f.setAttribute('sandbox','')
+    f.referrerPolicy='no-referrer'
+    f.tabIndex=-1
+    return f
+  }
+  // Compile a tile when it scrolls near the screen, so the page does not build 28 documents at once.
+  const watch='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){watch.unobserve(entry.target);pending.get(entry.target)?.()}
+  },{rootMargin:'400px'}):null
+  const view=child(document.body,'dialog','','look-view')
+  view.setAttribute('aria-labelledby','look-title')
+  view.onclick=e=>{if(e.target===view)view.close()}
+  async function show(name,text){
+    view.replaceChildren()
+    const head=child(view,'div','','row')
+    child(head,'h2',name||'Plain house style').id='look-title'
+    const close=child(head,'button','Close')
+    close.type='button'
+    close.onclick=()=>view.close()
+    child(view,'p',text)
+    const big=frame(view,(name||'Plain')+' preview')
+    const line=name?'look("'+name+'")':'import { theme } from "css"'
+    const foot=child(view,'div','','row')
+    const copy=child(foot,'button',line,'copy')
+    copy.type='button'
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(line);copy.textContent='Copied';setTimeout(()=>copy.textContent=line,1300)}catch{}
+    }
+    child(foot,'a','Edit in Playground','primary').href='/playground?package=css'
+    view.showModal()
+    big.srcdoc=await page(name)
+  }
+  const groups=[['House style',['']],...Object.entries(m.categories)]
+  for(const [group,names] of groups){
+    child(gallery,'h3',group)
+    const row=child(gallery,'div','','look-row')
+    for(const name of names){
+      const text=name?m.looks[name]:'No look call. Follows the device light or dark theme, or theme("dark").'
+      // A frame does not render inside a button, so the button lies over the tile.
+      const tile=child(row,'div','','look')
+      const shot=child(tile,'div','','look-shot')
+      child(tile,'b',name||'plain')
+      child(tile,'span',text)
+      const open=child(tile,'button')
+      open.type='button'
+      open.setAttribute('aria-label','Preview '+(name||'the plain house style'))
+      open.onclick=()=>show(name,text)
+      const load=async()=>{
+        try{frame(shot,(name||'plain')+' thumbnail').srcdoc=await page(name)}
+        catch{shot.textContent='Preview unavailable'}
+      }
+      if(watch){pending.set(tile,load);watch.observe(tile)}else load()
+    }
+  }
+  const details=child(card,'details')
+  child(details,'summary','Example and source')
+  child(details,'pre',m.example.trim())
+  child(details,'pre',m.source.trim())
+}
 // Each package carries the benchmark of its example. The card opens the full results.
 const ms=v=>(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.round(v))+' ms'
 const kib=v=>Math.round(v/1024)+' KiB'
@@ -192,6 +288,7 @@ for(const m of modules){
     child(card,'a','Plot live text statistics').href='/playground?package=chart-input'
   }
   else if(m.name==='ui')uiGuide(card,m)
+  else if(m.name==='css')themeGallery(card,m)
   else{
     const details=child(card,'details')
     child(details,'summary','Example and source')
