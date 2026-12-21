@@ -1,6 +1,6 @@
 #!/bin/sh
 # Release this checkout on c0mpute. The static site goes to c0mpute hosting.
-# With --api the service behind /api (cookbook downloads, MCP) is redeployed on c0mpute apps too.
+# With --api the service behind /api and /mcp (cookbook downloads, MCP) is redeployed on c0mpute apps too.
 # Set TAVI_PUBLISH_HOST to publish through a host that keeps the publisher running.
 # An app answer is limited to 5 MiB, so the bundle and Git mirror stay static.
 set -eu
@@ -20,8 +20,8 @@ mkdir -p "$work/server"
 sh scripts/agent-release.sh --output "$work/release"
 tar xzf "$work/release/tavi-server.tar.gz" -C "$work/server"
 cp -r "$work/server/out/site" "$work/site"
-# The site and the service share one host. The edge sends /api/ to the app (cli-tools
-# dev2/edge/edge.json app_paths), so book.js posts to ./api/cookbook as written.
+# The site and the service share one host. The edge sends /api/ and /mcp to the app
+# (cli-tools dev2/edge/edge.json app_paths), so book.js posts to ./api/cookbook as written.
 if [ "$api" = yes ]; then
   c0mpute apps deploy "$work/server" --name tavi --port 8080 --state /data --health /healthz \
     --memory-mb 256 --cpus 0.5 --replicas 3 \
