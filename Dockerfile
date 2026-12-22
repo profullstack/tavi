@@ -1,6 +1,6 @@
 FROM node:24-bookworm-slim
 WORKDIR /srv/tavi
-COPY --chown=node:node server.mjs ./
+COPY --chown=node:node server.mjs package.json ./
 COPY --chown=node:node src/ src/
 COPY --chown=node:node cookbook/Tavi-Cookbook.* cookbook/
 COPY --chown=node:node out/site/ out/site/

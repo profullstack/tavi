@@ -1,5 +1,6 @@
 **
 !server.mjs
+!package.json
 !cookbook/
 !cookbook/Tavi-Cookbook.*
 !src/

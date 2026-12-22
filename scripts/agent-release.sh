@@ -53,7 +53,7 @@ else
   (cd out/site && sha256sum -c SHA256SUMS)
   cp out/site/tavi.bundle "$output/"
   # Keep untracked credentials, the builder's .git and private data outside the package.
-  tar czf "$output/tavi-server.tar.gz" Dockerfile .dockerignore server.mjs src cookbook out/site
+  tar czf "$output/tavi-server.tar.gz" Dockerfile .dockerignore server.mjs package.json src cookbook out/site
 fi
 cd "$output"
 sha256sum COMMIT tavi* > SHA256SUMS
