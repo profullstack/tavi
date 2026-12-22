@@ -1,0 +1,10 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// credits({perRun: 1})         each POST /run costs the signed-in account one credit
+// credits({perRun: 2, grant: 5})  a run costs two credits, and each new account starts with five
+// Settings: perRun (default 1), grant (default 0), path (default "/credits").
+// It needs auth() from "auth-system-tavi" in the same program, because credits belong to accounts.
+// Set TAVI_ADMIN_TOKEN to 24 or more characters to mint codes, and TAVI_DATA_DIR to keep balances.
+// See https://tavi.pit.world/docs#feature-credits for the routes.
+function creditsLeft(balance: number, perRun: number, runs: number): number {
+  return balance - perRun * runs
+}

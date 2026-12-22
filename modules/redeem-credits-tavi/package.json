@@ -1,0 +1,13 @@
+{
+  "name": "redeem-credits-tavi",
+  "version": "0.1.0",
+  "description": "Credits for the API target: each run of the program costs credits from the signed-in account, and accounts get credits by redeeming codes the owner mints. It is @profullstack/redeem-credits 0.2.0 with codes and balances kept in SQLite. Codes are stored as hashes, spends cannot take a balance below zero, and it needs auth-system-tavi in the same program.",
+  "builtins": ["credits"],
+  "upstream": {"@profullstack/redeem-credits": "0.2.0"},
+  "feature": {
+    "settings": {"perRun": "number", "grant": "number", "path": "string"},
+    "vendor": ["redeem-credits"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2, 3]
+}

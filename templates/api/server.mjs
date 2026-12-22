@@ -142,7 +142,7 @@ export const server=createServer(async(req,res)=>{
       const result=run(input)
       for(const feature of features)await feature.ran?.({input,body:fields,result,user:req.user??null,accounts:shared.accounts,request:req.request??null})
       send(res,200,result)
-    }catch(e){fail(res,400,e instanceof SyntaxError?'The body is not valid JSON.':e.message)}
+    }catch(e){fail(res,e instanceof SyntaxError?400:Number.isInteger(e.status)?e.status:400,e instanceof SyntaxError?'The body is not valid JSON.':e.message)}
   })
 })
 

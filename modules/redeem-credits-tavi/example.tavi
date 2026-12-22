@@ -1,0 +1,8 @@
+import { auth } from "auth-system-tavi"
+import { credits, creditsLeft } from "redeem-credits-tavi"
+
+const text = await readText()
+auth()
+credits({perRun: 1, grant: 5})
+print("Words", text.words())
+print("Credits left after these words", creditsLeft(5, 1, text.words()))

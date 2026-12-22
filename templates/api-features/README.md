@@ -59,6 +59,6 @@ export default async function feature({options, items}, config, env = process.en
   or an in-memory database when the directory is not set.
 - Read secrets from `env`. Fail at start with a sentence that names the variable when a required one is missing
   or malformed. Never put a secret or an internal error message in a response.
-- Answer errors as `refuse(status, 'A sentence.')`.
+- Answer errors as `refuse(status, 'A sentence.')`. To refuse from `ran`, throw an Error whose message is that sentence and set its `status`; without one the answer is 400.
 
 `leaderboard-tavi.mjs` and `auth-system-tavi.mjs` are complete examples.

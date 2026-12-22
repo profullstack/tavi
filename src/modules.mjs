@@ -1011,6 +1011,39 @@ export const modules = [
     }
   },
   {
+    "name": "redeem-credits-tavi",
+    "version": "0.1.0",
+    "description": "Credits for the API target: each run of the program costs credits from the signed-in account, and accounts get credits by redeeming codes the owner mints. It is @profullstack/redeem-credits 0.2.0 with codes and balances kept in SQLite. Codes are stored as hashes, spends cannot take a balance below zero, and it needs auth-system-tavi in the same program.",
+    "builtins": [
+      "credits"
+    ],
+    "upstream": {
+      "@profullstack/redeem-credits": "0.2.0"
+    },
+    "feature": {
+      "settings": {
+        "perRun": "number",
+        "grant": "number",
+        "path": "string"
+      },
+      "vendor": [
+        "redeem-credits"
+      ]
+    },
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      3
+    ],
+    "exports": [
+      "creditsLeft",
+      "credits"
+    ],
+    "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// credits({perRun: 1})         each POST /run costs the signed-in account one credit\n// credits({perRun: 2, grant: 5})  a run costs two credits, and each new account starts with five\n// Settings: perRun (default 1), grant (default 0), path (default \"/credits\").\n// It needs auth() from \"auth-system-tavi\" in the same program, because credits belong to accounts.\n// Set TAVI_ADMIN_TOKEN to 24 or more characters to mint codes, and TAVI_DATA_DIR to keep balances.\n// See https://tavi.pit.world/docs#feature-credits for the routes.\nfunction creditsLeft(balance: number, perRun: number, runs: number): number {\n  return balance - perRun * runs\n}\n",
+    "example": "import { auth } from \"auth-system-tavi\"\nimport { credits, creditsLeft } from \"redeem-credits-tavi\"\n\nconst text = await readText()\nauth()\ncredits({perRun: 1, grant: 5})\nprint(\"Words\", text.words())\nprint(\"Credits left after these words\", creditsLeft(5, 1, text.words()))\n",
+    "benchmark": null
+  },
+  {
     "name": "stats",
     "version": "0.1.0",
     "description": "Combine running averages and calculate weighted scores.",
