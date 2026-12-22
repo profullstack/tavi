@@ -418,7 +418,7 @@ table({id: "tests"},
 
 <section id="server-features">
 <h2>Server features</h2>
-<p><a href="/lib#leaderboard-tavi">leaderboard-tavi</a> · <a href="/lib#throttle-tavi">throttle-tavi</a> · <a href="/lib#auth-system-tavi">auth-system-tavi</a></p>
+<p><!--feature-links--></p>
 <p>A Tavi program has no network and no storage. A server feature is one line in the program that turns on a house package in the API target, where a server already runs the program for every request. <code>tavi sync</code> copies the feature and the packages it uses into <code>apps/api</code>, so the target still runs with Node 22 or newer and nothing to install. The other targets ignore the line.</p>
 <p>A port of a house npm package is named after it with <code>-tavi</code> added: <code>leaderboard-tavi</code>, <code>throttle-tavi</code>, <code>auth-system-tavi</code>, <code>css-tavi</code>, <code>footer-tavi</code>. The npm name, with or without <code>@profullstack/</code>, is an alias, so <code>tavi install @profullstack/leaderboard</code> and <code>import { leaderboard } from "leaderboard"</code> both reach the port. The npm packages themselves are unchanged.</p>
 <!--example:leaderboard-tavi-->

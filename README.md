@@ -183,6 +183,26 @@ print("Words", text.words())
 
 auth-system-tavi is @profullstack/auth-system 0.8.4 as a server feature: register, sign in, refresh, sign out, profile and password change under /auth, with bcrypt hashes in SQLite under TAVI_DATA_DIR. With protect on, POST /run needs a bearer token. A leaderboard in the same program then ranks accounts. Ports of house npm packages are named NAME-tavi (css-tavi, footer-tavi, leaderboard-tavi, throttle-tavi, auth-system-tavi); the npm name is an alias and the npm packages are unchanged.
 
+### More house packages in Tavi 0.3.6
+
+[Every feature, its routes and settings](https://tavi.pit.world/docs#server-features)
+
+Each is one statement in the program and runs in the API target with no npm install. The npm package is unchanged and its name is an alias.
+
+| Package | Statement | What it adds |
+| --- | --- | --- |
+| api-key-manager-tavi | `apiKeys({protect: true})` | API keys for the owner and for accounts, stored hashed, with a per-key limit |
+| keys-tavi | `keys({protect: true})` | Runs gated on a Profullstack Power Key |
+| redeem-credits-tavi | `credits({perRun: 1})` | Credit codes, balances and a cost per run, with 402 when short |
+| webhooks-tavi | `webhooks()` | A signed run.completed event to registered endpoints, with retries and a log |
+| checkout-tavi | `checkout({}, {Pro: 2900})` | A plans page that opens a CoinPay payment at the server-side price |
+| contact-form-tavi | `contactForm()` | A guarded contact form that mails the owner through Resend |
+| affiliates-tavi | `affiliates({invites: 3})` | Invite codes, affiliate links, first-touch claims and commission quotes |
+| profile-tavi | `profile({required: "email firstName"})` | A signup profile per account, OpenProfile import, CSV for the owner |
+| sealed-secrets-tavi | `vault()` | A per-account vault that stores only ciphertext |
+| notifications-tavi | `notifications()` | Web Push subscriptions and sends |
+| cross-promo-tavi | `promo({site: "https://example.com"})` | A block of network links in an HTML page, built in |
+
 ### UI library
 
 [Try Draft next to its source](https://tavi.pit.world/lib#ui) or [look up each UI control](https://tavi.pit.world/docs#ui-controls). Type Hello Tavi to see 2 words and 5% progress. In the app starter, run `tavi run packages/shared/main.tavi -- --sample` to use the sample button from a terminal.

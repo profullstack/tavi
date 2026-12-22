@@ -53,3 +53,19 @@ they are small stand-ins written for Tavi with node:crypto, covering the calls a
 cross-promo/ is @profullstack/cross-promo 0.2.1 (MIT) from https://github.com/profullstack/cross-promo at
 f8f4c7e: src/, LICENSE and package.json, unmodified. node scripts/modules.mjs joins catalog.js and index.js
 into src/promo.mjs for the compiler. Only promoBlockSync is used, so no catalog is fetched.
+
+More server features, each from the published npm tarball with file contents unmodified. Where a package
+ships its runtime only in dist/, or with a root index.js beside src/, the files are laid out under src/ so
+the entry is src/index.js and relative imports still resolve; CLI, React and type files are left out.
+- webhooks/: @profullstack/webhooks 0.2.1 (LICENSE file).
+- api-key-manager/: @profullstack/api-key-manager 0.3.0 (MIT per package.json, no LICENSE file shipped).
+- redeem-credits/: @profullstack/redeem-credits 0.2.0 (LICENSE file).
+- checkout/: @profullstack/checkout 0.1.6 (LICENSE file).
+- contact-form/: @profullstack/contact-form 0.4.0 (LICENSE file).
+- form-guard/: @profullstack/form-guard 0.3.0 (LICENSE file).
+- emailer/: @profullstack/emailer 1.0.3 (MIT per package.json, no LICENSE file shipped).
+- affiliates/: @profullstack/affiliates 0.4.0 (LICENSE file).
+- referrals/: @profullstack/referrals 0.1.0 (MIT per package.json, no LICENSE file shipped).
+- profile/: @profullstack/profile 0.1.8 (MIT per package.json, no LICENSE file shipped).
+- openprofile/: @profullstack/openprofile 0.2.0 (MIT per package.json, no LICENSE file shipped).
+- sealed-secrets/: @profullstack/sealed-secrets 0.2.0 (LICENSE file).
