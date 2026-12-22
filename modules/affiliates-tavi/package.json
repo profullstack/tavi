@@ -1,0 +1,13 @@
+{
+  "name": "affiliates-tavi",
+  "version": "0.1.0",
+  "description": "Invite codes and affiliate codes for the accounts of the API target. Each account gets a share code and a small allowance of single-use invite codes, an account records once which code it came through, and a sale can be quoted as a commission and a customer discount. It is @profullstack/affiliates 0.4.0 with the maths of @profullstack/referrals 0.1.0, kept in SQLite. It needs auth-system-tavi in the same program.",
+  "builtins": ["affiliates"],
+  "upstream": {"@profullstack/affiliates": "0.4.0", "@profullstack/referrals": "0.1.0"},
+  "feature": {
+    "settings": {"path": "string", "invites": "number", "levels": "number"},
+    "vendor": ["affiliates", "referrals"]
+  },
+  "input": "",
+  "expected": [600, 200, 800]
+}

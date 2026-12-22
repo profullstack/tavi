@@ -1,0 +1,20 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// affiliates()                 a share code and three invite codes per account, under /affiliates
+// affiliates({invites: 5})     five single-use invite codes per account
+// affiliates({levels: 3})      a sale pays three levels up: 60%, then 10%, then 5%
+// Settings: path (default "/affiliates"), invites (default 3), levels (default 1, at most 10).
+// The program also needs auth() from "auth-system-tavi": codes belong to accounts.
+// Set TAVI_PUBLIC_URL for share links, TAVI_ADMIN_TOKEN for the owner routes, TAVI_DATA_DIR to keep the data.
+// See https://tavi.pit.world/docs#feature-affiliates for the routes.
+// The functions below are the default split of @profullstack/referrals, in cents rounded down.
+function affiliateShare(amount: number): number {
+  return (amount * 60 - amount * 60 % 100) / 100
+}
+
+function customerDiscount(amount: number): number {
+  return (amount * 20 - amount * 20 % 100) / 100
+}
+
+function customerPays(amount: number): number {
+  return amount - customerDiscount(amount)
+}

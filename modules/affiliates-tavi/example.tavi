@@ -1,0 +1,9 @@
+import { affiliates, affiliateShare, customerDiscount, customerPays } from "affiliates-tavi"
+import { auth } from "auth-system-tavi"
+
+affiliates({invites: 3})
+auth()
+const price = 1000
+print("Affiliate share", affiliateShare(price))
+print("Customer discount", customerDiscount(price))
+print("Customer pays", customerPays(price))
