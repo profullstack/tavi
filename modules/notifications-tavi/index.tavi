@@ -1,0 +1,12 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// notifications()                  Web Push routes under /push
+// notifications({path: "/alerts"}) the same routes under another path
+// notifications({onRun: true})     each run by a signed-in account sends that account a notification
+// Settings: path (default "/push"), onRun (default false, needs auth in the same program).
+// Set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT, and TAVI_DATA_DIR to keep subscriptions.
+// Set TAVI_ADMIN_TOKEN to 24 or more characters to use POST /push/send.
+// See https://tavi.pit.world/docs#feature-notifications for the routes.
+// A push service keeps an undelivered message for this many seconds. The server asks for 24 hours.
+function keptSeconds(hours: number): number {
+  return hours * 3600
+}

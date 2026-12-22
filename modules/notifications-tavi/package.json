@@ -1,0 +1,13 @@
+{
+  "name": "notifications-tavi",
+  "version": "0.1.0",
+  "description": "Web Push for the API target: a public key route, subscribe and unsubscribe with subscriptions kept in SQLite, an owner route that sends a notification to everyone or to one account, and the service worker and browser client served as JavaScript. It is @profullstack/notifications 0.1.4, which signs with VAPID and encrypts each message with node:crypto. With onRun on, a signed-in account is notified of each run it completes.",
+  "builtins": ["notifications"],
+  "upstream": {"@profullstack/notifications": "0.1.4"},
+  "feature": {
+    "settings": {"path": "string", "onRun": "boolean"},
+    "vendor": ["notifications"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2]
+}

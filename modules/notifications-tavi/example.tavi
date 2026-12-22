@@ -1,0 +1,5 @@
+import { notifications } from "notifications-tavi"
+
+const text = await readText()
+notifications({path: "/push", onRun: true})
+print("Words", text.words())

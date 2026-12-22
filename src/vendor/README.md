@@ -69,3 +69,4 @@ the entry is src/index.js and relative imports still resolve; CLI, React and typ
 - profile/: @profullstack/profile 0.1.8 (MIT per package.json, no LICENSE file shipped).
 - openprofile/: @profullstack/openprofile 0.2.0 (MIT per package.json, no LICENSE file shipped).
 - sealed-secrets/: @profullstack/sealed-secrets 0.2.0 (LICENSE file).
+- notifications/: @profullstack/notifications 0.1.4 (LICENSE file). It has no src/index.js; the adapter imports src/server.js directly.

@@ -1,0 +1,36 @@
+<h3 id="feature-notifications">notifications</h3>
+<p>Web Push from the API target: browsers subscribe, and the server sends them notifications. It is <code>@profullstack/notifications</code> 0.1.4, imported as <code>notifications-tavi</code>. The package signs each request with VAPID and encrypts each message, and the server keeps the subscriptions.</p>
+<pre data-label="main.tavi">import { auth } from "auth-system-tavi"
+import { notifications } from "notifications-tavi"
+
+const text = await readText()
+auth()
+notifications({path: "/push", onRun: true})
+print("Words", text.words())</pre>
+<div class="scroll"><table><thead><tr><th>Request</th><th>JSON body</th><th>Answer</th></tr></thead><tbody>
+<tr><th scope="row"><code>GET /push/key</code></th><td></td><td><code>publicKey</code>, the VAPID public key. 501 when no keys are set</td></tr>
+<tr><th scope="row"><code>POST /push/subscribe</code></th><td>A browser <code>PushSubscription</code>: <code>endpoint</code> and <code>keys</code> with <code>p256dh</code> and <code>auth</code></td><td>201 for a new subscription, 200 for one already stored, 400 for one that is malformed or points at a private address</td></tr>
+<tr><th scope="row"><code>POST /push/unsubscribe</code></th><td><code>endpoint</code></td><td><code>removed</code>, true when it was stored</td></tr>
+<tr><th scope="row"><code>POST /push/send</code></th><td><code>title</code>, <code>body</code>, optional <code>url</code>, optional <code>account</code></td><td><code>sent</code>, <code>failed</code> and <code>removed</code> counts. 403 without the owner's token</td></tr>
+<tr><th scope="row"><code>GET /push/client.js</code></th><td></td><td>The package's browser client, an ES module</td></tr>
+<tr><th scope="row"><code>GET /push/sw.js</code></th><td></td><td>The package's service worker handlers, installed</td></tr>
+</tbody></table></div>
+<p>A page on the same origin as the API subscribes like this, from a click, with no build step. Leave <code>headers</code> out when the program has no <code>auth</code>.</p>
+<pre data-label="A page on the API's origin">&lt;script type="module"&gt;
+import { pushSupport, subscribe, unsubscribe } from "/push/client.js"
+
+const support = pushSupport()
+if (!support.supported) status.textContent = support.message
+const paths = {vapidKeyUrl: "/push/key", serviceWorkerUrl: "/push/sw.js", scope: "/"}
+on.onclick = () =&gt; subscribe({...paths, saveUrl: "/push/subscribe", headers: {authorization: "Bearer " + accessToken}})
+  .catch(error =&gt; { status.textContent = error.message })
+off.onclick = () =&gt; unsubscribe({scope: "/", removeUrl: "/push/unsubscribe", removeMethod: "POST"})
+&lt;/script&gt;</pre>
+<p>A service worker may only be registered for the folder it is served from, which for <code>/push/sw.js</code> is <code>/push/</code>, and no page lives there. The package's client waits for a worker that covers the page, so with that scope <code>subscribe</code> would never finish. The server therefore sends <code>Service-Worker-Allowed: /</code> with the file, and the page passes <code>scope: "/"</code> as above. Two things follow. The page has to be on the same origin as the API, for example behind one proxy, because a worker cannot be registered from another origin. And a site that already has a service worker at <code>/</code> must not register this one, which would replace it. Add <code>importScripts("/push/sw.js")</code> to the site's own worker instead. <code>/push/sw.js</code> is the package's <code>sw-classic.js</code> followed by one line that installs its handlers. It shows the <code>title</code> and <code>body</code>, and a click opens <code>url</code>, or <code>/</code> when there is none.</p>
+<p><code>POST /push/send</code> is for the owner: set <code>TAVI_ADMIN_TOKEN</code> to 24 or more characters and send it as <code>Authorization: Bearer TOKEN</code>. Without <code>account</code> the notification goes to every subscription. With <code>account</code>, the id of one account, it goes to that account's browsers. <code>failed</code> counts every push that was not accepted, and <code>removed</code> counts the ones among them that the push service reported as gone with 404 or 410, which are deleted. When the program has <code>auth</code> and the caller of <code>/push/subscribe</code> sends an access token, the subscription belongs to that account. Otherwise it is anonymous and only receives what is sent to everyone. Subscribing again with the same endpoint replaces the stored keys and owner.</p>
+<p>Settings are <code>path</code> (default <code>/push</code>) and <code>onRun</code> (default false). With <code>onRun: true</code> and <code>auth</code> in the same program, each completed <code>POST /run</code> by a signed-in account sends that account a notification with the program's title and its first printed result. The push starts after the run is answered, so a push that fails does not change or slow the run. Subscriptions are stored in <code>push.sqlite</code> under <code>TAVI_DATA_DIR</code>, or in memory without it.</p>
+<p>Set <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code>, and <code>VAPID_SUBJECT</code> to a <code>mailto:</code> address or an <code>https:</code> URL where push services can reach you. The server never makes keys on its own, because a subscription only works with the keys it was made for. Make a pair once with the package's own function, from <code>apps/api</code> after <code>tavi sync</code>, and keep the private key secret:</p>
+<pre data-label="In apps/api">node -e "import('./vendor/notifications/src/server.js').then(m =&gt; console.log(m.generateVapidKeys()))"</pre>
+<p>Without keys, <code>/push/key</code>, <code>/push/subscribe</code> and <code>/push/send</code> answer 501 and name the variables. With one key missing, a pair that does not match, or no subject, the server stops at start with a sentence that says which.</p>
+<p>A subscription's endpoint is an address this server will send requests to, so only <code>https:</code> endpoints on public addresses are accepted. Private, loopback and link-local hosts are refused when subscribing and again before each send, and redirects are not followed. <code>PUSH_ALLOW_PRIVATE=1</code> turns that check off. It is for testing against a local stand-in and must not be set on a public server.</p>
+<p>Limits: anyone can call <code>/push/subscribe</code>, so put <code>throttle</code> in the same program. The server stores at most 10000 subscriptions. A message waits at the push service for up to 24 hours. Nothing is retried when a push fails, and notifications are not queued across a restart. The subscribe flow has not been run by this project's tests in a real browser, because that needs a real push service. On iPhone and iPad a site has to be added to the Home Screen before it can subscribe, which <code>pushSupport()</code> reports. Changing the keys ends every stored subscription, and browsers subscribe again the next time the page calls <code>subscribe</code>.</p>

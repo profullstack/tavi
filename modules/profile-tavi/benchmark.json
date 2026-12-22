@@ -1,0 +1,29 @@
+{
+  "version": "0.1.0",
+  "tavi": "Tavi 0.3.6",
+  "measured": "2026-12-22",
+  "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+  "cpus": 32,
+  "load": 31.5,
+  "rounds": 10,
+  "check_ms": {
+    "median": 48.496,
+    "fastest": 41.591,
+    "spread": 0.079
+  },
+  "build_ms": {
+    "median": 136.788,
+    "fastest": 122.075,
+    "spread": 0.05
+  },
+  "run_ms": {
+    "median": 0.789,
+    "fastest": 0.537,
+    "spread": 0.173
+  },
+  "floor_ms": 0.447,
+  "tokens": 53,
+  "executable_bytes": 17608,
+  "wasm_bytes": 176,
+  "outputs_verified": 2
+}

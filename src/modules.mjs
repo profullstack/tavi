@@ -36,7 +36,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// affiliates()                 a share code and three invite codes per account, under /affiliates\n// affiliates({invites: 5})     five single-use invite codes per account\n// affiliates({levels: 3})      a sale pays three levels up: 60%, then 10%, then 5%\n// Settings: path (default \"/affiliates\"), invites (default 3), levels (default 1, at most 10).\n// The program also needs auth() from \"auth-system-tavi\": codes belong to accounts.\n// Set TAVI_PUBLIC_URL for share links, TAVI_ADMIN_TOKEN for the owner routes, TAVI_DATA_DIR to keep the data.\n// See https://tavi.pit.world/docs#feature-affiliates for the routes.\n// The functions below are the default split of @profullstack/referrals, in cents rounded down.\nfunction affiliateShare(amount: number): number {\n  return (amount * 60 - amount * 60 % 100) / 100\n}\n\nfunction customerDiscount(amount: number): number {\n  return (amount * 20 - amount * 20 % 100) / 100\n}\n\nfunction customerPays(amount: number): number {\n  return amount - customerDiscount(amount)\n}\n",
     "example": "import { affiliates, affiliateShare, customerDiscount, customerPays } from \"affiliates-tavi\"\nimport { auth } from \"auth-system-tavi\"\n\naffiliates({invites: 3})\nauth()\nconst price = 1000\nprint(\"Affiliate share\", affiliateShare(price))\nprint(\"Customer discount\", customerDiscount(price))\nprint(\"Customer pays\", customerPays(price))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 51.871,
+        "fastest": 39.647,
+        "spread": 0.047
+      },
+      "build_ms": {
+        "median": 116.29,
+        "fastest": 110.879,
+        "spread": 0.045
+      },
+      "run_ms": {
+        "median": 0.953,
+        "fastest": 0.55,
+        "spread": 0.166
+      },
+      "floor_ms": 0.447,
+      "tokens": 60,
+      "executable_bytes": 16936,
+      "wasm_bytes": 190,
+      "outputs_verified": 3
+    }
   },
   {
     "name": "api-key-manager-tavi",
@@ -69,7 +97,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// apiKeys()                       keys are managed under /api-keys, the program stays open to everyone\n// apiKeys({protect: true})        POST /run needs a key in X-API-Key or Authorization: Bearer\n// Settings: protect, path (default \"/api-keys\"), limit (requests per minute for each key, default 60).\n// The owner manages keys with Authorization: Bearer and the value of TAVI_ADMIN_TOKEN.\n// With auth() in the same program, a signed-in account manages its own keys.\n// Set TAVI_DATA_DIR to keep keys. See https://tavi.pit.world/docs#feature-api-key-manager for the routes.\nfunction requestsPerDay(limit: number): number {\n  return limit * 1440\n}\n",
     "example": "import { apiKeys, requestsPerDay } from \"api-key-manager-tavi\"\n\napiKeys({protect: true, limit: 30})\nprint(\"Requests per day\", requestsPerDay(30))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 47.174,
+        "fastest": 41.499,
+        "spread": 0.091
+      },
+      "build_ms": {
+        "median": 116.241,
+        "fastest": 102.501,
+        "spread": 0.051
+      },
+      "run_ms": {
+        "median": 1.228,
+        "fastest": 0.819,
+        "spread": 0.229
+      },
+      "floor_ms": 0.447,
+      "tokens": 29,
+      "executable_bytes": 16904,
+      "wasm_bytes": 97,
+      "outputs_verified": 1
+    }
   },
   {
     "name": "auth-system-tavi",
@@ -323,7 +379,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// checkout({}, {Starter: 900, Pro: 2900})            a checkout page at /checkout with two plans\n// checkout({path: \"/buy\", name: \"Draft club\"}, {Pro: 2900})\n// The second argument maps a plan name to its price in whole cents. At least one plan is required.\n// Settings: path (default \"/checkout\"), name (the seller shown on the page, default the program title),\n// currency (default \"USD\").\n// Set COINPAY_API_KEY to the CoinPay API key of the business. Without it the page shows and paying answers 501.\n// The server does not learn that an order was paid. See https://tavi.pit.world/docs#feature-checkout.\nfunction wholeUnits(cents: number): number {\n  return cents / 100\n}\n",
     "example": "import { checkout, wholeUnits } from \"checkout-tavi\"\n\ncheckout({path: \"/checkout\", name: \"Draft club\"}, {Starter: 900, Pro: 2900})\nprint(\"Cents for both plans\", 900 + 2900)\nprint(\"Pro in dollars\", wholeUnits(2900))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 52.29,
+        "fastest": 40.723,
+        "spread": 0.071
+      },
+      "build_ms": {
+        "median": 127.679,
+        "fastest": 112.999,
+        "spread": 0.044
+      },
+      "run_ms": {
+        "median": 0.787,
+        "fastest": 0.62,
+        "spread": 0.078
+      },
+      "floor_ms": 0.447,
+      "tokens": 47,
+      "executable_bytes": 16936,
+      "wasm_bytes": 126,
+      "outputs_verified": 2
+    }
   },
   {
     "name": "cli",
@@ -408,7 +492,35 @@ export const modules = [
     ],
     "source": "// A server feature: it runs in the API target that tavi sync writes.\n// contactForm()                                                        a form at /contact\n// contactForm({path: \"/contact\", subject: \"Message from the site\"})\n// GET the path for the page with the form. POST it to send the message.\n// Settings: path (default \"/contact\"), subject, name (the site name, default the program title).\n// Sending needs RESEND_API_KEY, CONTACT_TO and CONTACT_FROM. Without them the form shows and POST answers 501.\n// Set CONTACT_SECRET to 32 or more random characters, or TAVI_DATA_DIR so the server keeps its own.\n// One address may send five messages an hour. hoursFor says how long a number of messages takes at that rate.\n// See https://tavi.pit.world/docs#feature-contact-form for the routes.\nfunction hoursFor(messages: number): number {\n  return messages / 5\n}\n",
     "example": "import { contactForm, hoursFor } from \"contact-form-tavi\"\n\nconst text = await readText()\ncontactForm({path: \"/contact\", subject: \"Message from the site\"})\nprint(\"Words\", text.words())\nprint(\"Hours for sixty messages\", hoursFor(60))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 46.769,
+        "fastest": 41.527,
+        "spread": 0.089
+      },
+      "build_ms": {
+        "median": 143.488,
+        "fastest": 127.961,
+        "spread": 0.062
+      },
+      "run_ms": {
+        "median": 0.905,
+        "fastest": 0.662,
+        "spread": 0.141
+      },
+      "floor_ms": 0.447,
+      "tokens": 46,
+      "executable_bytes": 17608,
+      "wasm_bytes": 176,
+      "outputs_verified": 2
+    }
   },
   {
     "name": "cross-promo-tavi",
@@ -436,7 +548,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.6. promo adds a \"more from the network\" block where you call it in the page.\n// promo({site: \"https://example.com\"})\n// promo({site: \"https://example.com\", audience: \"developers\", limit: 3, title: \"More tools\"})\n// site is your own address, so the block never links to you. Audiences are listed by tavi info cross-promo-tavi.\n// See https://tavi.pit.world/docs#promo.\n",
     "example": "import { main, h1, p } from \"ui\"\nimport { look } from \"css-tavi\"\nimport { promo } from \"cross-promo-tavi\"\n\nlook(\"clarity\")\nmain({class: \"container section stack\"},\n  h1(\"Thanks for signing up\"),\n  p(\"Your first note arrives on Monday.\"))\npromo({site: \"https://example.com\", audience: \"developers\", limit: 3})\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 45.637,
+        "fastest": 41.902,
+        "spread": 0.052
+      },
+      "build_ms": {
+        "median": 134.547,
+        "fastest": 120.623,
+        "spread": 0.095
+      },
+      "run_ms": {
+        "median": 0.911,
+        "fastest": 0.693,
+        "spread": 0.179
+      },
+      "floor_ms": 0.447,
+      "tokens": 60,
+      "executable_bytes": 70160,
+      "wasm_bytes": 57,
+      "outputs_verified": 0
+    }
   },
   {
     "name": "css-tavi",
@@ -916,7 +1056,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// keys()                          GET /keys/verify checks a Power Key, the program stays open to everyone\n// keys({protect: true})           POST /run needs a valid Power Key\n// keys({protect: true, scope: \"tavi\"})   the key must also carry that scope, or the scope \"*\"\n// A caller sends the key in the X-Power-Key header or as Authorization: Bearer pfs_...\n// Set KEYS_PUBLIC_KEYS to trust your own signing keys and KEYS_REVOKED to refuse subjects.\n// See https://tavi.pit.world/docs#feature-keys for the routes and the answers.\nfunction daysLeft(expires: number, now: number): number {\n  return (expires - now) / 86400\n}\n",
     "example": "import { keys, daysLeft } from \"keys-tavi\"\n\nkeys({protect: true})\nprint(\"Days left\", daysLeft(1767225600, 1766620800))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 51.075,
+        "fastest": 41.238,
+        "spread": 0.145
+      },
+      "build_ms": {
+        "median": 140.078,
+        "fastest": 114.19,
+        "spread": 0.131
+      },
+      "run_ms": {
+        "median": 0.989,
+        "fastest": 0.691,
+        "spread": 0.22
+      },
+      "floor_ms": 0.447,
+      "tokens": 27,
+      "executable_bytes": 16904,
+      "wasm_bytes": 119,
+      "outputs_verified": 1
+    }
   },
   {
     "name": "leaderboard-tavi",
@@ -1076,6 +1244,65 @@ export const modules = [
     }
   },
   {
+    "name": "notifications-tavi",
+    "version": "0.1.0",
+    "description": "Web Push for the API target: a public key route, subscribe and unsubscribe with subscriptions kept in SQLite, an owner route that sends a notification to everyone or to one account, and the service worker and browser client served as JavaScript. It is @profullstack/notifications 0.1.4, which signs with VAPID and encrypts each message with node:crypto. With onRun on, a signed-in account is notified of each run it completes.",
+    "builtins": [
+      "notifications"
+    ],
+    "upstream": {
+      "@profullstack/notifications": "0.1.4"
+    },
+    "feature": {
+      "settings": {
+        "path": "string",
+        "onRun": "boolean"
+      },
+      "vendor": [
+        "notifications"
+      ]
+    },
+    "input": "Hello Tavi",
+    "expected": [
+      2
+    ],
+    "exports": [
+      "keptSeconds",
+      "notifications"
+    ],
+    "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// notifications()                  Web Push routes under /push\n// notifications({path: \"/alerts\"}) the same routes under another path\n// notifications({onRun: true})     each run by a signed-in account sends that account a notification\n// Settings: path (default \"/push\"), onRun (default false, needs auth in the same program).\n// Set VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT, and TAVI_DATA_DIR to keep subscriptions.\n// Set TAVI_ADMIN_TOKEN to 24 or more characters to use POST /push/send.\n// See https://tavi.pit.world/docs#feature-notifications for the routes.\n// A push service keeps an undelivered message for this many seconds. The server asks for 24 hours.\nfunction keptSeconds(hours: number): number {\n  return hours * 3600\n}\n",
+    "example": "import { notifications } from \"notifications-tavi\"\n\nconst text = await readText()\nnotifications({path: \"/push\", onRun: true})\nprint(\"Words\", text.words())\n",
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 47.452,
+        "fastest": 39.67,
+        "spread": 0.118
+      },
+      "build_ms": {
+        "median": 148.413,
+        "fastest": 135.686,
+        "spread": 0.056
+      },
+      "run_ms": {
+        "median": 0.944,
+        "fastest": 0.549,
+        "spread": 0.312
+      },
+      "floor_ms": 0.447,
+      "tokens": 35,
+      "executable_bytes": 17688,
+      "wasm_bytes": 136,
+      "outputs_verified": 1
+    }
+  },
+  {
     "name": "percent",
     "version": "0.1.0",
     "description": "Calculate tips, discounts and percentage changes.",
@@ -1153,7 +1380,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// It needs auth() from \"auth-system-tavi\" in the same program, because a profile belongs to an account.\n// profile()                                 a profile under /profile, only email is required\n// profile({required: \"email firstName\"})    POST /run answers 428 until those fields are filled\n// Settings: path (default \"/profile\"), required (field names separated by spaces, default \"email\").\n// Field names: email, first_name, last_name, company_domain, job_title, linkedin_url.\n// The names firstName, lastName, companyDomain, jobTitle and linkedinUrl mean the same fields.\n// Set TAVI_DATA_DIR to keep profiles, and TAVI_ADMIN_TOKEN to read the owner's export.\n// See https://tavi.pit.world/docs#feature-profile for the routes.\nfunction fieldsLeft(required: number, filled: number): number {\n  return required - filled\n}\n",
     "example": "import { auth } from \"auth-system-tavi\"\nimport { profile, fieldsLeft } from \"profile-tavi\"\n\nconst text = await readText()\nauth()\nprofile({required: \"email firstName\"})\nprint(\"Words\", text.words())\nprint(\"Fields left\", fieldsLeft(6, 2))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 48.496,
+        "fastest": 41.591,
+        "spread": 0.079
+      },
+      "build_ms": {
+        "median": 136.788,
+        "fastest": 122.075,
+        "spread": 0.05
+      },
+      "run_ms": {
+        "median": 0.789,
+        "fastest": 0.537,
+        "spread": 0.173
+      },
+      "floor_ms": 0.447,
+      "tokens": 53,
+      "executable_bytes": 17608,
+      "wasm_bytes": 176,
+      "outputs_verified": 2
+    }
   },
   {
     "name": "redeem-credits-tavi",
@@ -1186,7 +1441,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// credits({perRun: 1})         each POST /run costs the signed-in account one credit\n// credits({perRun: 2, grant: 5})  a run costs two credits, and each new account starts with five\n// Settings: perRun (default 1), grant (default 0), path (default \"/credits\").\n// It needs auth() from \"auth-system-tavi\" in the same program, because credits belong to accounts.\n// Set TAVI_ADMIN_TOKEN to 24 or more characters to mint codes, and TAVI_DATA_DIR to keep balances.\n// See https://tavi.pit.world/docs#feature-credits for the routes.\nfunction creditsLeft(balance: number, perRun: number, runs: number): number {\n  return balance - perRun * runs\n}\n",
     "example": "import { auth } from \"auth-system-tavi\"\nimport { credits, creditsLeft } from \"redeem-credits-tavi\"\n\nconst text = await readText()\nauth()\ncredits({perRun: 1, grant: 5})\nprint(\"Words\", text.words())\nprint(\"Credits left after these words\", creditsLeft(5, 1, text.words()))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 51.157,
+        "fastest": 38.717,
+        "spread": 0.124
+      },
+      "build_ms": {
+        "median": 139.493,
+        "fastest": 136.37,
+        "spread": 0.022
+      },
+      "run_ms": {
+        "median": 0.79,
+        "fastest": 0.478,
+        "spread": 0.126
+      },
+      "floor_ms": 0.447,
+      "tokens": 63,
+      "executable_bytes": 17608,
+      "wasm_bytes": 253,
+      "outputs_verified": 2
+    }
   },
   {
     "name": "sealed-secrets-tavi",
@@ -1218,7 +1501,35 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// vault()                      a key vault for each account under /vault\n// vault({path: \"/keys\"})       the same routes under another path\n// Settings: path (default \"/vault\"), title (the heading of the vault card, default \"Key vault\").\n// The program also needs auth() from \"auth-system-tavi\". Without it every vault route answers 501.\n// Secrets are sealed in the browser. The server stores ciphertext in vault.sqlite under TAVI_DATA_DIR.\n// See https://tavi.pit.world/docs#feature-vault for the routes.\nfunction unlockSeconds(hours: number): number {\n  return hours * 3600\n}\n",
     "example": "import { auth } from \"auth-system-tavi\"\nimport { vault, unlockSeconds } from \"sealed-secrets-tavi\"\n\nconst text = await readText()\nauth()\nvault({path: \"/vault\", title: \"Key vault\"})\nprint(\"Words\", text.words())\nprint(\"Default unlock seconds\", unlockSeconds(8))\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 50.465,
+        "fastest": 42.928,
+        "spread": 0.106
+      },
+      "build_ms": {
+        "median": 142.646,
+        "fastest": 132.826,
+        "spread": 0.043
+      },
+      "run_ms": {
+        "median": 0.98,
+        "fastest": 0.807,
+        "spread": 0.144
+      },
+      "floor_ms": 0.447,
+      "tokens": 55,
+      "executable_bytes": 17608,
+      "wasm_bytes": 176,
+      "outputs_verified": 2
+    }
   },
   {
     "name": "stats",
@@ -2106,7 +2417,35 @@ export const modules = [
     ],
     "source": "// A server feature: it runs in the API target that tavi sync writes.\n// webhooks()                     endpoints are managed under /webhooks\n// webhooks({path: \"/hooks\"})     the same routes under another path\n// After every completed POST /run the server sends one signed run.completed event to each\n// registered endpoint. The owner manages endpoints with TAVI_ADMIN_TOKEN. With auth() in the\n// program, each account manages its own endpoints and receives its own runs.\n// Set TAVI_DATA_DIR to keep endpoints and the delivery log across restarts.\n// A receiver rejects a signature whose timestamp is more than five minutes old.\nfunction toleranceSeconds(minutes: number): number {\n  return minutes * 60\n}\n",
     "example": "import { webhooks } from \"webhooks-tavi\"\n\nconst text = await readText()\nwebhooks({path: \"/webhooks\"})\nprint(\"Words\", text.words())\n",
-    "benchmark": null
+    "benchmark": {
+      "version": "0.1.0",
+      "tavi": "Tavi 0.3.6",
+      "measured": "2026-12-22",
+      "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+      "cpus": 32,
+      "load": 31.5,
+      "rounds": 10,
+      "check_ms": {
+        "median": 45.763,
+        "fastest": 41.041,
+        "spread": 0.049
+      },
+      "build_ms": {
+        "median": 150.425,
+        "fastest": 134.375,
+        "spread": 0.057
+      },
+      "run_ms": {
+        "median": 1.036,
+        "fastest": 0.595,
+        "spread": 0.142
+      },
+      "floor_ms": 0.447,
+      "tokens": 31,
+      "executable_bytes": 17688,
+      "wasm_bytes": 136,
+      "outputs_verified": 1
+    }
   },
   {
     "name": "x402-gateway",
