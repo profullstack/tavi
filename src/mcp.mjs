@@ -1,6 +1,7 @@
 import {deviceSource} from './js-entry.mjs'
 // Local stdio only. Evaluate through the import-free WebAssembly target.
 import {createInterface} from 'node:readline'
+import {readFileSync} from 'node:fs'
 import {compileProject} from './packages.mjs'
 import {compile} from './compiler.mjs'
 import {wasm} from './wasm.mjs'
@@ -9,7 +10,7 @@ const tools=['check','run'].map(action=>({
   inputSchema:{type:'object',properties:{language:{type:'string',enum:['tavi','js','ts'],description:'JS and TS require static tavi: imports. Only the portable device subset runs here.'},source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
 export function dispatch(method,params={}){
-  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:'0.3.6'}}
+  if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version:JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version}}
   if(method==='ping')return {}
   if(method==='tools/list')return {tools}
   if(method!=='tools/call')return null

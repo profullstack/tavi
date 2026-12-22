@@ -86,7 +86,8 @@ async function main(){
   if(command==='pay')return (await import('./pay.mjs')).main(file,args)
   if(['login','logout','whoami'].includes(command))return (await import('./login.mjs')).session(command,file,args)
   if(command==='upgrade'){
-    if(file)throw Error('Usage: tavi upgrade')
+    const auto=file==='--auto'
+    if(file&&!auto)throw Error('Usage: tavi upgrade')
     const preview=JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version.includes('-dev.')||process.argv[1].endsWith('/tavi-next')
     const channel=preview?'next/':''
     const manifest=spawnSync('curl',['-fsSL','--proto','=https','--proto-redir','=https','--max-time','30',
@@ -94,11 +95,14 @@ async function main(){
     if(manifest.status!==0)throw Error('Unable to fetch the release manifest. Check curl and your connection.')
     const digest=manifest.stdout.match(/^([a-f0-9]{64})  tavi-cli\.tar\.gz$/m)?.[1]
     if(!digest)throw Error('Invalid release manifest. Installation left unchanged.')
+    // The background check stops here when this release is already the installed one.
+    if(auto&&basename(root)===digest)return
     let script=readFileSync(join(root,'scripts/install.sh'),'utf8').replace('__TAVI_SHA256__',digest)
     if(preview)script=script.replace('command_name=tavi\n','command_name=tavi-next\n').replace('channel=\n','channel=next/\n')
-    const install=spawnSync('sh',[],{input:script,env:{...process.env,TAVI_CURRENT_VERSION:JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version},stdio:['pipe','inherit','inherit']})
+    const install=spawnSync('sh',[],{input:script,env:{...process.env,TAVI_CURRENT_VERSION:JSON.parse(readFileSync(join(root,'package.json'),'utf8')).version},stdio:['pipe',auto?'ignore':'inherit',auto?'ignore':'inherit']})
     if(install.error)throw install.error
     process.exitCode=install.status??1
+    if(auto&&!process.exitCode)(await import('./auto-upgrade.mjs')).prune(root,join(process.env.HOME,'.local/bin',preview?'tavi-next':'tavi'))
     return
   }
   if(command==='-m'){

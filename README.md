@@ -43,6 +43,8 @@ Run `tavi test` for the bundled tests or `tavi bench` for all six benchmarks. Us
 
 Run tavi upgrade from any directory. It downloads the release checksums over HTTPS and uses the installed shell installer to verify the new archive before switching the command. If the command only prints usage, rerun the installer above once.
 
+From Tavi 0.3.7 an installed CLI also upgrades itself. At most once a day a command starts the same verified upgrade in the background, and the next command runs the new release. It never downgrades, never touches a source checkout and stays off when CI is set. Set TAVI_NO_AUTO_UPGRADE=1 to turn it off.
+
 ## One codebase for ten targets
 
 The app kit creates ten targets from one shared program.

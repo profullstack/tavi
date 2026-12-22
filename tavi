@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {runMain,registerHooks,stripTypeScriptTypes} from 'node:module'
 import {isScript,deviceSource} from './src/js-entry.mjs'
+import {autoUpgrade} from './src/auto-upgrade.mjs'
 let [cmd,file,...args]=process.argv.slice(2)
+autoUpgrade(import.meta.dirname,cmd)
 if(isScript(cmd)&&!cmd.startsWith('-')){
   process.argv.splice(2,0,'run')
   ;[cmd,file,...args]=process.argv.slice(2)

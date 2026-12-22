@@ -52,6 +52,11 @@ rm -rf "$dest/tavi.git/hooks" "$dest/tavi.git/description" "$dest/tavi.git/info/
  cp -r site/* src/stl.mjs src/wasm.mjs src/compiler.mjs src/modules.mjs src/footer.mjs src/promo.mjs bench/results.json bench/cli-results.json bench/http-results.json "$dest/"
  mkdir -p "$dest/modules"
  for package in modules/*; do cp "$package/index.tavi" "$dest/modules/$(basename "$package").tavi"; done
+ # Site pages name the release as {{version}}. Stamp it from package.json so no page falls behind.
+ node -e 'const fs=require("node:fs"),v=require("./package.json").version;for(const f of process.argv.slice(1))fs.writeFileSync(f,fs.readFileSync(f,"utf8").replaceAll("{{version}}",v))' \
+   "$dest/index.html" "$dest/playground/index.html" "$dest/lib/index.html"
+ if grep -q '{{version}}' "$dest/index.html" "$dest/playground/index.html" "$dest/lib/index.html"; then exit 1; fi
+ grep -q "<b>Tavi · $(node -p 'require("./package.json").version')</b>" "$dest/index.html"
  node --input-type=module -e 'import {modules} from "./src/modules.mjs"; console.log(JSON.stringify(modules,null,2))' > "$dest/modules.json"
 )
 (cd "$stage" && python3 - <<'PYZIP'
