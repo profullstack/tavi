@@ -252,6 +252,42 @@ export const modules = [
     }
   },
   {
+    "name": "checkout-tavi",
+    "version": "0.1.0",
+    "description": "A checkout page for the API target: the buyer picks a plan, the server prices it in whole cents and one button opens a CoinPay payment page. It is @profullstack/checkout 0.1.6 with no packages to install. Payment confirmation by webhook is not included.",
+    "builtins": [
+      "checkout"
+    ],
+    "upstream": {
+      "@profullstack/checkout": "0.1.6"
+    },
+    "feature": {
+      "settings": {
+        "path": "string",
+        "name": "string",
+        "currency": "string"
+      },
+      "items": {
+        "value": "number"
+      },
+      "vendor": [
+        "checkout"
+      ]
+    },
+    "input": "",
+    "expected": [
+      3800,
+      29
+    ],
+    "exports": [
+      "wholeUnits",
+      "checkout"
+    ],
+    "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// checkout({}, {Starter: 900, Pro: 2900})            a checkout page at /checkout with two plans\n// checkout({path: \"/buy\", name: \"Draft club\"}, {Pro: 2900})\n// The second argument maps a plan name to its price in whole cents. At least one plan is required.\n// Settings: path (default \"/checkout\"), name (the seller shown on the page, default the program title),\n// currency (default \"USD\").\n// Set COINPAY_API_KEY to the CoinPay API key of the business. Without it the page shows and paying answers 501.\n// The server does not learn that an order was paid. See https://tavi.pit.world/docs#feature-checkout.\nfunction wholeUnits(cents: number): number {\n  return cents / 100\n}\n",
+    "example": "import { checkout, wholeUnits } from \"checkout-tavi\"\n\ncheckout({path: \"/checkout\", name: \"Draft club\"}, {Starter: 900, Pro: 2900})\nprint(\"Cents for both plans\", 900 + 2900)\nprint(\"Pro in dollars\", wholeUnits(2900))\n",
+    "benchmark": null
+  },
+  {
     "name": "cli",
     "version": "0.1.0",
     "description": "Build a native command with positional arguments, files, pipes, prompts and --help. Start with tavi new cli my-cli.",

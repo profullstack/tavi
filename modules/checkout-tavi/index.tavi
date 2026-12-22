@@ -1,0 +1,11 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// checkout({}, {Starter: 900, Pro: 2900})            a checkout page at /checkout with two plans
+// checkout({path: "/buy", name: "Draft club"}, {Pro: 2900})
+// The second argument maps a plan name to its price in whole cents. At least one plan is required.
+// Settings: path (default "/checkout"), name (the seller shown on the page, default the program title),
+// currency (default "USD").
+// Set COINPAY_API_KEY to the CoinPay API key of the business. Without it the page shows and paying answers 501.
+// The server does not learn that an order was paid. See https://tavi.pit.world/docs#feature-checkout.
+function wholeUnits(cents: number): number {
+  return cents / 100
+}

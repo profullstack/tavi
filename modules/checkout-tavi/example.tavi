@@ -1,0 +1,5 @@
+import { checkout, wholeUnits } from "checkout-tavi"
+
+checkout({path: "/checkout", name: "Draft club"}, {Starter: 900, Pro: 2900})
+print("Cents for both plans", 900 + 2900)
+print("Pro in dollars", wholeUnits(2900))

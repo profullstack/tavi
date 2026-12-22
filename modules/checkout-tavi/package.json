@@ -1,0 +1,14 @@
+{
+  "name": "checkout-tavi",
+  "version": "0.1.0",
+  "description": "A checkout page for the API target: the buyer picks a plan, the server prices it in whole cents and one button opens a CoinPay payment page. It is @profullstack/checkout 0.1.6 with no packages to install. Payment confirmation by webhook is not included.",
+  "builtins": ["checkout"],
+  "upstream": {"@profullstack/checkout": "0.1.6"},
+  "feature": {
+    "settings": {"path": "string", "name": "string", "currency": "string"},
+    "items": {"value": "number"},
+    "vendor": ["checkout"]
+  },
+  "input": "",
+  "expected": [3800, 29]
+}
