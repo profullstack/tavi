@@ -1,0 +1,9 @@
+import { main, h1, p } from "ui"
+import { look } from "css-tavi"
+import { promo } from "cross-promo-tavi"
+
+look("clarity")
+main({class: "container section stack"},
+  h1("Thanks for signing up"),
+  p("Your first note arrives on Monday."))
+promo({site: "https://example.com", audience: "developers", limit: 3})

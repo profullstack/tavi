@@ -10,7 +10,7 @@ const read=name=>readFileSync(name,'utf8')
 const json=name=>JSON.parse(read(name))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const kits={js:'JavaScript',ts:'TypeScript',extension:'Browser extension',watch:'Apple Watch and Wear OS',charts:'Native charts',form:'Workshop form',app:'Full monorepo',ios:'iOS',android:'Android',desktop:'Desktop',pwa:'PWA',cli:'CLI',mcp:'MCP',c0mpute:'c0mpute'}
-const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi','css-tavi':'signup.tavi','footer-tavi':'site.tavi','leaderboard-tavi':'packages/shared/main.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
+const names={stl:'prices.tavi',charts:'report.tavi','chart-input':'inspector.tavi',ui:'main2.tavi','css-tavi':'signup.tavi','footer-tavi':'site.tavi','cross-promo-tavi':'thanks.tavi','leaderboard-tavi':'packages/shared/main.tavi',cli:'my-cli/main.tavi',hqtui:'dashboard.tavi',mcp:'my-tools/main.tavi',c0mpute:'fleet/main.tavi'}
 const modulesByName=new Map(modules.map(m=>[m.name,m]))
 const median=a=>{
   const sorted=[...a].sort((a,b)=>a-b)
@@ -74,6 +74,7 @@ let html=read('docs/index.html')
   .replace('<!--leaderboard-version-->',modulesByName.get('leaderboard-tavi').upstream['@profullstack/leaderboard']).replace('<!--throttle-version-->',modulesByName.get('throttle-tavi').upstream['@profullstack/throttle'])
   .replace('<!--feature-docs-->',modules.filter(m=>existsSync('modules/'+m.name+'/docs.html')).map(m=>read('modules/'+m.name+'/docs.html').trim()).join('\n'))
   .replace('<!--auth-version-->',modulesByName.get('auth-system-tavi').upstream['@profullstack/auth-system'])
+  .replace('<!--promo-version-->',modulesByName.get('cross-promo-tavi').upstream['@profullstack/cross-promo']).replace('<!--promo-audiences-->',tags(modulesByName.get('cross-promo-tavi').audiences))
   .replace('<!--footer-version-->',modulesByName.get('footer-tavi').upstream['@profullstack/footer'])
   .replace('<!--css-version-->',house.upstream['@profullstack/css']).replace('<!--modern-css-version-->',house.upstream['@profullstack/modern-css'])
   .replace('<!--css-looks-->','<div class="scroll"><table><thead><tr><th>Group</th><th>Look</th><th>What it looks like</th></tr></thead><tbody>'+

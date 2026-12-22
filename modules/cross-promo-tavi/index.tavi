@@ -1,0 +1,5 @@
+// Built into Tavi 0.3.6. promo adds a "more from the network" block where you call it in the page.
+// promo({site: "https://example.com"})
+// promo({site: "https://example.com", audience: "developers", limit: 3, title: "More tools"})
+// site is your own address, so the block never links to you. Audiences are listed by tavi info cross-promo-tavi.
+// See https://tavi.pit.world/docs#promo.

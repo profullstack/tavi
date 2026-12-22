@@ -42,7 +42,7 @@ import {mkdirSync,writeFileSync,rmSync,mkdtempSync} from 'node:fs'
 import {resolve} from 'node:path'
 execFileSync(process.execPath,['scripts/modules.mjs','--check'])
 for(const m of modules){
-  if(m.name==="charts"||m.name==="css-tavi"||m.name==="footer-tavi") continue // Visual output is checked separately below.
+  if(m.name==="charts"||m.name==="css-tavi"||m.name==="footer-tavi"||m.name==="cross-promo-tavi") continue // Visual output is checked separately below.
   const ir=compile(m.example)
   const app=new WebAssembly.Instance(new WebAssembly.Module(wasm(ir))).exports
   const data=Buffer.from(m.input)
@@ -145,6 +145,7 @@ await import('./scripts/reductions-test.mjs')
 await import('./scripts/forms-test.mjs')
 await import('./scripts/css-test.mjs')
 await import('./scripts/footer-test.mjs')
+await import('./scripts/promo-test.mjs')
 await import('./scripts/features-test.mjs')
 await import('./scripts/charts-test.mjs')
 await import('./scripts/stl-test.mjs')

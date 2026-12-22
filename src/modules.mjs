@@ -267,6 +267,34 @@ export const modules = [
     }
   },
   {
+    "name": "cross-promo-tavi",
+    "version": "0.1.0",
+    "description": "Add a block of links to sister sites in the Profullstack network to an HTML page, picked for an audience. It is @profullstack/cross-promo 0.2.1 with its bundled catalog, rendered when the page is built.",
+    "builtins": [
+      "promo"
+    ],
+    "upstream": {
+      "@profullstack/cross-promo": "0.2.1"
+    },
+    "input": "",
+    "expected": [],
+    "audiences": [
+      "makers",
+      "publishers",
+      "podcasters",
+      "developers",
+      "freelancers",
+      "merchants",
+      "shoppers"
+    ],
+    "exports": [
+      "promo"
+    ],
+    "source": "// Built into Tavi 0.3.6. promo adds a \"more from the network\" block where you call it in the page.\n// promo({site: \"https://example.com\"})\n// promo({site: \"https://example.com\", audience: \"developers\", limit: 3, title: \"More tools\"})\n// site is your own address, so the block never links to you. Audiences are listed by tavi info cross-promo-tavi.\n// See https://tavi.pit.world/docs#promo.\n",
+    "example": "import { main, h1, p } from \"ui\"\nimport { look } from \"css-tavi\"\nimport { promo } from \"cross-promo-tavi\"\n\nlook(\"clarity\")\nmain({class: \"container section stack\"},\n  h1(\"Thanks for signing up\"),\n  p(\"Your first note arrives on Monday.\"))\npromo({site: \"https://example.com\", audience: \"developers\", limit: 3})\n",
+    "benchmark": null
+  },
+  {
     "name": "css-tavi",
     "version": "0.1.0",
     "description": "Style HTML interfaces with the Profullstack house design system: @profullstack/css 0.6.3 with its widgets, 27 looks, light and dark themes and a TV mode, plus the @profullstack/modern-css 0.2.0 classes. The stylesheet is inlined, so a page needs no network.",

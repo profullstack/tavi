@@ -49,3 +49,7 @@ npm dependencies are handled so the API target needs no install. bcryptjs/ is bc
 dist/bcrypt.js as src/index.js with its LICENSE. jsonwebtoken/ and uuid/ are NOT the npm packages:
 they are small stand-ins written for Tavi with node:crypto, covering the calls auth-system makes
 (HS256 sign, verify and decode; v4). The copy step points the bare imports at these folders.
+
+cross-promo/ is @profullstack/cross-promo 0.2.1 (MIT) from https://github.com/profullstack/cross-promo at
+f8f4c7e: src/, LICENSE and package.json, unmodified. node scripts/modules.mjs joins catalog.js and index.js
+into src/promo.mjs for the compiler. Only promoBlockSync is used, so no catalog is fetched.

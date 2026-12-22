@@ -402,6 +402,20 @@ table({id: "tests"},
 <pre data-label="From the monorepo root">sh apps/cli/build.sh &amp;&amp; apps/cli/draft --sample</pre>
 </section>
 
+<section id="promo">
+<h2>Network links</h2>
+<p><a href="/playground?package=cross-promo-tavi">Try it in the Playground</a> · <a href="/lib#cross-promo-tavi">Package details</a></p>
+<p><code>promo</code> from <code>cross-promo-tavi</code> adds a short block of links to sister sites in the Profullstack network, chosen for an audience. It is <code>@profullstack/cross-promo</code> <!--promo-version--> with the catalog bundled in this release, rendered when the page is built. The block appears where you call it.</p>
+<!--example:cross-promo-tavi-->
+<div class="scroll"><table><thead><tr><th>Setting</th><th>Value</th><th>Effect</th></tr></thead><tbody>
+<tr><th scope="row"><code>site</code></th><td>Your own address, required</td><td>The block never links to you, and each link is tagged with your host as its source.</td></tr>
+<tr><th scope="row"><code>audience</code></th><td><!--promo-audiences--></td><td>Which sites to show. The default is makers.</td></tr>
+<tr><th scope="row"><code>limit</code></th><td>1 to 8</td><td>How many links.</td></tr>
+<tr><th scope="row"><code>title</code></th><td>Text</td><td>Replaces the heading for the audience.</td></tr>
+</tbody></table></div>
+<p>The same site always gets the same picks, so building again does not reshuffle the page. The catalog is the one bundled with your Tavi release. Upgrade Tavi and build again to pick up new sites. The package was written for email, so its styles are inline and follow the page’s text color. Use it on a thank-you or inner page, not as the first thing on a home page.</p>
+</section>
+
 <section id="server-features">
 <h2>Server features</h2>
 <p><a href="/lib#leaderboard-tavi">leaderboard-tavi</a> · <a href="/lib#throttle-tavi">throttle-tavi</a> · <a href="/lib#auth-system-tavi">auth-system-tavi</a></p>

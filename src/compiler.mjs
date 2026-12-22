@@ -1,6 +1,7 @@
 import {standardLibrary,methods} from './stl.mjs'
 import {modules} from './modules.mjs'
 import {renderFooter,descriptor,safeUrl,template as footerTemplate} from './footer.mjs'
+import {promoBlockSync} from './promo.mjs'
 const voidTags=new Set('area base br col embed hr img input link meta source track wbr'.split(' '))
 function escapeUI(text){
   return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -414,6 +415,26 @@ function parse(source, pins, library=false, lookup) {
         if(kinds[key]==='number'&&!(value>0&&value<=1e9))fail('Use a positive number for '+key,at)
       }
       features.push({at,name:pkg.name,options,items})
+    }
+    else if(functions.get(peek())?.package==='cross-promo-tavi'){
+      // promo({site: "https://example.com", audience: "developers"}): links to sister sites, placed where it is called.
+      i++
+      need('(')
+      const options=record()
+      need(')')
+      const kinds={site:'string',audience:'string',title:'string',limit:'number'},known=modules.find(m=>m.name==='cross-promo-tavi').audiences
+      for(const [key,value] of Object.entries(options)){
+        if(!kinds[key])fail('Unknown promo setting '+key+'. Use '+Object.keys(kinds).join(', '),at)
+        if(typeof value!==kinds[key])fail('Use a '+kinds[key]+' for '+key,at)
+      }
+      if(!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(options.site||''))fail('Give promo your own address, such as {site: "https://example.com"}',at)
+      if(options.audience!==undefined&&!known.includes(options.audience))fail('Unknown audience '+options.audience+'. Use '+known.join(', '),at)
+      if(options.limit!==undefined&&!(Number.isInteger(options.limit)&&options.limit>=1&&options.limit<=8))fail('Use a limit from 1 to 8',at)
+      // The same site always gets the same picks, so a rebuild does not reshuffle the page. The package labels
+      // its links for email. On a page they are labeled web.
+      const block=promoBlockSync({...options,seed:options.site})
+      if(!block.items.length)fail('No sister site to show for this audience',at)
+      ui.body=(ui.body||'')+'<aside class="tavi-promo" aria-label="'+escapeUI(block.title)+'">'+block.html.replaceAll('utm_medium=email','utm_medium=web')+'</aside>'
     }
     else if(functions.get(peek())?.package==='footer-tavi'){
       // siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"}): the house footer, placed after the page content.

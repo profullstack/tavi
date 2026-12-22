@@ -1,0 +1,9 @@
+{
+  "name": "cross-promo-tavi",
+  "version": "0.1.0",
+  "description": "Add a block of links to sister sites in the Profullstack network to an HTML page, picked for an audience. It is @profullstack/cross-promo 0.2.1 with its bundled catalog, rendered when the page is built.",
+  "builtins": ["promo"],
+  "upstream": {"@profullstack/cross-promo": "0.2.1"},
+  "input": "",
+  "expected": []
+}

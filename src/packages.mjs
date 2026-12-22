@@ -40,7 +40,7 @@ export async function packages(command,args){
     const m=modules.find(m=>m.name===query)
     if(!m)throw Error('Try tavi search for bundled packages')
     console.log(m.name+'@'+m.version+'  '+m.description+'\n'+m.exports.join(', ')+'\n'+
-      (m.categories?'\n'+Object.entries(m.categories).map(([group,names])=>group+': '+names.join(', ')).join('\n')+'\n':'')+'\n'+m.example)
+      (m.categories?'\n'+Object.entries(m.categories).map(([group,names])=>group+': '+names.join(', ')).join('\n')+'\n':'')+(m.audiences?'\nAudiences: '+m.audiences.join(', ')+'\n':'')+'\n'+m.example)
     return
   }
   const {config,file}=project()
