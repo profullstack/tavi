@@ -23,8 +23,15 @@ cp -r "$work/server/out/site" "$work/site"
 # The site and the service share one host. The edge sends /api/ and /mcp to the app
 # (cli-tools dev2/edge/edge.json app_paths), so book.js posts to ./api/cookbook as written.
 if [ "$api" = yes ]; then
+  # Keep the service on the two Vienna nodes. Without --host any apps node may take it, and a node on a
+  # slow link then becomes primary and serves the old build for as long as it takes to fetch the image.
+  # TAVI_APP_HOSTS overrides the list with space-separated peer ids.
+  hosts=""
+  for peer in ${TAVI_APP_HOSTS:-12D3KooWK9tFibPXoRih5r66qatAQL59vj5SWD53PJTLAmaKBdpB 12D3KooWS4GCJ6c46n3yN6vKTAmQ2Faqx1Yufvkhob6bJxgFtvuX}; do
+    hosts="$hosts --host $peer"
+  done
   c0mpute apps deploy "$work/server" --name tavi --port 8080 --state /data --health /healthz \
-    --memory-mb 256 --cpus 0.5 --replicas 3 \
+    --memory-mb 256 --cpus 0.5 --replicas 2 $hosts \
     --env "TAVI_ORIGIN=https://$site_domain" --env TAVI_MCP_PUBLIC=1
   # Each deploy leaves a 370 MB image here. Keep only the newest.
   docker images --format '{{.Repository}}:{{.Tag}}' c0mpute-app/tavi | sort | sed '$d' | xargs -r docker rmi >/dev/null
