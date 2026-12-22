@@ -21,7 +21,14 @@ const cors=process.env.TAVI_API_CORS
 // Server features the program asked for, such as throttle(...) or leaderboard(...).
 // Each one is a file in features/ that answers a request, or lets it pass.
 const features=[]
-for(const feature of config.features??[])features.push(await (await import('./features/'+feature.name+'.mjs')).default(feature,config))
+// What features offer each other. auth sets session, so any feature can ask who is calling.
+// admin is true for a request that carries TAVI_ADMIN_TOKEN, for routes only the owner may use.
+const shared={session:async()=>null,accounts:false,
+  admin:request=>{
+    const token=process.env.TAVI_ADMIN_TOKEN,given=/^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization')??'')?.[1]
+    return !!token&&token.length>=24&&given===token
+  }}
+for(const feature of config.features??[])features.push(await (await import('./features/'+feature.name+'.mjs')).default(feature,config,process.env,shared))
 features.sort((a,b)=>(b.first?1:0)-(a.first?1:0))
 // A feature sees the address of the socket. Behind a proxy you run yourself, TAVI_TRUST_PROXY=1
 // keeps the forwarded headers so each visitor is counted as themselves.
@@ -95,12 +102,13 @@ export const server=createServer(async(req,res)=>{
         if(reply)return await sendWeb(req,res,reply)
       }
       if(path==='/run'&&req.method==='POST'){
+        // Who is running the program, when a feature such as auth can tell.
+        req.user=await shared.session(request)
+        req.request=request
         for(const feature of features){
-          const reply=await feature.guard?.(request)
+          const reply=await feature.guard?.(request,{user:req.user})
           if(reply)return await sendWeb(req,res,reply)
         }
-        // Who is running the program, when a feature such as auth can tell.
-        for(const feature of features)req.user??=await feature.session?.(request)
       }
     }catch(e){
       console.error(e)
@@ -132,7 +140,7 @@ export const server=createServer(async(req,res)=>{
       if(typeof input!=='string')throw Error('Expected input to be a string.')
       if(Buffer.byteLength(input)>LIMIT)return fail(res,413,'The input is larger than '+LIMIT+' bytes.')
       const result=run(input)
-      for(const feature of features)await feature.ran?.({input,body:fields,result,user:req.user??null,accounts:features.some(f=>f.session)})
+      for(const feature of features)await feature.ran?.({input,body:fields,result,user:req.user??null,accounts:shared.accounts,request:req.request??null})
       send(res,200,result)
     }catch(e){fail(res,400,e instanceof SyntaxError?'The body is not valid JSON.':e.message)}
   })

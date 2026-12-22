@@ -1,5 +1,5 @@
 // Build static documentation from the same modules and measurements as the CLI release.
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {helpers} from '../src/stl.mjs'
 import {modules} from '../src/modules.mjs'
@@ -72,6 +72,7 @@ let html=read('docs/index.html')
   .replace('<!--input-types-->',tags(uiModule.inputTypes))
   .replace('<!--css-themes-->',tags(house.themes)).replace('<!--css-corners-->',tags(house.corners)).replace('<!--css-input-modes-->',tags(house.inputModes))
   .replace('<!--leaderboard-version-->',modulesByName.get('leaderboard-tavi').upstream['@profullstack/leaderboard']).replace('<!--throttle-version-->',modulesByName.get('throttle-tavi').upstream['@profullstack/throttle'])
+  .replace('<!--feature-docs-->',modules.filter(m=>existsSync('modules/'+m.name+'/docs.html')).map(m=>read('modules/'+m.name+'/docs.html').trim()).join('\n'))
   .replace('<!--auth-version-->',modulesByName.get('auth-system-tavi').upstream['@profullstack/auth-system'])
   .replace('<!--footer-version-->',modulesByName.get('footer-tavi').upstream['@profullstack/footer'])
   .replace('<!--css-version-->',house.upstream['@profullstack/css']).replace('<!--modern-css-version-->',house.upstream['@profullstack/modern-css'])

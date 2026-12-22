@@ -43,7 +43,7 @@ try{
   assert.equal(JSON.parse(readFileSync(join(api,'app.json'),'utf8')).features,undefined)
   writeFileSync(join(root,'club/packages/shared/main.tavi'),program)
   tavi('sync')
-  assert.deepEqual(readdirSync(join(api,'features')).sort(),['.keep','leaderboard-tavi.mjs','throttle-tavi.mjs'])
+  assert.deepEqual(readdirSync(join(api,'features')).sort(),['.keep','_shared.mjs','leaderboard-tavi.mjs','throttle-tavi.mjs'])
   assert.deepEqual(readdirSync(join(api,'vendor')).sort(),['.keep','keys','leaderboard','throttle','x402-gateway'])
   // No bare package import is left: the target runs with no npm install.
   const sources=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?sources(join(dir,e.name)):e.name.endsWith('.js')?[join(dir,e.name)]:[])
@@ -158,4 +158,6 @@ for(const [source,message] of [['auth({minLength: 4})',/minLength from 8/],['aut
     rmSync(root,{recursive:true,force:true})
   }
 }
+// Each further feature keeps its own test beside its adapter.
+for(const file of readdirSync('scripts/features').filter(name=>name.endsWith('-test.mjs')).sort())await import('./features/'+file)
 console.log('PASS • server features: leaderboard scores, ranking, pages and restart, throttle refusals, accounts with sign-in, sign-out and protected runs, vendored packages with no install')

@@ -686,6 +686,15 @@ export function compile(source,pins={},lookup,allowStats=false) {
         return {path,limit}
       })
     }
+    else{
+      // Any other feature: its package says what the second argument may hold, if it takes one.
+      const kind=modules.find(m=>m.name===f.name).feature.items
+      if(!kind||typeof kind!=='object'){
+        if(Object.keys(f.items).length)fail('This feature takes one argument of settings',f.at)
+        f.items={}
+      }else for(const [key,value] of Object.entries(f.items))
+        if(kind.value!=='any'&&typeof value!==kind.value)fail('Use a '+kind.value+' for '+key,f.at)
+    }
     delete f.at
   }
   return {code,input,outputs,prompt,inputName,cli,ui,stats,features}

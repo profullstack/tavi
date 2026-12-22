@@ -63,6 +63,7 @@ function serverFeatures(dest,features){
     writeFileSync(join(dest,folder,'.keep'),'')
   }
   const vendor=new Set()
+  if(features.length)cpSync(join(root,'templates/api-features/_shared.mjs'),join(dest,'features/_shared.mjs'))
   for(const {name} of features){
     cpSync(join(root,'templates/api-features',name+'.mjs'),join(dest,'features',name+'.mjs'))
     for(const pkg of modules.find(m=>m.name===name).feature.vendor)vendor.add(pkg)

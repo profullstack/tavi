@@ -56,7 +56,7 @@ const json=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'co
 const refuse=(status,message)=>json(status,{error:{message,status}})
 const bearer=request=>/^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization')??'')?.[1]??null
 
-export default async function auth({options},config,env=process.env){
+export default async function auth({options},config,env=process.env,shared={}){
   const base=options.path??'/auth',dir=env.TAVI_DATA_DIR
   const access=(options.accessMinutes??60)*60,refresh=(options.refreshDays??7)*86400
   let adapter=new MemoryAdapter()
@@ -95,8 +95,9 @@ export default async function auth({options},config,env=process.env){
     'POST /password/confirm':async body=>json(200,await system.resetPasswordConfirm({token:body.token,password:body.password})),
     'POST /verify':async body=>json(200,await system.verifyEmail(body.token))
   }
+  shared.session=session
+  shared.accounts=true
   return {
-    session,
     // POST /run is closed to callers without a valid access token when the program says protect.
     guard:async request=>options.protect&&!(await session(request))?refuse(401,'Sign in first: POST '+base+'/login, then send Authorization: Bearer ACCESS_TOKEN.'):null,
     async handle(request){
