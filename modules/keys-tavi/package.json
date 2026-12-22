@@ -1,0 +1,13 @@
+{
+  "name": "keys-tavi",
+  "version": "0.1.0",
+  "description": "Power Keys for the API target. With protect on, the program only runs for a caller who sends a valid key, and GET /keys/verify reports what a key is good for. It is @profullstack/keys 0.1.0: keys are Ed25519 signed and checked on the server with no call to another service and nothing to install.",
+  "builtins": ["keys"],
+  "upstream": {"@profullstack/keys": "0.1.0"},
+  "feature": {
+    "settings": {"protect": "boolean", "scope": "string"},
+    "vendor": ["keys"]
+  },
+  "input": "",
+  "expected": [7]
+}

@@ -80,7 +80,7 @@ export function run(input=''){
 
 function send(res,status,body,type='application/json'){
   const headers={'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff'}
-  if(cors)Object.assign(headers,{'access-control-allow-origin':cors,'access-control-allow-headers':'content-type, authorization','access-control-allow-methods':'GET, POST, OPTIONS'})
+  if(cors)Object.assign(headers,{'access-control-allow-origin':cors,'access-control-allow-headers':'content-type, authorization','access-control-allow-methods':'GET, POST, PATCH, DELETE, OPTIONS'})
   res.writeHead(status,headers)
   res.end(Buffer.isBuffer(body)||typeof body==='string'?body:JSON.stringify(body))
 }

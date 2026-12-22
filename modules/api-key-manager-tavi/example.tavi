@@ -1,0 +1,4 @@
+import { apiKeys, requestsPerDay } from "api-key-manager-tavi"
+
+apiKeys({protect: true, limit: 30})
+print("Requests per day", requestsPerDay(30))

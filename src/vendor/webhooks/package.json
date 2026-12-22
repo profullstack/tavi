@@ -1,0 +1,51 @@
+{
+  "name": "@profullstack/webhooks",
+  "version": "0.2.1",
+  "type": "module",
+  "description": "Webhooks for every app: Standard Webhooks signing, CloudEvents payloads, customer endpoints with keys and event filters, a durable outbox with retries, delivery logs, SSRF-safe URLs and a drop-in API. Zero dependencies.",
+  "keywords": [
+    "webhooks",
+    "standard-webhooks",
+    "cloudevents",
+    "hmac",
+    "signature",
+    "retry",
+    "hono",
+    "bun"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/profullstack/webhooks.git"
+  },
+  "homepage": "https://github.com/profullstack/webhooks#readme",
+  "bugs": {
+    "url": "https://github.com/profullstack/webhooks/issues"
+  },
+  "license": "MIT",
+  "author": "Profullstack, LLC",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "src",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test && bun test"
+  }
+}

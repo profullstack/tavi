@@ -1,0 +1,10 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// keys()                          GET /keys/verify checks a Power Key, the program stays open to everyone
+// keys({protect: true})           POST /run needs a valid Power Key
+// keys({protect: true, scope: "tavi"})   the key must also carry that scope, or the scope "*"
+// A caller sends the key in the X-Power-Key header or as Authorization: Bearer pfs_...
+// Set KEYS_PUBLIC_KEYS to trust your own signing keys and KEYS_REVOKED to refuse subjects.
+// See https://tavi.pit.world/docs#feature-keys for the routes and the answers.
+function daysLeft(expires: number, now: number): number {
+  return (expires - now) / 86400
+}

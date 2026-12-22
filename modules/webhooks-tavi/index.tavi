@@ -1,0 +1,11 @@
+// A server feature: it runs in the API target that tavi sync writes.
+// webhooks()                     endpoints are managed under /webhooks
+// webhooks({path: "/hooks"})     the same routes under another path
+// After every completed POST /run the server sends one signed run.completed event to each
+// registered endpoint. The owner manages endpoints with TAVI_ADMIN_TOKEN. With auth() in the
+// program, each account manages its own endpoints and receives its own runs.
+// Set TAVI_DATA_DIR to keep endpoints and the delivery log across restarts.
+// A receiver rejects a signature whose timestamp is more than five minutes old.
+function toleranceSeconds(minutes: number): number {
+  return minutes * 60
+}

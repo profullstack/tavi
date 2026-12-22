@@ -1,0 +1,13 @@
+{
+  "name": "webhooks-tavi",
+  "version": "0.1.0",
+  "description": "Webhooks for the API target. Every completed run sends a signed run.completed event to each registered endpoint, with retries and a delivery log. It is @profullstack/webhooks 0.2.1 with endpoints and the outbox kept in SQLite and no packages to install.",
+  "builtins": ["webhooks"],
+  "upstream": {"@profullstack/webhooks": "0.2.1"},
+  "feature": {
+    "settings": {"path": "string"},
+    "vendor": ["webhooks"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2]
+}

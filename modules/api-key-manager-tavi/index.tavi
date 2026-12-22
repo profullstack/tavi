@@ -1,0 +1,10 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// apiKeys()                       keys are managed under /api-keys, the program stays open to everyone
+// apiKeys({protect: true})        POST /run needs a key in X-API-Key or Authorization: Bearer
+// Settings: protect, path (default "/api-keys"), limit (requests per minute for each key, default 60).
+// The owner manages keys with Authorization: Bearer and the value of TAVI_ADMIN_TOKEN.
+// With auth() in the same program, a signed-in account manages its own keys.
+// Set TAVI_DATA_DIR to keep keys. See https://tavi.pit.world/docs#feature-api-key-manager for the routes.
+function requestsPerDay(limit: number): number {
+  return limit * 1440
+}

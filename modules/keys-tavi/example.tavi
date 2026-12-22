@@ -1,0 +1,4 @@
+import { keys, daysLeft } from "keys-tavi"
+
+keys({protect: true})
+print("Days left", daysLeft(1767225600, 1766620800))

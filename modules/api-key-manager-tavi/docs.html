@@ -1,0 +1,19 @@
+<h3 id="feature-api-key-manager">apiKeys</h3>
+<p>API keys that the server issues and checks. It is <code>@profullstack/api-key-manager</code> 0.3.0, imported as <code>api-key-manager-tavi</code>.</p>
+<pre data-label="main.tavi">import { apiKeys } from "api-key-manager-tavi"
+import { auth } from "auth-system-tavi"
+
+const text = await readText()
+auth()
+apiKeys({protect: true, limit: 30})
+print("Words", text.words())</pre>
+<div class="scroll"><table><thead><tr><th>Request</th><th>JSON body</th><th>Answer</th></tr></thead><tbody>
+<tr><th scope="row"><code>POST /api-keys</code></th><td><code>name</code>, optional <code>permissions</code> (an object) and <code>expiresAt</code> (a date in the future)</td><td>201 with the key's details and <code>key</code>, the key itself. This is the only time it is shown.</td></tr>
+<tr><th scope="row"><code>GET /api-keys</code></th><td></td><td><code>keys</code>: each with <code>id</code>, <code>name</code>, <code>owner</code>, <code>permissions</code>, <code>isActive</code>, <code>createdAt</code>, <code>lastUsedAt</code> and <code>expiresAt</code>, never the key</td></tr>
+<tr><th scope="row"><code>DELETE /api-keys/ID</code></th><td></td><td>Revokes the key. It stops working at once.</td></tr>
+<tr><th scope="row"><code>POST /run</code></th><td><code>input</code></td><td>The results, with <code>apiKey</code> holding the <code>id</code> and <code>name</code> of the key when <code>protect</code> is on</td></tr>
+</tbody></table></div>
+<p>The owner manages keys by sending <code>Authorization: Bearer</code> with the value of <code>TAVI_ADMIN_TOKEN</code>, which has to be 24 or more characters. The owner sees and revokes every key. With <code>auth()</code> in the same program, a signed-in account sends its access token the same way and creates, lists and revokes its own keys only, up to 20 of them. Anyone else gets 401. A body that does not fit gets 400, and an id that does not exist, or belongs to another account, gets 404.</p>
+<p>With <code>protect: true</code>, <code>POST /run</code> needs a key in the <code>X-API-Key</code> header or as <code>Authorization: Bearer API_KEY</code>. It answers 401 when the key is missing, unknown, expired or revoked, and 429 with <code>Retry-After</code> when the key has used its requests for the minute. Settings are <code>protect</code>, <code>path</code> (default <code>/api-keys</code>) and <code>limit</code>, the requests per minute for each key (default 60). The minute starts at a key's first request and the count starts again when it is over.</p>
+<p>Keys are kept in <code>api-keys.sqlite</code> under <code>TAVI_DATA_DIR</code>, with the count of each key's current minute, so a restart keeps both. Without that directory they live in memory and a restart clears them. The package itself stores keys as plain text. Here the storage adapter keeps a SHA-256 hash in place of the key and hashes every lookup, so the file does not hold a usable key and a lost key cannot be read back. Make a new one.</p>
+<p>Limits: the server stores <code>permissions</code> and returns them, but it does not enforce them. A key either runs the program or it does not. <code>Retry-After</code> is always 60, the longest the wait can be. The package's own Express middleware and its <code>api_key</code> query parameter are not used. With the auth feature and <code>protect</code> on in both, <code>Authorization</code> holds the access token, so send the key in <code>X-API-Key</code>. Serve the API over HTTPS: keys and tokens travel in the request.</p>

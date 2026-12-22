@@ -1,0 +1,5 @@
+import { webhooks } from "webhooks-tavi"
+
+const text = await readText()
+webhooks({path: "/webhooks"})
+print("Words", text.words())

@@ -1,0 +1,13 @@
+{
+  "name": "api-key-manager-tavi",
+  "version": "0.1.0",
+  "description": "API keys for the API target: the owner and signed-in accounts create, list and revoke keys, and with protect on the program only runs for a caller who sends one, within a limit of requests per minute for each key. It is @profullstack/api-key-manager 0.3.0 with keys kept in SQLite as SHA-256 hashes.",
+  "builtins": ["apiKeys"],
+  "upstream": {"@profullstack/api-key-manager": "0.3.0"},
+  "feature": {
+    "settings": {"protect": "boolean", "path": "string", "limit": "number"},
+    "vendor": ["api-key-manager", "uuid"]
+  },
+  "input": "",
+  "expected": [43200]
+}
