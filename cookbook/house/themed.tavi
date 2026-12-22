@@ -1,0 +1,11 @@
+import { main, h1, p, form, label, input, button } from "ui"
+import { look, corners } from "css-tavi"
+
+look("midnight")
+corners("squircle")
+main({class: "container section stack"},
+  h1("Join the list"),
+  p({class: "muted"}, "One note a month."),
+  form({class: "stack"},
+    label("Email", input({type: "email", name: "email", required: true})),
+    button("Review")))

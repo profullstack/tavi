@@ -1,0 +1,6 @@
+import { leaderboard } from "leaderboard-tavi"
+
+const text = await readText()
+leaderboard({name: "Draft club"}, {Words: "Most words"})
+print("Words", text.words())
+print("Characters", text.length)

@@ -1,0 +1,9 @@
+import { screen, form, label, input, button } from "ui"
+
+screen("Join the list")
+form(
+  label("Name", input({name: "name", required: true})),
+  label("Email", input({type: "email", name: "email", required: true})),
+  button({type: "submit"}, "Review"),
+  button({type: "reset"}, "Reset")
+)

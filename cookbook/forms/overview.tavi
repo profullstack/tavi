@@ -1,0 +1,11 @@
+import { screen, nav, a, details, summary, p, meter, table, tr, th, td } from "ui"
+
+screen("Build report")
+nav(a({href: "#tests"}, "Jump to tests"))
+details({open: true}, summary("Coverage"),
+  p("92 percent"), meter({min: 0, max: 100, value: 92}, "92%")
+)
+table({id: "tests"},
+  tr(th("Suite"), th("Passed")),
+  tr(td("Forms"), td(12))
+)

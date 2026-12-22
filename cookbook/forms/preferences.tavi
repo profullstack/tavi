@@ -1,0 +1,14 @@
+import { form, fieldset, legend, label, input, select, option, button } from "ui"
+
+form(
+  fieldset(
+    legend("Preferences"),
+    label("Start", input({type: "date", name: "start", required: true})),
+    label("Level", input({type: "range", name: "level", min: 0, max: 10})),
+    label("Accent", input({type: "color", name: "accent"})),
+    label("Plan", select({name: "plan"}, option("Free"), option("Pro"))),
+    label(input({type: "radio", name: "format", value: "pdf", checked: true}), "PDF"),
+    label(input({type: "radio", name: "format", value: "epub"}), "EPUB")
+  ),
+  button("Review")
+)

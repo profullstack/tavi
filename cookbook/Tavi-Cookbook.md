@@ -1,6 +1,6 @@
 # The Tavi Cookbook
 
-**Tavi 0.2.8 · Fourth edition · 120 recipes and 120 worked exercises**
+**Tavi 0.3.5 · Fifth edition · 120 recipes and 120 worked exercises**
 
 [Read the documentation](https://tavi.pit.world/docs) · [Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
 
@@ -8,7 +8,7 @@
 
 ### A first run
 
-On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.2.8. Start in a new working folder.
+On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.3.5. Start in a new working folder.
 
 ```sh
 curl -fsSL https://tavi.pit.world/install.sh | sh
@@ -168,7 +168,7 @@ Export can overwrite generated files. To keep custom shells, use tavi new app an
 
 ### Check your results
 
-All 240 numbered programs were checked with Tavi 0.2.8 as native programs and in WebAssembly. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
+All 240 numbered programs were run again with Tavi 0.3.5 as native programs, and each output matches the page. They were also checked in WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
 
 ```sh
 tavi test
@@ -7120,7 +7120,7 @@ Run the commands in each section from the directory specified there. The links p
 
 ### Start with the right executable
 
-A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.2.8 for Linux or macOS.
+A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.3.5 for Linux or macOS.
 
 ```sh
 type -a tavi
@@ -7823,6 +7823,172 @@ Eligible native Linux x86-64 filters use a small static runtime and stream 64 Ki
 Those choices affect startup and I/O. The two scan tests isolate the hot loop. They do not predict UI latency, service response time, energy use or speed on another CPU. Check raw samples when differences are small.
 
 [Online reference](https://tavi.pit.world/docs#benchmarks)
+
+### Style a page with a house look
+
+Import from css-tavi and the page takes the Profullstack house design in place of Tavi's default form styles. Save this program as themed.tavi. It is in the house folder of the ZIP.
+
+```tavi
+import { main, h1, p, form, label, input, button } from "ui"
+import { look, corners } from "css-tavi"
+
+look("midnight")
+corners("squircle")
+main({class: "container section stack"},
+  h1("Join the list"),
+  p({class: "muted"}, "One note a month."),
+  form({class: "stack"},
+    label("Email", input({type: "email", name: "email", required: true})),
+    button("Review")))
+```
+
+```sh
+tavi run themed.tavi > themed.html
+tavi info css-tavi
+```
+
+Open themed.html in a browser. The second command lists all 27 looks, from bento and swiss to terminal and geocities.
+
+#### Use the classes the stylesheet knows
+
+Native elements are styled without classes. Add container, stack, grid, card, badge and alert for layout and components, and quote an attribute name that has a hyphen, such as "data-tone". theme("dark") and corners("squircle") are optional. Each may appear once.
+
+#### What travels with the page
+
+The stylesheet is inlined with only the look the page names, about 51 KB. The page loads nothing from the network, so it works the same in the PWA, the desktop and phone shells and the Playground. css and @profullstack/css are aliases for css-tavi.
+
+[Online reference](https://tavi.pit.world/docs#themes)
+
+### End a page with the house footer
+
+siteFooter adds the Profullstack footer after the page content: your links, the house links, the webring row, the newsletter form and the copyright line. Save this as footer.tavi.
+
+```tavi
+import { main, h1, p } from "ui"
+import { look } from "css-tavi"
+import { siteFooter } from "footer-tavi"
+
+look("swiss")
+main({class: "container section stack"},
+  h1("Field notes"),
+  p("A small site in the Profullstack ring."))
+siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"})
+```
+
+```sh
+tavi web footer.tavi
+cat out/web/.well-known/openwebring.json
+```
+
+#### Why it is built in
+
+Tavi renders the footer when it builds the page. The ring checks membership by reading the page source and runs no script, so a footer added in the browser would not count. The web build also writes the ring descriptor shown by the second command. Serve it from the site root.
+
+#### Settings
+
+site is required and is your homepage. since sets the first year of the copyright range, tagline follows it, and houseLinks: false or subscribe: false hide those parts. The second argument lists your own links as label and address. The function is named siteFooter because footer is an HTML element.
+
+[Online reference](https://tavi.pit.world/docs#footer)
+
+### Rank results on a leaderboard
+
+A Tavi program has no network and no storage. A server feature is one line that turns on a house package in the API target, where a server already runs the program for each request. Put this in packages/shared/main.tavi of a new API project.
+
+```tavi
+import { leaderboard } from "leaderboard-tavi"
+
+const text = await readText()
+leaderboard({name: "Draft club"}, {Words: "Most words"})
+print("Words", text.words())
+print("Characters", text.length)
+```
+
+```sh
+tavi new api club
+cd club
+tavi sync
+TAVI_DATA_DIR=./data node apps/api/server.mjs
+```
+
+In a second terminal, post a run with a player and read the board.
+
+```sh
+curl -s localhost:8080/run -H 'content-type: application/json' \
+  -d '{"input":"one two three","player":"ada","name":"Ada"}'
+curl -s 'localhost:8080/leaderboard/words.json?period=all'
+```
+
+#### What you get
+
+The first answer carries the score that was recorded and any badges. /leaderboard is the full page, with boards by week and month, share cards, RSS and an embed script. Scores are kept in SQLite under TAVI_DATA_DIR and survive a restart. tavi sync copied the package into apps/api, so there is nothing to install.
+
+[Online reference](https://tavi.pit.world/docs#feature-leaderboard)
+
+### Limit every route
+
+throttle counts requests per caller on every route of the API target. Save this as the shared program of an API project and run tavi sync.
+
+```tavi
+import { throttle } from "throttle-tavi"
+
+const text = await readText()
+throttle({limit: 100}, {"/run": 20})
+print("Words", text.words())
+```
+
+```sh
+tavi sync
+node apps/api/server.mjs
+curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/health
+```
+
+#### Read the numbers
+
+limit is requests per caller per minute. headroom defaults to 5, so write the limit a normal visitor needs and only a caller five times past it is refused, with 429 and Retry-After. The second argument gives one path its own limit. A path that ends in a slash covers everything under it, and /health is never counted.
+
+#### Sell the overage
+
+Set X402_SITE_URL, CRAWL_PAY_TO and COINPAY_X402_KEY and a refused caller gets a 402 offer for a crawl pass, settled by CoinPay. Behind your own proxy, set TAVI_TRUST_PROXY=1 so each visitor is counted separately.
+
+[Online reference](https://tavi.pit.world/docs#feature-throttle)
+
+### Add accounts and protect the program
+
+auth adds email and password accounts under /auth. With protect on, the program only runs for a signed-in caller, and a leaderboard in the same program ranks accounts.
+
+```tavi
+import { auth } from "auth-system-tavi"
+import { leaderboard } from "leaderboard-tavi"
+
+const text = await readText()
+auth({protect: true})
+leaderboard({name: "Draft club"}, {Words: "Most words"})
+print("Words", text.words())
+```
+
+```sh
+tavi sync
+TAVI_DATA_DIR=./data node apps/api/server.mjs
+```
+
+Register, then send the access token with each run.
+
+```sh
+curl -s localhost:8080/auth/register -H 'content-type: application/json' \
+  -d '{"email":"ada@example.com","password":"Correct-Horse-9","name":"Ada"}'
+curl -s localhost:8080/run -H 'content-type: application/json' \
+  -H 'authorization: Bearer ACCESS_TOKEN' -d '{"input":"one two three"}'
+```
+
+#### What is stored
+
+Passwords are bcrypt hashes in auth.sqlite under TAVI_DATA_DIR. Set AUTH_SECRET to 32 or more random characters to sign tokens, or let the server keep its own secret in the data directory. /auth/login, /auth/refresh, /auth/logout, /auth/me and /auth/password complete the set.
+
+#### Mail and HTTPS
+
+The server sends no mail. Set AUTH_MAIL_WEBHOOK to an address you run for verification and password reset. Without it accounts are usable at once and reset is off. Serve the API over HTTPS, because passwords and tokens travel in the request.
+
+[Online reference](https://tavi.pit.world/docs#feature-auth)
 
 ### Find a failing step
 

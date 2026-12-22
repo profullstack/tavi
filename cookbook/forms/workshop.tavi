@@ -1,0 +1,24 @@
+import { screen, form, fieldset, legend, label, input, select, option,
+         textarea, button, details, summary, p, div } from "ui"
+
+screen("Workshop signup", "Reserve a seat and tell us what you want to build.")
+
+form(
+  fieldset(
+    legend("Your details"),
+    label("Full name", input({name: "name", autocomplete: "name", required: true})),
+    label("Email", input({type: "email", name: "email", required: true}))
+  ),
+  fieldset(
+    legend("Your session"),
+    label("Track", select({name: "track"},
+      option("Web"), option("Mobile"), option("Desktop")
+    )),
+    label("Seats", input({type: "number", name: "seats", min: 1, max: 6, value: 1})),
+    label("Project idea", textarea({name: "idea", rows: 3, maxlength: 400})),
+    label(input({type: "checkbox", name: "updates", value: "yes"}), "Send workshop updates")
+  ),
+  details(summary("Where does my data go?"),
+    p("This demo lets you inspect the form data on this device. Nothing is sent.")),
+  div(button({type: "submit"}, "Review signup"), button({type: "reset"}, "Reset"))
+)

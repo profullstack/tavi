@@ -1,0 +1,7 @@
+import { auth } from "auth-system-tavi"
+import { leaderboard } from "leaderboard-tavi"
+
+const text = await readText()
+auth({protect: true})
+leaderboard({name: "Draft club"}, {Words: "Most words"})
+print("Words", text.words())

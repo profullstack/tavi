@@ -1,0 +1,5 @@
+import { throttle } from "throttle-tavi"
+
+const text = await readText()
+throttle({limit: 100}, {"/run": 20})
+print("Words", text.words())

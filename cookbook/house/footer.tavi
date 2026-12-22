@@ -1,0 +1,9 @@
+import { main, h1, p } from "ui"
+import { look } from "css-tavi"
+import { siteFooter } from "footer-tavi"
+
+look("swiss")
+main({class: "container section stack"},
+  h1("Field notes"),
+  p("A small site in the Profullstack ring."))
+siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"})
