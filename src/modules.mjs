@@ -1122,6 +1122,40 @@ export const modules = [
     }
   },
   {
+    "name": "profile-tavi",
+    "version": "0.1.0",
+    "description": "One six-field profile per account for the API target: email, first and last name, company domain, job title and LinkedIn URL. It is @profullstack/profile 0.1.8 with profiles kept in SQLite, and @profullstack/openprofile 0.2.0 to fill a profile from a pasted OpenProfile.md. It needs auth-system-tavi in the same program. A signed-in caller whose profile misses a required field cannot run the program until it is filled.",
+    "builtins": [
+      "profile"
+    ],
+    "upstream": {
+      "@profullstack/profile": "0.1.8",
+      "@profullstack/openprofile": "0.2.0"
+    },
+    "feature": {
+      "settings": {
+        "path": "string",
+        "required": "string"
+      },
+      "vendor": [
+        "profile",
+        "openprofile"
+      ]
+    },
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      4
+    ],
+    "exports": [
+      "fieldsLeft",
+      "profile"
+    ],
+    "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// It needs auth() from \"auth-system-tavi\" in the same program, because a profile belongs to an account.\n// profile()                                 a profile under /profile, only email is required\n// profile({required: \"email firstName\"})    POST /run answers 428 until those fields are filled\n// Settings: path (default \"/profile\"), required (field names separated by spaces, default \"email\").\n// Field names: email, first_name, last_name, company_domain, job_title, linkedin_url.\n// The names firstName, lastName, companyDomain, jobTitle and linkedinUrl mean the same fields.\n// Set TAVI_DATA_DIR to keep profiles, and TAVI_ADMIN_TOKEN to read the owner's export.\n// See https://tavi.pit.world/docs#feature-profile for the routes.\nfunction fieldsLeft(required: number, filled: number): number {\n  return required - filled\n}\n",
+    "example": "import { auth } from \"auth-system-tavi\"\nimport { profile, fieldsLeft } from \"profile-tavi\"\n\nconst text = await readText()\nauth()\nprofile({required: \"email firstName\"})\nprint(\"Words\", text.words())\nprint(\"Fields left\", fieldsLeft(6, 2))\n",
+    "benchmark": null
+  },
+  {
     "name": "redeem-credits-tavi",
     "version": "0.1.0",
     "description": "Credits for the API target: each run of the program costs credits from the signed-in account, and accounts get credits by redeeming codes the owner mints. It is @profullstack/redeem-credits 0.2.0 with codes and balances kept in SQLite. Codes are stored as hashes, spends cannot take a balance below zero, and it needs auth-system-tavi in the same program.",
@@ -1152,6 +1186,38 @@ export const modules = [
     ],
     "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// credits({perRun: 1})         each POST /run costs the signed-in account one credit\n// credits({perRun: 2, grant: 5})  a run costs two credits, and each new account starts with five\n// Settings: perRun (default 1), grant (default 0), path (default \"/credits\").\n// It needs auth() from \"auth-system-tavi\" in the same program, because credits belong to accounts.\n// Set TAVI_ADMIN_TOKEN to 24 or more characters to mint codes, and TAVI_DATA_DIR to keep balances.\n// See https://tavi.pit.world/docs#feature-credits for the routes.\nfunction creditsLeft(balance: number, perRun: number, runs: number): number {\n  return balance - perRun * runs\n}\n",
     "example": "import { auth } from \"auth-system-tavi\"\nimport { credits, creditsLeft } from \"redeem-credits-tavi\"\n\nconst text = await readText()\nauth()\ncredits({perRun: 1, grant: 5})\nprint(\"Words\", text.words())\nprint(\"Credits left after these words\", creditsLeft(5, 1, text.words()))\n",
+    "benchmark": null
+  },
+  {
+    "name": "sealed-secrets-tavi",
+    "version": "0.1.0",
+    "description": "A key vault for the accounts of the API target. Each signed-in person seals their own secrets in the browser under a passphrase and a recovery key, and the server stores ciphertext only. It is @profullstack/sealed-secrets 0.2.0 with the sealed records kept in SQLite. It needs auth() from auth-system-tavi in the same program.",
+    "builtins": [
+      "vault"
+    ],
+    "upstream": {
+      "@profullstack/sealed-secrets": "0.2.0"
+    },
+    "feature": {
+      "settings": {
+        "path": "string",
+        "title": "string"
+      },
+      "vendor": [
+        "sealed-secrets"
+      ]
+    },
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      28800
+    ],
+    "exports": [
+      "unlockSeconds",
+      "vault"
+    ],
+    "source": "// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.\n// vault()                      a key vault for each account under /vault\n// vault({path: \"/keys\"})       the same routes under another path\n// Settings: path (default \"/vault\"), title (the heading of the vault card, default \"Key vault\").\n// The program also needs auth() from \"auth-system-tavi\". Without it every vault route answers 501.\n// Secrets are sealed in the browser. The server stores ciphertext in vault.sqlite under TAVI_DATA_DIR.\n// See https://tavi.pit.world/docs#feature-vault for the routes.\nfunction unlockSeconds(hours: number): number {\n  return hours * 3600\n}\n",
+    "example": "import { auth } from \"auth-system-tavi\"\nimport { vault, unlockSeconds } from \"sealed-secrets-tavi\"\n\nconst text = await readText()\nauth()\nvault({path: \"/vault\", title: \"Key vault\"})\nprint(\"Words\", text.words())\nprint(\"Default unlock seconds\", unlockSeconds(8))\n",
     "benchmark": null
   },
   {

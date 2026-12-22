@@ -1,0 +1,13 @@
+{
+  "name": "profile-tavi",
+  "version": "0.1.0",
+  "description": "One six-field profile per account for the API target: email, first and last name, company domain, job title and LinkedIn URL. It is @profullstack/profile 0.1.8 with profiles kept in SQLite, and @profullstack/openprofile 0.2.0 to fill a profile from a pasted OpenProfile.md. It needs auth-system-tavi in the same program. A signed-in caller whose profile misses a required field cannot run the program until it is filled.",
+  "builtins": ["profile"],
+  "upstream": {"@profullstack/profile": "0.1.8", "@profullstack/openprofile": "0.2.0"},
+  "feature": {
+    "settings": {"path": "string", "required": "string"},
+    "vendor": ["profile", "openprofile"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2, 4]
+}

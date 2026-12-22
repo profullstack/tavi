@@ -1,0 +1,8 @@
+import { auth } from "auth-system-tavi"
+import { profile, fieldsLeft } from "profile-tavi"
+
+const text = await readText()
+auth()
+profile({required: "email firstName"})
+print("Words", text.words())
+print("Fields left", fieldsLeft(6, 2))

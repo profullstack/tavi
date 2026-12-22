@@ -1,0 +1,12 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// It needs auth() from "auth-system-tavi" in the same program, because a profile belongs to an account.
+// profile()                                 a profile under /profile, only email is required
+// profile({required: "email firstName"})    POST /run answers 428 until those fields are filled
+// Settings: path (default "/profile"), required (field names separated by spaces, default "email").
+// Field names: email, first_name, last_name, company_domain, job_title, linkedin_url.
+// The names firstName, lastName, companyDomain, jobTitle and linkedinUrl mean the same fields.
+// Set TAVI_DATA_DIR to keep profiles, and TAVI_ADMIN_TOKEN to read the owner's export.
+// See https://tavi.pit.world/docs#feature-profile for the routes.
+function fieldsLeft(required: number, filled: number): number {
+  return required - filled
+}

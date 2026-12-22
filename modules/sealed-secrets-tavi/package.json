@@ -1,0 +1,13 @@
+{
+  "name": "sealed-secrets-tavi",
+  "version": "0.1.0",
+  "description": "A key vault for the accounts of the API target. Each signed-in person seals their own secrets in the browser under a passphrase and a recovery key, and the server stores ciphertext only. It is @profullstack/sealed-secrets 0.2.0 with the sealed records kept in SQLite. It needs auth() from auth-system-tavi in the same program.",
+  "builtins": ["vault"],
+  "upstream": {"@profullstack/sealed-secrets": "0.2.0"},
+  "feature": {
+    "settings": {"path": "string", "title": "string"},
+    "vendor": ["sealed-secrets"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2, 28800]
+}

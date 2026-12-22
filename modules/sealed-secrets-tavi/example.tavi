@@ -1,0 +1,8 @@
+import { auth } from "auth-system-tavi"
+import { vault, unlockSeconds } from "sealed-secrets-tavi"
+
+const text = await readText()
+auth()
+vault({path: "/vault", title: "Key vault"})
+print("Words", text.words())
+print("Default unlock seconds", unlockSeconds(8))

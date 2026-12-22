@@ -1,0 +1,10 @@
+// Built into Tavi 0.3.5. A server feature: it runs in the API target that tavi sync writes.
+// vault()                      a key vault for each account under /vault
+// vault({path: "/keys"})       the same routes under another path
+// Settings: path (default "/vault"), title (the heading of the vault card, default "Key vault").
+// The program also needs auth() from "auth-system-tavi". Without it every vault route answers 501.
+// Secrets are sealed in the browser. The server stores ciphertext in vault.sqlite under TAVI_DATA_DIR.
+// See https://tavi.pit.world/docs#feature-vault for the routes.
+function unlockSeconds(hours: number): number {
+  return hours * 3600
+}
