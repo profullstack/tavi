@@ -1,0 +1,13 @@
+{
+  "name": "contact-form-tavi",
+  "version": "0.1.0",
+  "description": "A contact form for the API target: a page with name, email and message, spam checks, and each message sent to your inbox through Resend. It is @profullstack/contact-form 0.4.0 with @profullstack/form-guard 0.3.0 and @profullstack/emailer 1.0.3, with no packages to install.",
+  "builtins": ["contactForm"],
+  "upstream": {"@profullstack/contact-form": "0.4.0", "@profullstack/form-guard": "0.3.0", "@profullstack/emailer": "1.0.3"},
+  "feature": {
+    "settings": {"path": "string", "subject": "string", "name": "string"},
+    "vendor": ["contact-form", "form-guard", "emailer"]
+  },
+  "input": "Hello Tavi",
+  "expected": [2, 12]
+}

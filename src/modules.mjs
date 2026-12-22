@@ -336,6 +336,43 @@ export const modules = [
     }
   },
   {
+    "name": "contact-form-tavi",
+    "version": "0.1.0",
+    "description": "A contact form for the API target: a page with name, email and message, spam checks, and each message sent to your inbox through Resend. It is @profullstack/contact-form 0.4.0 with @profullstack/form-guard 0.3.0 and @profullstack/emailer 1.0.3, with no packages to install.",
+    "builtins": [
+      "contactForm"
+    ],
+    "upstream": {
+      "@profullstack/contact-form": "0.4.0",
+      "@profullstack/form-guard": "0.3.0",
+      "@profullstack/emailer": "1.0.3"
+    },
+    "feature": {
+      "settings": {
+        "path": "string",
+        "subject": "string",
+        "name": "string"
+      },
+      "vendor": [
+        "contact-form",
+        "form-guard",
+        "emailer"
+      ]
+    },
+    "input": "Hello Tavi",
+    "expected": [
+      2,
+      12
+    ],
+    "exports": [
+      "hoursFor",
+      "contactForm"
+    ],
+    "source": "// A server feature: it runs in the API target that tavi sync writes.\n// contactForm()                                                        a form at /contact\n// contactForm({path: \"/contact\", subject: \"Message from the site\"})\n// GET the path for the page with the form. POST it to send the message.\n// Settings: path (default \"/contact\"), subject, name (the site name, default the program title).\n// Sending needs RESEND_API_KEY, CONTACT_TO and CONTACT_FROM. Without them the form shows and POST answers 501.\n// Set CONTACT_SECRET to 32 or more random characters, or TAVI_DATA_DIR so the server keeps its own.\n// One address may send five messages an hour. hoursFor says how long a number of messages takes at that rate.\n// See https://tavi.pit.world/docs#feature-contact-form for the routes.\nfunction hoursFor(messages: number): number {\n  return messages / 5\n}\n",
+    "example": "import { contactForm, hoursFor } from \"contact-form-tavi\"\n\nconst text = await readText()\ncontactForm({path: \"/contact\", subject: \"Message from the site\"})\nprint(\"Words\", text.words())\nprint(\"Hours for sixty messages\", hoursFor(60))\n",
+    "benchmark": null
+  },
+  {
     "name": "cross-promo-tavi",
     "version": "0.1.0",
     "description": "Add a block of links to sister sites in the Profullstack network to an HTML page, picked for an audience. It is @profullstack/cross-promo 0.2.1 with its bundled catalog, rendered when the page is built.",

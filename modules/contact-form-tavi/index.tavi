@@ -1,0 +1,12 @@
+// A server feature: it runs in the API target that tavi sync writes.
+// contactForm()                                                        a form at /contact
+// contactForm({path: "/contact", subject: "Message from the site"})
+// GET the path for the page with the form. POST it to send the message.
+// Settings: path (default "/contact"), subject, name (the site name, default the program title).
+// Sending needs RESEND_API_KEY, CONTACT_TO and CONTACT_FROM. Without them the form shows and POST answers 501.
+// Set CONTACT_SECRET to 32 or more random characters, or TAVI_DATA_DIR so the server keeps its own.
+// One address may send five messages an hour. hoursFor says how long a number of messages takes at that rate.
+// See https://tavi.pit.world/docs#feature-contact-form for the routes.
+function hoursFor(messages: number): number {
+  return messages / 5
+}

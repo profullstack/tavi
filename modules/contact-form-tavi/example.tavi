@@ -1,0 +1,6 @@
+import { contactForm, hoursFor } from "contact-form-tavi"
+
+const text = await readText()
+contactForm({path: "/contact", subject: "Message from the site"})
+print("Words", text.words())
+print("Hours for sixty messages", hoursFor(60))
