@@ -58,4 +58,30 @@ if [ -n "${TAVI_PUBLISH_HOST:-}" ]; then
 else
   c0mpute hosting publish --name tavi --domain "$site_domain" "$work/site"
 fi
+# The edge in front of the site (cli-tools dev2/edge, static_cache) keeps each file for a minute.
+# So that install.sh, SHA256SUMS and the Git mirror never come from two releases, wait until the
+# gateway behind it serves this release, then have it fetch every file again. Only where that
+# cache is on this machine. TAVI_EDGE_CACHE= (empty) skips it.
+edge=${TAVI_EDGE_CACHE-http://127.0.0.1:7790}
+refresh() { curl -sS -m 120 -o "${2:-/dev/null}" -H "Host: $site_domain" -H 'X-Edge-Refresh: 1' "$edge/$1"; }
+if [ -n "$edge" ] && curl -fsS -m 5 -o /dev/null -H "Host: $site_domain" "$edge/SHA256SUMS" 2>/dev/null; then
+  tries=0
+  until refresh SHA256SUMS "$work/edge-sums" && cmp -s "$work/edge-sums" "$work/site/SHA256SUMS"; do
+    tries=$((tries + 1))
+    if [ "$tries" -ge 60 ]; then echo 'The edge still serves the previous release: its files turn over within a minute of the gateway' >&2; break; fi
+    sleep 5
+  done
+  if [ "$tries" -lt 60 ]; then
+    # What an install reads, first.
+    for file in install.sh tavi-cli.tar.gz tavi.git/info/refs tavi.git/packed-refs; do refresh "$file" || true; done
+    (cd "$work/site" && find . -type f ! -path './.c0mpute/*' | sed 's|^\./||' | sort) | while read -r file; do
+      refresh "$file" || echo "Edge refresh failed: $file" >&2
+      case "$file" in
+        index.html) refresh '' || true ;;
+        */index.html) refresh "${file%/index.html}" || true; refresh "${file%index.html}" || true ;;
+      esac
+    done
+    echo "Edge cache refreshed"
+  fi
+fi
 echo "Released $(cat "$work/release/COMMIT") to https://$site_domain"
