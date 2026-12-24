@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync,cpSync,lstatSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,cpSync,lstatSync,existsSync} from 'node:fs'
 import {basename,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {native} from './native.mjs'
@@ -9,11 +9,17 @@ import {modules} from './modules.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const read=name=>readFileSync(join(root,name),'utf8')
 const version=JSON.parse(read('package.json')).version
-// The app kit. desktop holds the plain GTK build and the macOS project. kde, gnome and xfce are
-// the same GTK shell built and installed for one Linux session each.
+// The app kit. desktop holds the plain GTK 3 build and the macOS project. kde, gnome and xfce each use
+// their desktop's own toolkit: Qt 6 Widgets, GTK 4 with libadwaita, and GTK 3.
 const targets=['cli','pwa','desktop','ios','android','kde','gnome','xfce','api','mcp']
-// The Linux sessions: the name a launcher's OnlyShowIn and XDG_CURRENT_DESKTOP use, and build flags.
-const sessions={kde:{session:'KDE',label:'KDE Plasma',flags:''},gnome:{session:'GNOME',label:'GNOME',flags:'-DTAVI_GNOME'},xfce:{session:'XFCE',label:'Xfce',flags:''}}
+// The Linux sessions: the name a launcher's OnlyShowIn and XDG_CURRENT_DESKTOP use, the template folder
+// with the shell, its source file, the folder with build.sh and the launcher's menu categories.
+const sessions={
+  kde:{session:'KDE',template:'kde',shell:'app.cpp',build:'kde',categories:'Qt;KDE;Utility;'},
+  gnome:{session:'GNOME',template:'gnome',shell:'app.c',build:'gnome',categories:'GNOME;GTK;Utility;'},
+  xfce:{session:'XFCE',template:'desktop',shell:'app.c',build:'linux',categories:'XFCE;GTK;Utility;'}}
+// A kit made before Tavi 0.3.8 has the GTK 3 shell in apps/kde/app.c. It still builds and syncs.
+const shellFile=(dir,t)=>t+'/'+(existsSync(join(dir,'apps',t,sessions[t].shell))?sessions[t].shell:'app.c')
 const slug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'tavi'
 // Starters outside the app kit. Each is created by name and synced the same way.
 const extras=['extension','watch']
@@ -25,9 +31,9 @@ const instructions={
   ios:'## iOS\n\nOpen apps/ios/Tavi.xcodeproj in Xcode. Select an iOS 16+ simulator and run. For a device, select your team and a unique bundle identifier under Signing & Capabilities.',
   extension:'## Browser extension\n\nChrome and Edge: open chrome://extensions, turn on Developer mode, choose Load unpacked and select apps/extension. Firefox: open about:debugging, choose This Firefox, then Load Temporary Add-on and select apps/extension/manifest.json. Click the toolbar button to open the popup.\n\n~~~sh\n(cd apps/extension && zip -qr ../../extension.zip .)\n~~~\n\nUpload extension.zip to the Chrome Web Store, Edge Add-ons or addons.mozilla.org. The extension asks for no permissions and loads no remote code. Run tavi sync after edits and reload the extension.',
   watch:'## Watch\n\nApple Watch: open apps/watch/apple/Tavi.xcodeproj in Xcode 15 or newer, select a watchOS 10+ simulator and run. For a watch, select your team and a unique bundle identifier under Signing & Capabilities. The app runs without an iPhone app.\n\nWear OS, for Samsung Galaxy Watch, Google Pixel Watch and other Wear OS 3+ watches: open apps/watch/wear in Android Studio with JDK 17, SDK 35, NDK and CMake, then choose a Wear OS emulator or a watch.\n\n~~~sh\n(cd apps/watch/wear && ./gradlew :app:assembleDebug)\n~~~\n\nBoth apps take input by dictation, handwriting or the on-watch keyboard.',
-  kde:'## KDE Plasma\n\n~~~sh\nsh apps/kde/build.sh\nsh apps/kde/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime. The app is the GTK shell: Plasma draws its title bar and themes it through its GTK settings. install.sh puts the binary, a launcher shown only in KDE sessions and the icon under your home directory. Run it with --remove to undo.',
-  gnome:'## GNOME\n\n~~~sh\nsh apps/gnome/build.sh\nsh apps/gnome/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime. This build uses a GNOME header bar in place of a title bar. install.sh adds a launcher shown only in GNOME sessions. Run it with --remove to undo.',
-  xfce:'## Xfce\n\n~~~sh\nsh apps/xfce/build.sh\nsh apps/xfce/install.sh\n~~~\n\nNeeds a C11 compiler and the GTK 3 runtime, which Xfce itself uses. install.sh adds a launcher shown only in Xfce sessions. Run it with --remove to undo.',
+  kde:'## KDE Plasma\n\n~~~sh\nsh apps/kde/build.sh\nsh apps/kde/install.sh\n~~~\n\nA Qt 6 Widgets app in C++. Plasma supplies its Breeze style, colors, icons and title bar. Building needs a C++ compiler, pkg-config and the Qt 6 base development files (qt6-base-dev on Debian and Ubuntu). HTML screens also need Qt WebEngine. install.sh puts the binary, a launcher shown only in KDE sessions and the icon under your home directory. Run it with --remove to undo.',
+  gnome:'## GNOME\n\n~~~sh\nsh apps/gnome/build.sh\nsh apps/gnome/install.sh\n~~~\n\nA GTK 4 and libadwaita app in C, with a header bar and rows that follow the light or dark style. Building needs a C compiler, pkg-config and libadwaita 1.4 or newer (libadwaita-1-dev on Ubuntu 24.04 or later). HTML screens also need WebKitGTK 6.0. install.sh adds a launcher shown only in GNOME sessions. Run it with --remove to undo.',
+  xfce:'## Xfce\n\n~~~sh\nsh apps/xfce/build.sh\nsh apps/xfce/install.sh\n~~~\n\nA GTK 3 app in C, the toolkit Xfce itself uses. Needs a C11 compiler and the GTK 3 runtime. install.sh adds a launcher shown only in Xfce sessions. Run it with --remove to undo.',
   api:'## API\n\n~~~sh\nnode apps/api/server.mjs\ncurl -s localhost:8080/run -H \'content-type: application/json\' -d \'{"input":"Hello Tavi"}\'\n~~~\n\nNode 22 or newer, no packages. POST /run takes JSON with an input string, or a text/plain body, and answers the printed results as JSON. GET /openapi.json describes it and GET /health answers a liveness check. It listens on 127.0.0.1:8080; set PORT and HOST to change that, and TAVI_API_CORS to an origin to allow a page elsewhere to call it. apps/api/Dockerfile builds a container (it sets HOST=0.0.0.0) for c0mpute apps or any Docker host.',
   mcp:'## MCP\n\n~~~sh\nclaude mcp add --transport stdio draft -- node "$PWD/apps/mcp/server.mjs"\n~~~\n\nNode 22 or newer, no packages. The server speaks MCP over stdio and offers a run tool that takes the input text and returns every printed result. Each tool declared with the mcp module is offered by its own name too. For other clients, copy the entry from apps/mcp/mcp.json. tavi sync rewrites that file with this folder\'s absolute path, so run it again after moving the project.',
   android:'## Android\n\nOpen apps/android in Android Studio with JDK 17, SDK 35, NDK and CMake. Sync Gradle and choose a device. With the SDK configured, build with the wrapper.\n\n~~~sh\n(cd apps/android && ./gradlew :app:assembleDebug)\n~~~\n\nThe first build downloads dependencies. Find the debug APK under apps/android/app/build/outputs/apk/debug. Change the application ID and configure signing for release.'
@@ -68,13 +74,13 @@ export function createKit(type,dir){
       mkdirSync(dest,{recursive:true})
       writeFileSync(join(dest,'main.c'),'#include "config.h"\n'+read('src/main.c'))
       writeFileSync(join(dest,'build.sh'),'#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\ncc -std=c11 -O3 -ffp-contract=off main.c kernel.c -lm -o draft\n',{mode:0o755})
-    }else copy(t==='ios'?'apple':t==='pwa'||t==='extension'?'web':sessions[t]?'desktop':t,t==='watch'?'watch/apple':t)
+    }else copy(t==='ios'?'apple':t==='pwa'||t==='extension'?'web':sessions[t]?.template??t,t==='watch'?'watch/apple':t)
     if(sessions[t]){
-      // One Linux session: the GTK shell, plus a build script, launcher, installer and icon of its own.
-      const dest=join(dir,'apps',t),{session,flags}=sessions[t],id=slug(basename(dir))+'-'+t
+      // One Linux session: its shell, plus a build script, launcher, installer and icon of its own.
+      const dest=join(dir,'apps',t),{session,build,categories}=sessions[t],id=slug(basename(dir))+'-'+t
       const title=basename(dir).replace(/[-_]+/g,' ').replace(/^./,c=>c.toUpperCase())
-      const fill=file=>read('templates/linux/'+file).replaceAll('__ID__',id).replaceAll('__SESSION__',session).replaceAll('__NAME__',title).replaceAll('__FLAGS__ ',flags?flags+' ':'')
-      writeFileSync(join(dest,'build.sh'),fill('build.sh'),{mode:0o755})
+      const fill=(file,from='linux')=>read('templates/'+from+'/'+file).replaceAll('__ID__',id).replaceAll('__SESSION__',session).replaceAll('__NAME__',title).replaceAll('__CATEGORIES__',categories)
+      writeFileSync(join(dest,'build.sh'),fill('build.sh',build),{mode:0o755})
       writeFileSync(join(dest,'install.sh'),fill('install.sh'),{mode:0o755})
       writeFileSync(join(dest,id+'.desktop'),fill('app.desktop'))
       cpSync(join(root,'templates/web/icon.svg'),join(dest,'icon.svg'))
@@ -125,13 +131,13 @@ export function sync(dir){
   if(list.includes('mcp'))for(const name of ['app.wasm','app.json','mcp.json'])check('apps/mcp/'+name)
   if(ir.ui.charts){
     if(list.includes('pwa'))for(const name of ['charts.js','chart-view.mjs'])check('apps/pwa/'+name)
-    for(const [target,path,token] of [['pwa','pwa/view.js','mountCharts'],['desktop','desktop/app.c','tavi_charts'],...Object.keys(sessions).map(t=>[t,t+'/app.c','tavi_charts']),['desktop','desktop/macos/App.swift','NativePlot'],['ios','ios/App.swift','NativePlot'],['android','android/app/src/main/bridge.c','layoutChart'],['cli','cli/main.c','TAVI_CHARTS']]){
+    for(const [target,path,token] of [['pwa','pwa/view.js','mountCharts'],['desktop','desktop/app.c','tavi_charts'],...Object.keys(sessions).filter(t=>list.includes(t)).map(t=>[t,shellFile(dir,t),'tavi_charts']),['desktop','desktop/macos/App.swift','NativePlot'],['ios','ios/App.swift','NativePlot'],['android','android/app/src/main/bridge.c','layoutChart'],['cli','cli/main.c','TAVI_CHARTS']]){
       if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
         throw Error('Older shell in apps/'+path+'. Run tavi new charts in a fresh folder and copy your shared program there.')
     }
   }
   if(ir.ui.page){
-    for(const [target,path,token] of [['pwa','pwa/view.js','ui?.page'],['desktop','desktop/app.c','tavi_html'],...Object.keys(sessions).map(t=>[t,t+'/app.c','tavi_html']),['desktop','desktop/macos/App.swift','HTMLScreen'],['ios','ios/App.swift','HTMLScreen'],['android','android/app/src/main/java/world/pit/tavi/MainActivity.java','Fields.page'],['cli','cli/main.c','TAVI_HTML']]){
+    for(const [target,path,token] of [['pwa','pwa/view.js','ui?.page'],['desktop','desktop/app.c','tavi_html'],...Object.keys(sessions).filter(t=>list.includes(t)).map(t=>[t,shellFile(dir,t),'tavi_html']),['desktop','desktop/macos/App.swift','HTMLScreen'],['ios','ios/App.swift','HTMLScreen'],['android','android/app/src/main/java/world/pit/tavi/MainActivity.java','Fields.page'],['cli','cli/main.c','TAVI_HTML']]){
       if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
         throw Error('Older shell in apps/'+path+'. Run tavi new form in a fresh folder and copy your shared program there.')
     }

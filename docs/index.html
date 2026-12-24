@@ -322,7 +322,7 @@ table({id: "tests"},
   tr(td("Forms"), td(12))
 )</pre>
 <h3 id="html-targets">How HTML runs on each platform</h3>
-<p>The PWA uses the browser. Linux uses GTK 3 with WebKitGTK 4.1. Apple projects use WKWebView and Android uses WebView. The CLI binary writes a standalone HTML document to stdout. Use <code>tavi run signup.tavi &gt; signup.html</code> to save it. Native projects embed the page. Relative API paths, file pickers, permissions and network access can require platform code.</p>
+<p>The PWA uses the browser. The Linux desktop and Xfce apps use GTK 3 with WebKitGTK 4.1, GNOME uses WebKitGTK 6.0 and KDE uses Qt WebEngine. Apple projects use WKWebView and Android uses WebView. The CLI binary writes a standalone HTML document to stdout. Use <code>tavi run signup.tavi &gt; signup.html</code> to save it. Native projects embed the page. Relative API paths, file pickers, permissions and network access can require platform code.</p>
 <p>Use <code>screen</code> for a title and subtitle. HTML screens and the original single-input metric widgets use separate renderers. To supply your own document and skip Tavi’s theme and local form handler, use one top-level <code>html</code> call with <code>head</code> and <code>body</code>. In a trusted local build, <code>style</code> and <code>script</code> accept literal CSS and JavaScript. Treat these as executable source.</p>
 </section>
 
@@ -390,7 +390,10 @@ table({id: "tests"},
 <pre data-label="Serve the existing PWA">tavi -m http-server 0 --directory apps/pwa</pre>
 <p>Open the printed URL, wait for <strong>Offline ready</strong> and reload with networking off. Deploy the contents of <code>apps/pwa</code> to an HTTPS origin for remote installation. A different port gives the app a new browser origin. Pick a fixed available port to reuse one local installation.</p>
 <h3 id="desktop">Linux and macOS desktop</h3>
-<pre data-label="Linux · GTK 3 and a C11 compiler">sh apps/desktop/build.sh &amp;&amp; apps/desktop/tavi-desktop</pre>
+<pre data-label="Any Linux desktop · GTK 3 and a C11 compiler">sh apps/desktop/build.sh &amp;&amp; apps/desktop/tavi-desktop</pre>
+<pre data-label="KDE Plasma · Qt 6 and a C++ compiler">sh apps/kde/build.sh &amp;&amp; sh apps/kde/install.sh</pre>
+<pre data-label="GNOME · GTK 4 and libadwaita 1.4+">sh apps/gnome/build.sh &amp;&amp; sh apps/gnome/install.sh</pre>
+<pre data-label="Xfce · GTK 3">sh apps/xfce/build.sh &amp;&amp; sh apps/xfce/install.sh</pre>
 <p>For macOS 13 or newer, open <code>apps/desktop/macos/Tavi.xcodeproj</code> in Xcode and select My Mac.</p>
 <h3 id="ios">iOS</h3>
 <p>Open <code>apps/ios/Tavi.xcodeproj</code> in Xcode. Choose an iOS 16+ simulator and run. For hardware, select a development team and a unique bundle identifier in Signing &amp; Capabilities.</p>

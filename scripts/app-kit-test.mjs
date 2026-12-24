@@ -61,25 +61,43 @@ try{
   assert.equal(answers[3].result.isError,true)
   assert.equal(answers[4].error.code,-32700)
   assert.equal(JSON.parse(read('draft/apps/mcp/mcp.json')).mcpServers.draft.args[0],join(dir,'draft/apps/mcp/server.mjs'))
-  // KDE, GNOME and Xfce: one GTK shell, a launcher per session, and a header bar on GNOME only.
-  for(const [name,session] of [['kde','KDE'],['gnome','GNOME'],['xfce','XFCE']]){
+  // KDE, GNOME and Xfce: each desktop's own toolkit, and a launcher per session.
+  for(const [name,session,shell,toolkit,library] of [['kde','KDE','app.cpp','<QApplication>','Qt6Widgets'],['gnome','GNOME','app.c','<adwaita.h>','libadwaita-1'],['xfce','XFCE','app.c','gtk_window_new(int)','libgtk-3.so.0']]){
     const id='draft-'+name
     assert.match(read('draft/apps/'+name+'/'+id+'.desktop'),new RegExp('OnlyShowIn='+session+';[\\s\\S]*StartupWMClass='+id))
-    assert.equal(read('draft/apps/'+name+'/build.sh').includes('-DTAVI_GNOME'),name==='gnome')
+    assert.ok(read('draft/apps/'+name+'/'+shell).includes(toolkit))
+    assert.ok(read('draft/apps/'+name+'/build.sh').includes(library))
+    for(const file of ['build.sh','install.sh',id+'.desktop'])assert.doesNotMatch(read('draft/apps/'+name+'/'+file),/__[A-Z]+__/)
     assert.ok(read('draft/apps/'+name+'/install.sh').includes('id='+id))
-    assert.ok(read('draft/apps/'+name+'/app.c').includes('TAVI_APP_ID'))
+    assert.ok(read('draft/apps/'+name+'/'+shell).includes('TAVI_APP_ID'))
   }
+  assert.ok(!existsSync(join(dir,'draft/apps/kde/app.c')))
+  // A kit from before 0.3.8 has the GTK 3 shell in apps/kde/app.c. Charts still sync there.
+  tavi('new','kde','older')
+  rmSync(join(dir,'older/apps/kde/app.cpp'))
+  writeFileSync(join(dir,'older/apps/kde/app.c'),readFileSync(resolve('templates/desktop/app.c')))
+  writeFileSync(join(dir,'older/packages/shared/main.tavi'),readFileSync(resolve('modules/charts/example.tavi')))
+  tavi('sync','older')
   tavi('new','api','service')
   assert.deepEqual(JSON.parse(read('service/tavi.json')).targets,['api'])
-  tavi('new','gnome','shell')
-  assert.deepEqual(JSON.parse(read('shell/tavi.json')).targets,['gnome'])
+  tavi('new','xfce','shell')
+  assert.deepEqual(JSON.parse(read('shell/tavi.json')).targets,['xfce'])
   if(process.platform==='linux'&&existsSync('/usr/lib/x86_64-linux-gnu/libgtk-3.so.0')){
-    run('sh',['shell/apps/gnome/build.sh'])
+    run('sh',['shell/apps/xfce/build.sh'])
     const home=join(dir,'home')
-    execFileSync('sh',['shell/apps/gnome/install.sh'],{cwd:dir,encoding:'utf8',env:{...process.env,HOME:home,XDG_BIN_HOME:'',XDG_DATA_HOME:'',XDG_CURRENT_DESKTOP:'GNOME'}})
-    assert.match(read('home/.local/share/applications/shell-gnome.desktop'),/Exec=.*home\/\.local\/bin\/shell-gnome/)
-    execFileSync('sh',['shell/apps/gnome/install.sh','--remove'],{cwd:dir,encoding:'utf8',env:{...process.env,HOME:home,XDG_BIN_HOME:'',XDG_DATA_HOME:''}})
-    assert.ok(!existsSync(join(home,'.local/bin/shell-gnome')))
+    execFileSync('sh',['shell/apps/xfce/install.sh'],{cwd:dir,encoding:'utf8',env:{...process.env,HOME:home,XDG_BIN_HOME:'',XDG_DATA_HOME:'',XDG_CURRENT_DESKTOP:'XFCE'}})
+    assert.match(read('home/.local/share/applications/shell-xfce.desktop'),/Exec=.*home\/\.local\/bin\/shell-xfce/)
+    execFileSync('sh',['shell/apps/xfce/install.sh','--remove'],{cwd:dir,encoding:'utf8',env:{...process.env,HOME:home,XDG_BIN_HOME:'',XDG_DATA_HOME:''}})
+    assert.ok(!existsSync(join(home,'.local/bin/shell-xfce')))
+  }
+  // The Qt and libadwaita shells compile, and print the shared program's results, where those libraries are installed.
+  // The GTK 4 run needs a display. Qt has an offscreen one.
+  const has=(...args)=>{try{execFileSync('pkg-config',args,{stdio:'ignore'});return true}catch{return false}}
+  if(process.platform==='linux')for(const [name,installed,display] of [['kde',has('--exists','Qt6Widgets'),true],['gnome',has('--atleast-version=1.4','libadwaita-1'),!!process.env.DISPLAY]]){
+    if(!installed)continue
+    run('sh',['draft/apps/'+name+'/build.sh'])
+    if(display)assert.equal(execFileSync(join(dir,'draft/apps',name,'draft-'+name),['--smoke'],{encoding:'utf8',env:{...process.env,...(name==='kde'?{QT_QPA_PLATFORM:'offscreen'}:{})}}),
+      'Words    3\nCharacters    9\nUTF-8 bytes    12\n200 character goal    4.5%\n')
   }
   if(process.platform!=='win32'){
     const target=join(dir,'draft/apps/cli/config.h')

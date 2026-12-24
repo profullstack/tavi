@@ -55,16 +55,16 @@ The app kit creates ten targets from one shared program.
 | --- | --- | --- |
 | CLI | apps/cli | A standalone C11 executable. |
 | PWA | apps/pwa | An installable, offline web app running the Wasm program. |
-| macOS | apps/desktop/macos | A SwiftUI project for Xcode. apps/desktop also holds a plain GTK 3 build for any Linux desktop. |
+| macOS | apps/desktop/macos | A SwiftUI project for Xcode. apps/desktop also holds a plain GTK 3 build that runs on any Linux desktop. |
 | iOS | apps/ios | A SwiftUI project for Xcode. |
 | Android | apps/android | A Gradle project with the program built by the NDK. |
-| KDE | apps/kde | The GTK 3 shell built for Plasma, with a launcher shown only in KDE sessions. |
-| GNOME | apps/gnome | The GTK 3 shell with a GNOME header bar, and a launcher shown only in GNOME sessions. |
-| Xfce | apps/xfce | The GTK 3 shell for Xfce, with a launcher shown only in Xfce sessions. |
+| KDE | apps/kde | A Qt 6 Widgets app in C++ with Plasma's Breeze style, and a launcher shown only in KDE sessions. |
+| GNOME | apps/gnome | A GTK 4 and libadwaita app in C, and a launcher shown only in GNOME sessions. |
+| Xfce | apps/xfce | A GTK 3 app in C, the toolkit Xfce itself uses, and a launcher shown only in Xfce sessions. |
 | API | apps/api | A dependency-free Node HTTP server with POST /run, an OpenAPI 3.1 document and a Dockerfile. |
 | MCP | apps/mcp | A dependency-free Node stdio server with a run tool, plus each tool the program declares with the mcp module. |
 
-KDE, GNOME and Xfce share one GTK 3 shell. They are not Qt or libadwaita apps. Each has its own build.sh, install.sh, launcher and icon, so the app shows once per session and its window matches its launcher on X11 and Wayland. Create any single target with `tavi new kde`, `tavi new gnome`, `tavi new xfce` or `tavi new api`. `tavi new mcp` remains the single-file MCP starter served by `tavi mcp`.
+From Tavi 0.3.8 each Linux desktop gets its own toolkit. KDE needs a C++ compiler and Qt 6 (qt6-base-dev on Debian and Ubuntu). GNOME needs libadwaita 1.4 or newer (libadwaita-1-dev on Ubuntu 24.04 or later). Xfce needs only the GTK 3 runtime. build.sh names the packages when one is missing. HTML screens also need Qt WebEngine on KDE, WebKitGTK 6.0 on GNOME and WebKitGTK 4.1 on Xfce. A kit made with an older Tavi keeps its GTK 3 shells and still syncs; for the new ones, run `tavi new app` in a fresh folder and copy packages/shared over. Each target has its own build.sh, install.sh, launcher and icon, so the app shows once per session and its window matches its launcher on X11 and Wayland. Create any single target with `tavi new kde`, `tavi new gnome`, `tavi new xfce` or `tavi new api`. `tavi new mcp` remains the single-file MCP starter served by `tavi mcp`.
 
 [Download the monorepo](https://tavi.pit.world/starters/app.zip) · [Run Draft](https://tavi.pit.world/starter/) · [All starter kits](https://tavi.pit.world/lib#starters)
 
@@ -123,7 +123,7 @@ cd my-form
 tavi -m http-server 0 -d apps/pwa
 ~~~
 
-Edit packages/shared/main.tavi and run tavi sync. The browser validates named fields and shows a local JSON preview. Set an explicit action and method for browser submission. HTML screens use WebKitGTK on Linux, WKWebView on Apple platforms and Android WebView. The CLI emits a standalone HTML document. Use tavi install ui to update an existing project pin. Older native shells need a fresh starter.
+Edit packages/shared/main.tavi and run tavi sync. The browser validates named fields and shows a local JSON preview. Set an explicit action and method for browser submission. HTML screens use WebKitGTK on Linux (Qt WebEngine on KDE), WKWebView on Apple platforms and Android WebView. The CLI emits a standalone HTML document. Use tavi install ui to update an existing project pin. Older native shells need a fresh starter.
 
 ### House themes in Tavi 0.3.2
 
@@ -211,7 +211,7 @@ Each is one statement in the program and runs in the API target with no npm inst
 
 [Try Draft next to its source](https://tavi.pit.world/lib#ui) or [look up each UI control](https://tavi.pit.world/docs#ui-controls). Type Hello Tavi to see 2 words and 5% progress. In the app starter, run `tavi run packages/shared/main.tavi -- --sample` to use the sample button from a terminal.
 
-Use tavi install ui to pin the library in an existing project. The first release supports one text field, two preset actions, metrics and percentage bars. The native shells use SwiftUI on iOS and macOS, Android views and GTK 3 on Linux. The browser runs WebAssembly. The CLI reads arguments or stdin and supports --sample. No shared navigation or custom event handlers yet.
+Use tavi install ui to pin the library in an existing project. The first release supports one text field, two preset actions, metrics and percentage bars. The native shells use SwiftUI on iOS and macOS, Android views, and on Linux Qt 6 for KDE, libadwaita for GNOME and GTK 3 for Xfce. The browser runs WebAssembly. The CLI reads arguments or stdin and supports --sample. No shared navigation or custom event handlers yet.
 
 ~~~js
 import { screen, textInput, metric, progressBar, sampleButton, clearButton } from "ui"
@@ -528,7 +528,7 @@ Each modules/ directory contains index.tavi with independent typed functions, ex
 | Linux desktop | Run out/desktop/build.sh with GTK3 installed, then run out/desktop/tavi-desktop. |
 | macOS and iOS | Open out/apple/Tavi.xcodeproj in Xcode. Select a Mac or iOS simulator, then Run. Set a development team and a unique bundle ID for devices. |
 | Android | Open out/android in Android Studio with Java 17, Gradle 8.9, SDK 35, NDK and CMake. Run gradle :app:assembleDebug from the project, or use Android Studio. |
-| KDE, GNOME, Xfce | In an app kit, run sh apps/kde/build.sh then sh apps/kde/install.sh (or gnome, xfce). Needs a C11 compiler and the GTK 3 runtime. install.sh --remove undoes it. |
+| KDE, GNOME, Xfce | In an app kit, run sh apps/kde/build.sh then sh apps/kde/install.sh (or gnome, xfce). KDE needs Qt 6 and a C++ compiler, GNOME needs libadwaita 1.4+, Xfce needs the GTK 3 runtime. install.sh --remove undoes it. |
 | MCP in an app kit | Point a client at node apps/mcp/server.mjs, or copy the entry from apps/mcp/mcp.json. The run tool returns every printed result. Node 22+, no packages. |
 | API | In an app kit, run node apps/api/server.mjs and POST JSON with an input string to /run. GET /openapi.json describes it. Node 22+, no packages. |
 | PWA | Run tavi -m http-server 0 --directory out/web and open the printed URL. Use HTTPS for remote installation. The service worker caches the program and app shell. |
