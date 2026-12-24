@@ -49,12 +49,13 @@ function webRequest(req,body){
 async function readBody(req){
   const chunks=[]
   let size=0
+  // Keep reading past the limit, up to 1 MiB, so the 413 reaches the client instead of a reset.
   for await(const chunk of req){
     size+=chunk.length
-    if(size>LIMIT+1024)return null
-    chunks.push(chunk)
+    if(size>LIMIT+1048576){req.destroy();return null}
+    if(size<=LIMIT+1024)chunks.push(chunk)
   }
-  return Buffer.concat(chunks)
+  return size>LIMIT+1024?null:Buffer.concat(chunks)
 }
 async function sendWeb(req,res,reply){
   const headers=Object.fromEntries(reply.headers)
@@ -126,9 +127,13 @@ export const server=createServer(async(req,res)=>{
   if(req.method!=='POST')return fail(res,405,'Use POST /run.')
   const chunks=[]
   let size=0
+  // A body over the limit is answered at once. The rest is read and dropped, up to 1 MiB, so the client gets the
+  // answer instead of a reset, and then the connection is closed.
+  let refused=false
   req.on('data',chunk=>{
     size+=chunk.length
-    if(size>LIMIT+1024){fail(res,413,'The body is larger than '+LIMIT+' bytes.');req.destroy()}
+    if(refused){if(size>LIMIT+1048576)req.destroy();return}
+    if(size>LIMIT+1024){refused=true;res.setHeader('connection','close');fail(res,413,'The body is larger than '+LIMIT+' bytes.')}
     else chunks.push(chunk)
   })
   req.on('end',async()=>{
