@@ -161,7 +161,7 @@ export const checkText=source=>{loadText(source)}
 export function analyze(file,source=readFileSync(file,'utf8'),pins=project(dirname(file)).config.dependencies,alone=false){
   const tavi=/\.tavi$/.test(file),{code:early,rules}=tavi?refinements(source):{code:source,rules:[]}
   let refined=early
-  if(tavi)try{refined=derives(early,rules).code}catch(e){if(e instanceof DeriveError)throw problem(early,e.at??0,e.message);throw e}
+  if(tavi)try{refined=derives(early,rules,file).code}catch(e){if(e instanceof DeriveError)throw problem(early,e.at??0,e.message);throw e}
   let code,ast
   try{
     code=erase(refined,file)

@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  B00000000000000000000001 = {isa = PBXBuildFile; fileRef = B00000000000000000000002;};
+  B00000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeTests.swift; sourceTree = "<group>";};
+  B00000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ProbeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;};
+  B00000000000000000000004 = {isa = PBXGroup; children = (B00000000000000000000005, B00000000000000000000006); sourceTree = "<group>";};
+  B00000000000000000000005 = {isa = PBXGroup; children = (B00000000000000000000002); path = ProbeTests; sourceTree = "<group>";};
+  B00000000000000000000006 = {isa = PBXGroup; children = (B00000000000000000000003); name = Products; sourceTree = "<group>";};
+  B00000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000001); runOnlyForDeploymentPostprocessing = 0;};
+  B00000000000000000000008 = {isa = PBXNativeTarget; buildConfigurationList = B0000000000000000000000B; buildPhases = (B00000000000000000000007); buildRules = (); dependencies = (); name = ProbeTests; productName = ProbeTests; productReference = B00000000000000000000003; productType = "com.apple.product-type.bundle.ui-testing";};
+  B00000000000000000000009 = {isa = PBXProject; buildConfigurationList = B0000000000000000000000C; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = B00000000000000000000004; productRefGroup = B00000000000000000000006; projectDirPath = ""; projectRoot = ""; targets = (B00000000000000000000008);};
+  B0000000000000000000000A = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CODE_SIGN_IDENTITY = "-"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = world.pit.probe; PRODUCT_NAME = ProbeTests; SDKROOT = auto; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"; IPHONEOS_DEPLOYMENT_TARGET = 16.0; MACOSX_DEPLOYMENT_TARGET = 13.0; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2";}; name = Debug;};
+  B0000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000A); defaultConfigurationName = Debug;};
+  B0000000000000000000000D = {isa = XCBuildConfiguration; buildSettings = {}; name = Debug;};
+  B0000000000000000000000C = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000D); defaultConfigurationName = Debug;};
+ };
+ rootObject = B00000000000000000000009;
+}

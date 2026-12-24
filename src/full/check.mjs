@@ -60,7 +60,7 @@ export function check(full,args){
   const ts=createRequire(import.meta.url)(join(tool('typescript'),'lib/typescript.js'))
   const virtual=new Map(),rules=new Map()
   for(const m of full.graph)if(m.tavi){
-    const typed=refinements(m.source,true),found=typed.rules,code=derives(typed.code,found).code
+    const typed=refinements(m.source,true),found=typed.rules,code=derives(typed.code,found,m.file).code
     // Each file is a module even when it imports nothing, so two programs never share names.
     virtual.set(m.file+'.ts',code+'\nexport {}\n')
     for(const r of found)rules.set(m.file+'.ts:'+r.name,r)
@@ -82,9 +82,11 @@ export function check(full,args){
       return {resolvedModule:{resolvedFileName:file,extension:'.d.ts',isExternalLibraryImport:false}}
     }
     // A type-only import was dropped from the program, but its file still has to be found here.
-    const path=i?.path??(m&&/^[./]/.test(text)?['','.tavi','.ts','/index.tavi'].map(s=>resolve(dirname(m.file),text)+s).find(p=>fileExists.call(host,p)&&/\.\w+$/.test(p)):null)
+    // A file reached only through types is not in the graph. Resolve its imports from where it sits.
+    const near=m?.file??(from.endsWith('.tavi.ts')?from.slice(0,-3):null)
+    const path=i?.path??(near&&/^[./]/.test(text)?['','.tavi','.ts','/index.tavi'].map(s=>resolve(dirname(near),text)+s).find(p=>fileExists.call(host,p)&&/\.\w+$/.test(p)):null)
     if(path?.endsWith('.tavi')){
-      if(!virtual.has(path+'.ts')){const r=refinements(readFileSync(path,'utf8'),true);virtual.set(path+'.ts',derives(r.code,r.rules).code+'\nexport {}\n')}
+      if(!virtual.has(path+'.ts')){const r=refinements(readFileSync(path,'utf8'),true);virtual.set(path+'.ts',derives(r.code,r.rules,path).code+'\nexport {}\n')}
       return {resolvedModule:{resolvedFileName:path+'.ts',extension:'.ts',isExternalLibraryImport:false}}
     }
     return ts.resolveModuleName(text,from,options,host)

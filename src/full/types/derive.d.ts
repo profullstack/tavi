@@ -6,7 +6,7 @@ export interface Json<T> {
   stringify(value: T, space?: number | string): string
   is(value: unknown): value is T
 }
-/** Write json<Order>() with Order declared in the same file. The compiler supplies the description of Order. */
+/** Write json<Order>() with Order declared in the file or imported from your own files. The compiler supplies the description of Order. */
 export function json<T>(types?: unknown, name?: string): Json<T>
 export class ShapeError extends TypeError { readonly path: string }
 export function flags<T extends Record<string, string | number | boolean>>(defaults: T, options?: {

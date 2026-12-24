@@ -1,6 +1,6 @@
 # The Tavi Cookbook
 
-**Tavi 0.4.4 · Sixth edition · 132 recipes and 132 worked exercises**
+**Tavi 0.4.5 · Sixth edition · 132 recipes and 132 worked exercises**
 
 [Read the documentation](https://tavi.pit.world/docs) · [Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
 
@@ -8,7 +8,7 @@
 
 ### A first run
 
-On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.4.4. Start in a new working folder.
+On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.4.5. Start in a new working folder.
 
 ```sh
 curl -fsSL https://tavi.pit.world/install.sh | sh
@@ -168,7 +168,7 @@ Export can overwrite generated files. To keep custom shells, use tavi new app an
 
 ### Check your results
 
-All 264 numbered programs were run again with Tavi 0.4.4, and each output matches the page. The programs in chapters 1 to 15 fit the kernel and run natively. The ones in chapter 16 use the full language. Earlier programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
+All 264 numbered programs were run again with Tavi 0.4.5, and each output matches the page. The programs in chapters 1 to 15 fit the kernel and run natively. The ones in chapter 16 use the full language. Earlier programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
 
 ```sh
 tavi test --bundled
@@ -7911,7 +7911,7 @@ Run the commands in each section from the directory specified there. The links p
 
 ### Start with the right executable
 
-A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.4.4 for Linux or macOS.
+A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.4.5 for Linux or macOS.
 
 ```sh
 type -a tavi
@@ -8922,7 +8922,7 @@ Bad order: discount: 140 is not a valid Percent (self >= 0 && self <= 100)
 
 #### What it accepts
 
-Declare the type in the same file. Fields may be strings, numbers, booleans, null, literals, unions, arrays, tuples, nested objects, Record and refined types, and may be optional. Unknown fields are dropped from the result. A function, a Date or a generic type is refused when the program is compiled. Run tavi run orders.tavi -- --help for the usage line flags writes.
+Declare the type in the same file or import it from one of your own files. Fields may be strings, numbers, booleans, null, literals, unions, arrays, tuples, nested objects, Record and refined types, and may be optional. Unknown fields are dropped from the result. A function, a Date or a generic type is refused when the program is compiled. Run tavi run orders.tavi -- --help for the usage line flags writes.
 
 #### Test only what changed
 

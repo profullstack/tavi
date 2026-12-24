@@ -70,7 +70,9 @@ export function htmlPage(ui,nonce=''){
   const policy=nonce?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'nonce-'+nonce+'\'; form-action \'none\'; base-uri \'none\'; img-src data:">':''
   const css=ui.css
   const foot=ui.footerHtml??houseFooter(ui)
-  const style='<style>'+(css?houseCSS(css):htmlCSS)+'</style>'
+  // iOS zooms into a field with text under 16px when it is tapped, and stays zoomed. Touch screens get 16px at least.
+  const touch='@media (pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}'
+  const style='<style>'+(css?houseCSS(css):htmlCSS)+touch+'</style>'
   const look=css?(css.look?' data-look="'+css.look+'"':'')+(css.theme&&css.theme!=='auto'?' data-theme="'+css.theme+'"':'')+(css.input?' data-input="'+css.input+'"':''):''
   if(/^<html[ >]/.test(ui.body)&&!nonce){
     if(!css)return '<!doctype html>'+withFooter(ui.body,foot)

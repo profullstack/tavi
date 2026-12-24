@@ -112,36 +112,83 @@ function declarations(source){
   }
   return found
 }
-export function derives(source,rules=[]){
+import {existsSync,readFileSync,statSync} from 'node:fs'
+import {dirname,relative,resolve} from 'node:path'
+import {refinements} from '../full.mjs'
+const suffixes=['','.tavi','.ts','/index.tavi','/index.ts']
+// The local names a file imports from its own modules: import { Order, Line as L } from "./orders.tavi".
+function imports(source,file){
+  const out=new Map()
+  if(!file)return out
+  for(const m of source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](\.{1,2}\/[^"']+)["']/g)){
+    const base=resolve(dirname(file),m[2]),path=suffixes.map(x=>base+x).find(p=>existsSync(p)&&statSync(p).isFile())
+    if(!path)continue
+    for(const part of m[1].split(',')){
+      const [remote,local=remote]=part.replace(/^\s*type\s+/,'').split(/\s+as\s+/).map(x=>x.trim())
+      if(remote)out.set(local,{path,name:remote})
+    }
+  }
+  return out
+}
+export function derives(source,rules=[],file=null){
   if(!/\bjson\s*</.test(source)||!/from\s*["'](tavi:)?derive["']/.test(source))return {code:source,calls:[]}
-  const decls=declarations(source),refined=new Set(rules.map(r=>r.name)),schemas={},calls=[]
-  const want=(name,at)=>{
-    if(Object.hasOwn(schemas,name))return
-    if(refined.has(name)){schemas[name]=null;return}
-    const d=decls.get(name)
-    if(!d)throw Object.assign(new DeriveError('Declare '+name+' in this file as a type or interface to read it from JSON'),{at})
-    if(d.generic)throw Object.assign(new DeriveError(name+' has type parameters. Derive JSON for a type without them'),{at})
-    schemas[name]=true
+  const schemas={},calls=[],files=new Map()
+  const context=(path,text,found)=>{
+    if(files.has(path))return files.get(path)
+    if(text===undefined){const r=refinements(readFileSync(path,'utf8'));text=r.code;found=r.rules}
+    const ctx={id:path===file||!path?'':relative(dirname(file??path),path)+':',decls:declarations(text),rules:new Map(found.map(r=>[r.name,r])),imports:imports(text,path)}
+    files.set(path,ctx)
+    return ctx
+  }
+  const root=context(file,source,rules)
+  // The key of a type in the table: its own name in this file, and file:name for a type from another file.
+  const resolveName=(name,ctx,at)=>{
+    if(ctx.rules.has(name)||ctx.decls.has(name))return {ctx,name,key:ctx.id+name}
+    const imported=ctx.imports.get(name)
+    if(imported)return resolveName(imported.name,context(imported.path),at)
+    throw Object.assign(new DeriveError('Declare '+name+(ctx===root?' in this file, or import it from one of your files,':' in '+ctx.id.slice(0,-1))+' as a type or interface to read it from JSON'),{at})
+  }
+  const want=(name,ctx,at)=>{
+    const found=resolveName(name,ctx,at)
+    if(Object.hasOwn(schemas,found.key))return found.key
+    schemas[found.key]=true
+    const rule=found.ctx.rules.get(found.name)
     let t
-    try{t=parseType(d.text,name)}catch(e){throw Object.assign(e,{at})}
-    if(d.ext.length)t={k:'all',of:[...d.ext.map(n=>({k:'named',name:n})),t]}
-    schemas[name]=t
-    const visit=x=>{if(!x)return;if(x.k==='named')want(x.name,at);for(const v of [x.of,...Object.values(x.fields??{}).map(f=>f.type)].flat())if(v&&typeof v==='object')visit(v)}
+    if(rule){
+      let base
+      try{base=parseType(rule.base,found.name)}catch(e){throw Object.assign(e,{at})}
+      t={k:'rule',name:found.name,rule:rule.rule,base}
+    }else{
+      const d=found.ctx.decls.get(found.name)
+      if(d.generic)throw Object.assign(new DeriveError(found.name+' has type parameters. Derive JSON for a type without them'),{at})
+      try{t=parseType(d.text,found.name)}catch(e){throw Object.assign(e,{at})}
+      if(d.ext.length)t={k:'all',of:[...d.ext.map(n=>({k:'named',name:n})),t]}
+    }
+    // Point every name the type uses at its key in the table.
+    const visit=x=>{
+      if(!x||typeof x!=='object')return
+      if(x.k==='named'){x.name=want(x.name,found.ctx,at);return}
+      if(x.base)visit(x.base)
+      for(const v of [x.of,...Object.values(x.fields??{}).map(f=>f.type)].flat())visit(v)
+    }
     visit(t)
+    schemas[found.key]=t
+    return found.key
   }
   const code=source.replace(/\bjson\s*<\s*([A-Za-z_$][\w$]*)\s*>\s*\(\s*(\)?)/g,(all,name,close,at)=>{
     // Leave comments and strings alone: a match after // on its line, or inside quotes, is not code.
     const line=source.slice(source.lastIndexOf('\n',at)+1,at)
     if(/\/\/|^\s*\*/.test(line)||(line.split('"').length%2===0)||(line.split("'").length%2===0)||(line.split('`').length%2===0))return all
-    want(name,at)
+    const key=want(name,root,at)
     calls.push({name,at})
-    return 'json<'+name+'>(__tavi_types(), '+JSON.stringify(name)+(close?')':', ')
+    return 'json<'+name+'>(__tavi_types(), '+JSON.stringify(key)+(close?')':', ')
   })
   if(!calls.length)return {code:source,calls}
-  const js=t=>t===null?'null':t.k==='named'?(refined.has(t.name)?'{k:"refined",name:'+JSON.stringify(t.name)+',get:()=>'+t.name+'}':'{k:"named",name:'+JSON.stringify(t.name)+'}')
+  const js=t=>t.k==='named'?'{k:"named",name:'+JSON.stringify(t.name)+'}'
+    :t.k==='rule'?'{k:"rule",name:'+JSON.stringify(t.name)+',rule:'+JSON.stringify(t.rule)+',base:'+js(t.base)+',test:(self: any) => ('+t.rule+')}'
     :t.k==='object'?'{k:"object",fields:{'+Object.entries(t.fields).map(([k,f])=>JSON.stringify(k)+':{optional:'+f.optional+',type:'+js(f.type)+'}').join(',')+'}}'
     :t.of?'{k:'+JSON.stringify(t.k)+',of:'+(Array.isArray(t.of)?'['+t.of.map(js).join(',')+']':js(t.of))+'}'
     :JSON.stringify(t)
-  const table=Object.entries(schemas).filter(([,t])=>t!==null).map(([k,t])=>JSON.stringify(k)+':'+js(t)).join(',')
+  const table=Object.entries(schemas).map(([k,t])=>JSON.stringify(k)+':'+js(t)).join(',')
   return {code:code+'\nfunction __tavi_types(): any { return {'+table+'} }\n',calls}
 }

@@ -65,7 +65,7 @@ tavi build main.tavi
 | `test("name", t => { ... })` from "test" | Tests, and property tests on random inputs. A failure is reduced to a small input and can be repeated with `--seed`. |
 | `provide({files: memoryFiles()}, () => { ... })` from "effects" | Files, clock, random, env and net are services. A test replaces them, or makes the second write fail. `tavi check --effects` lists what each function reaches, and a `/** @needs files */` comment is enforced. |
 | `all`, `race`, `raceOk`, `scope` from "tasks" | Structured concurrency. The tasks that lost are cancelled and waited for. |
-| `json<Order>()` and `flags({...})` from "derive" | Typed JSON read from a type declared in the file, with the path of the first bad value, and command-line flags from their defaults. |
+| `json<Order>()` and `flags({...})` from "derive" | Typed JSON read from a type declared in the file or imported from your own files, with the path of the first bad value, and command-line flags from their defaults. |
 | `tavi test --changed` | Runs only the tests that reach a file changed since the last commit. |
 | `prove(model)` from "verify" | A model checker that visits every state and prints the shortest path to a broken rule. |
 | `state("count", 0)` and `button({onclick: ...}, "Add")` from "ui" | Interactive pages. Elements are values, so loops and functions build them. |
@@ -657,7 +657,7 @@ The c0mpute.toml file defines test and benchmark jobs. Use c0mpute ci list and c
 
 ## Cookbook, website and remote MCP
 
-The [Tavi Cookbook](cookbook/Tavi-Cookbook.md) includes 132 recipes and 132 worked exercises for Tavi 0.4.4, plus five HTML examples, two chart examples and five programs for the house packages. Rebuild all four formats with python3 scripts/cookbook.py after editing the Markdown, and run it with --verify to check every listing. Read the [PDF](cookbook/Tavi-Cookbook.pdf), [EPUB](cookbook/Tavi-Cookbook.epub) or [HTML](cookbook/Tavi-Cookbook.html), or get [all formats and code](cookbook/Tavi-Cookbook.zip). Chapters 13–15 cover HQTUI dashboards, shared user interfaces for five targets, CLI and MCP tools, c0mpute and x402. Chapter 16 covers the full language: classes, modules, refinement types, property tests, effects, tasks and the model checker. Chapter 17 starts on page 273 with a field guide to starter kits, serving on a free port, IPv6, proxies, live stats, benchmarks and troubleshooting. Try this dashboard from the repository root.
+The [Tavi Cookbook](cookbook/Tavi-Cookbook.md) includes 132 recipes and 132 worked exercises for Tavi 0.4.5, plus five HTML examples, two chart examples and five programs for the house packages. Rebuild all four formats with python3 scripts/cookbook.py after editing the Markdown, and run it with --verify to check every listing. Read the [PDF](cookbook/Tavi-Cookbook.pdf), [EPUB](cookbook/Tavi-Cookbook.epub) or [HTML](cookbook/Tavi-Cookbook.html), or get [all formats and code](cookbook/Tavi-Cookbook.zip). Chapters 13–15 cover HQTUI dashboards, shared user interfaces for five targets, CLI and MCP tools, c0mpute and x402. Chapter 16 covers the full language: classes, modules, refinement types, property tests, effects, tasks and the model checker. Chapter 17 starts on page 273 with a field guide to starter kits, serving on a free port, IPv6, proxies, live stats, benchmarks and troubleshooting. Try this dashboard from the repository root.
 
 ~~~sh
 tavi run cookbook/recipes/99a.tavi

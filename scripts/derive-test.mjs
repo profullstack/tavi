@@ -50,13 +50,23 @@ try {
   assert.match(run(['run','order.tavi','--input',good,'--','--limit','lots']).stderr,/--limit takes a number, not "lots"/)
   assert.match(run(['run','order.tavi','--input',good,'--','--nope']).stderr,/Unknown flag --nope/)
   assert.match(run(['run','order.tavi','--','--help']).stdout,/-v, --verbose\s+\(default false\)/)
+  // Types from the program's own files, through an alias, with a rule declared in a third file.
+  execFileSync('mkdir',['-p',join(dir,'model')])
+  save('model/units.tavi','export type Sku = string where /^[A-Z]{3}-\\d{3}$/.test(self)\n')
+  save('model/orders.tavi','import { Sku } from "./units.tavi"\nexport type Line = { sku: Sku; price: number }\nexport interface Order { id: string; lines: Line[] }\n')
+  save('batch.tavi','import { json, ShapeError } from "derive"\nimport { Order as O } from "./model/orders.tavi"\ntype Batch = { orders: O[] }\ntry {\n  print("Orders", json<Batch>().parse(await readText()).orders.length)\n} catch (e) {\n  print("Bad", (e as ShapeError).message)\n}\n')
+  assert.equal(run(['run','batch.tavi','--input','{"orders":[{"id":"A","lines":[{"sku":"TEA-001","price":4}]}]}']).stdout,'Orders: 1\n')
+  assert.equal(run(['run','batch.tavi','--input','{"orders":[{"id":"A","lines":[{"sku":"tea","price":4}]}]}']).stdout,'Bad: orders[0].lines[0].sku: "tea" is not a valid Sku (/^[A-Z]{3}-\\d{3}$/.test(self))\n')
+  save('nope.tavi','import { json } from "derive"\nimport { Nope } from "./model/orders.tavi"\nlet j = json<Nope>()\n')
+  assert.match(run(['run','nope.tavi']).stderr,/3:9  Declare Nope in model\/orders\.tavi/)
   // Mistakes are found when the program is compiled.
   save('missing.tavi','import { json } from "derive"\nlet r = json<Nowhere>()\n')
-  assert.match(run(['run','missing.tavi']).stderr,/missing\.tavi:2:9  Declare Nowhere in this file/)
+  assert.match(run(['run','missing.tavi']).stderr,/missing\.tavi:2:9  Declare Nowhere in this file, or import it/)
   save('method.tavi','import { json } from "derive"\ntype T = { a: string; go(): void }\nlet r = json<T>()\n')
   assert.match(run(['run','method.tavi']).stderr,/T\.go: methods cannot be read from JSON/)
   assert.equal(derives('let a = "json<T>()"').code,'let a = "json<T>()"')
   if(run(['check','order.tavi']).status===0){
+    assert.equal(run(['check','batch.tavi']).status,0,run(['check','batch.tavi']).stderr)
     save('typed.tavi',order.replace('print("Order", o.id)','print("Order", o.idd)'))
     assert.match(run(['check','typed.tavi']).stderr,/Property 'idd' does not exist/)
   }

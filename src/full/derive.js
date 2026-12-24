@@ -2,11 +2,10 @@
 import {args as hostArgs,exit,getHost} from './runtime.js'
 export class ShapeError extends TypeError{constructor(path,message){super(path?path+': '+message:message);this.name='ShapeError';this.path=path}}
 const kind=v=>v===null?'null':Array.isArray(v)?'array':typeof v
-const show=v=>typeof v==='string'?JSON.stringify(v.length>40?v.slice(0,40)+'…':v):kind(v)==='object'||kind(v)==='array'?'an '+kind(v):String(v)
+const show=v=>typeof v==='string'?JSON.stringify(v.length>40?v.slice(0,40)+'…':v):typeof v==='number'?String(v):kind(v)==='object'||kind(v)==='array'?'an '+kind(v):String(v)
 function describe(t,types){
   switch(t.k){
     case 'named':return t.name
-    case 'refined':return t.name
     case 'lit':return JSON.stringify(t.v)
     case 'array':return describe(t.of,types)+'[]'
     case 'union':return t.of.map(x=>describe(x,types)).join(' | ')
@@ -65,9 +64,12 @@ function read(t,v,path,types){
       if(!s)throw new ShapeError(path,'no description of '+t.name)
       return read(s,v,path,types)
     }
-    case 'refined':{
-      const rule=t.get()
-      try{return rule.check(v)}catch(e){throw new ShapeError(path,e.message)}
+    case 'rule':{
+      const value=read(t.base,v,path,types)
+      let ok=false
+      try{ok=!!t.test(value)}catch{}
+      if(!ok)throw new ShapeError(path,show(value)+' is not a valid '+t.name+' ('+t.rule+')')
+      return value
     }
   }
   throw new ShapeError(path,'cannot read '+t.k)
@@ -82,7 +84,7 @@ function expand(t,types){
   throw new ShapeError('','cannot combine '+t.k+' with an object')
 }
 export function json(types,name){
-  if(typeof types!=='object'||!types||!types[name])throw TypeError('json<Type>() reads its type when the program is compiled. Write it as json<Order>() with a type declared in the same file')
+  if(typeof types!=='object'||!types||!types[name])throw TypeError('json<Type>() reads its type when the program is compiled. Write it as json<Order>() with a type declared in the file or imported from your own files')
   const t={k:'named',name}
   return Object.freeze({
     check:value=>read(t,value,'',types),

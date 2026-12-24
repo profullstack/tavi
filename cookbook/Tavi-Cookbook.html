@@ -245,7 +245,7 @@
 <p class="author">Tavi</p>
 </header>
 <h1 id="the-tavi-cookbook">The Tavi Cookbook</h1>
-<p><strong>Tavi 0.4.4 · Sixth edition · 132 recipes and 132 worked
+<p><strong>Tavi 0.4.5 · Sixth edition · 132 recipes and 132 worked
 exercises</strong></p>
 <p><a href="https://tavi.pit.world/docs">Read the documentation</a> · <a
 href="https://tavi.pit.world/playground">Open the Playground</a> · <a
@@ -253,7 +253,7 @@ href="https://tavi.pit.world/lib">Browse modules</a></p>
 <h2 id="getting-started">Getting started</h2>
 <h3 id="a-first-run">A first run</h3>
 <p>On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native
-runs need a C11 compiler. This edition covers Tavi 0.4.4. Start in a new
+runs need a C11 compiler. This edition covers Tavi 0.4.5. Start in a new
 working folder.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tavi.pit.world/install.sh <span class="kw">|</span> <span class="fu">sh</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
@@ -377,7 +377,7 @@ new app and tavi sync as described in chapter 17. Use GTK3 for Linux,
 Xcode for macOS and iOS, and Android Studio for Android. Distribution
 may require signing.</p>
 <h3 id="check-your-results">Check your results</h3>
-<p>All 264 numbered programs were run again with Tavi 0.4.4, and each
+<p>All 264 numbered programs were run again with Tavi 0.4.5, and each
 output matches the page. The programs in chapters 1 to 15 fit the kernel
 and run natively. The ones in chapter 16 use the full language. Earlier
 programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI
@@ -4928,7 +4928,7 @@ documentation.</p>
 executable</h3>
 <p>A working command can still point to an old release. If the compiler
 rejects an import, check the executable before editing your program. The
-commands in this chapter use Tavi 0.4.4 for Linux or macOS.</p>
+commands in this chapter use Tavi 0.4.5 for Linux or macOS.</p>
 <div class="sourceCode" id="cb821"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb821-1"><a href="#cb821-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> <span class="at">-a</span> tavi</span>
 <span id="cb821-2"><a href="#cb821-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">--version</span></span>
@@ -5839,12 +5839,12 @@ class="sourceCode sh"><code class="sourceCode bash"><span id="cb897-1"><a href="
 Bad order: lines[0].price: expected number, got &quot;4&quot;
 Bad order: discount: 140 is not a valid Percent (self &gt;= 0 &amp;&amp; self &lt;= 100)</code></pre>
 <h4 id="what-it-accepts">What it accepts</h4>
-<p>Declare the type in the same file. Fields may be strings, numbers,
-booleans, null, literals, unions, arrays, tuples, nested objects, Record
-and refined types, and may be optional. Unknown fields are dropped from
-the result. A function, a Date or a generic type is refused when the
-program is compiled. Run tavi run orders.tavi – –help for the usage line
-flags writes.</p>
+<p>Declare the type in the same file or import it from one of your own
+files. Fields may be strings, numbers, booleans, null, literals, unions,
+arrays, tuples, nested objects, Record and refined types, and may be
+optional. Unknown fields are dropped from the result. A function, a Date
+or a generic type is refused when the program is compiled. Run tavi run
+orders.tavi – –help for the usage line flags writes.</p>
 <h4 id="test-only-what-changed">Test only what changed</h4>
 <p>In a Git project, tavi test –changed runs only the test files that
 are, or import, a file changed since the last commit.</p>

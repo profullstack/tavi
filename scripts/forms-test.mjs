@@ -49,3 +49,4 @@ try{
   assert.match(read('signup/apps/desktop/app.c'),/webkit_web_view_load_html/)
 }finally{rmSync(root,{recursive:true,force:true})}
 console.log('PASS • HTML elements, input types, escaping, diagnostics, form starter, native HTML and PWA sync')
+assert.ok(compile('import { form, input } from "ui"\nform(input({name: "a"}))').ui.page.includes('@media (pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}'),'touch screens get 16px fields')
