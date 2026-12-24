@@ -1,6 +1,8 @@
-# Tavi 0.3 · An agentic language for Gen X..Z
+# Tavi · One small file: CLI, web, desktop and mobile
 
 [Documentation](https://tavi.pit.world/docs) · [Troubleshooting](https://tavi.pit.world/docs#troubleshooting) · [Starter kits](https://tavi.pit.world/docs#starters)
+
+This code is released from https://tavi.pit.world. The GitHub repository is a mirror that each release updates. Open issues there.
 
 Run vanilla JavaScript and TypeScript with Node 22.18+ or use Tavi device imports for native apps. Connect Claude Code with the [MCP setup](https://tavi.pit.world/docs#agents). See [device limits and measured times](https://tavi.pit.world/docs#javascript).
 
@@ -621,3 +623,7 @@ If serving the frontend separately, set TAVI_STATIC_ORIGIN on the backend to the
 The hosted MCP server is https://tavi.pit.world/mcp. It needs no account: add it to a client with `claude mcp add --transport http tavi https://tavi.pit.world/mcp`. It offers tavi_check and tavi_run, limited to 120 requests a minute per address. To run your own without sign-in, set TAVI_ORIGIN (the server's public HTTPS origin) and TAVI_MCP_PUBLIC=1; TAVI_MCP_RPM changes the limit. For OAuth instead: the remote MCP resource is POST /mcp. It returns 503 until configured with TAVI_ORIGIN (public HTTPS origin without trailing slash), TAVI_ISSUER (your OAuth issuer) and TAVI_ISSUER_PEM (file containing its public RSA verification key). Register the resource with your authorization server, using the exact origin plus /mcp as audience, tavi:run scope, authorization code with PKCE and RS256 access tokens of type at+jwt. Authorization, client registration and sign-in are handled by the issuer. Rotate the pinned public key with the issuer. No keys are included. Do not pass a c0mpute account token to Tavi. Run node remote-test.mjs to check token validation with ephemeral test keys.
 
 This preview needs production rate limiting, domain setup and an end-to-end issuer test before public operation. No hosted service or credentials are provisioned by downloading the archive.
+
+## License
+
+Tavi is [MIT licensed](LICENSE). Bundled third-party code keeps its own license, next to the code: src/vendor, templates/android/gradle (Apache 2.0) and site/fonts (SIL Open Font License).

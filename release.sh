@@ -10,7 +10,7 @@ git archive --prefix=tavi/ HEAD | tar -x -C "$stage"
 dest="$PWD/out/site"
 mkdir -p "$dest"
 git archive --format=tar.gz --prefix=tavi/ -o "$dest/tavi-cli.tar.gz" HEAD \
-  package.json README.md tavi src templates modules examples scripts bench test.mjs
+  package.json README.md LICENSE tavi src templates modules examples scripts bench test.mjs
 digest=$(sha256sum "$dest/tavi-cli.tar.gz" | cut -d' ' -f1)
 origin=${TAVI_RELEASE_ORIGIN:-https://tavi.pit.world}
 printf '%s\n' "$origin" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$' || exit 1

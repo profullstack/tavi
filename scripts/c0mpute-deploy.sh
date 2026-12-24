@@ -84,4 +84,10 @@ if [ -n "$edge" ] && curl -fsS -m 5 -o /dev/null -H "Host: $site_domain" "$edge/
     echo "Edge cache refreshed"
   fi
 fi
+# The public mirror people browse and open issues on. Fast-forward only: a refused push means
+# somebody committed there, and that needs a look, not a force. TAVI_GITHUB= (empty) skips it.
+github=${TAVI_GITHUB-https://github.com/profullstack/tavi.git}
+if [ -n "$github" ] && [ "$site_domain" = tavi.pit.world ]; then
+  git push -q "$github" "$(cat "$work/release/COMMIT"):refs/heads/main" || echo "GitHub mirror not updated: $github" >&2
+fi
 echo "Released $(cat "$work/release/COMMIT") to https://$site_domain"
