@@ -1,6 +1,6 @@
 # Tavi · One codebase: CLI, web, desktop and mobile
 
-[Documentation](https://tavi.pit.world/docs) · [Troubleshooting](https://tavi.pit.world/docs#troubleshooting) · [Starter kits](https://tavi.pit.world/docs#starters)
+[Documentation](https://tavi.pit.world/docs) · [Showcase](https://tavi.pit.world/showcase) · [Troubleshooting](https://tavi.pit.world/docs#troubleshooting) · [Starter kits](https://tavi.pit.world/docs#starters)
 
 This code is released from https://tavi.pit.world. The GitHub repository is a mirror that each release updates. Open issues there.
 

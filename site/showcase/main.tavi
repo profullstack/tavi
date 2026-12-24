@@ -1,0 +1,165 @@
+// The showcase page of tavi.pit.world. This program writes the whole page:
+//   tavi run main.tavi > index.html
+// To add an app, add an entry to apps and an image of 960 by 600 pixels next to this file.
+import { html, head, meta, title, link, style, body, header, nav, main, footer, section, article } from "ui"
+import { a, b, div, h1, h2, h3, img, li, p, pre, small, span, ul, code } from "ui"
+
+type App = {
+  id: string
+  name: string
+  what: string
+  tavi: string
+  tags: string[]
+  links: [label: string, href: string][]
+  alt: string
+}
+
+const apps: App[] = [
+  {
+    id: "happy-hour",
+    name: "Happy Hour",
+    what: "A searchable directory of happy hours, food specials and buffets across 13 U.S. metro areas and New Jersey.",
+    tavi: "Two kernel programs. One is a native classifier that reads crawled menus. The other is a WebAssembly matcher that filters offers by day, time, price and cuisine on every search.",
+    tags: ["Native", "WebAssembly", "Web"],
+    links: [["Open Happy Hour", "https://happy.hour.pit.world/"]],
+    alt: "Happy Hour search page with filters for city, cuisine, day and price",
+  },
+  {
+    id: "c0mpute-fleet",
+    name: "c0mpute Fleet",
+    what: "Every machine on a c0mpute account, from your phone. See what is online and what it earned, and pause or resume it.",
+    tavi: "The screens are one Tavi program with the midnight look, synced to every app target. JavaScript fills in live data.",
+    tags: ["Web", "iOS", "Android", "KDE", "GNOME", "Xfce", "CLI", "MCP", "API"],
+    links: [["Open Fleet", "https://fleet.pwa.pit.world/"], ["Downloads", "https://fleet.pwa.pit.world/get/"]],
+    alt: "c0mpute Fleet with sample machines, their earnings and pause buttons",
+  },
+  {
+    id: "msg2reminder",
+    name: "Msg2Reminder",
+    what: "Type \"Remind me in 3 days to call Joe\", see the exact time, then get it by email, text, call, push or calendar.",
+    tavi: "The form is a Tavi screen. The API server and the command-line app are standalone executables made with tavi build.",
+    tags: ["Web", "CLI", "MCP", "API"],
+    links: [["Open Msg2Reminder", "https://msg2reminder.pit.world/"], ["Get the CLI", "https://msg2reminder.pit.world/download/"]],
+    alt: "Msg2Reminder home page with the new reminder form",
+  },
+  {
+    id: "infraudit",
+    name: "InfraAudit",
+    what: "A prototype that checks a construction payment request line by line against contract rates and delivery tickets. All data is fictional.",
+    tavi: "The claim arithmetic is a Tavi program that works in whole cents. Its printed results drive the page.",
+    tags: ["Prototype", "Web"],
+    links: [["Open the demo", "https://gateway.c0mpute.com/s/012d00a937af7f5dc7a1/"]],
+    alt: "InfraAudit review queue showing submitted, calculated and incomplete amounts",
+  },
+  {
+    id: "avenasea",
+    name: "Avenasea",
+    what: "Hotel rate negotiation for corporate travel. Compare offers by expected cost and keep a record of the agreed terms.",
+    tavi: "The screen is a Tavi page and the cost comparison is a Tavi program. This is an early preview of the first screen.",
+    tags: ["Preview", "Web"],
+    links: [["See the preview", "https://gateway.c0mpute.com/s/3848bddb49b8120b8457/"]],
+    alt: "Avenasea comparison of three hotel offers by expected cost",
+  },
+]
+
+const demos: App[] = [
+  {
+    id: "draft",
+    name: "Draft",
+    what: "A writing counter that keeps your text on the device.",
+    tavi: "",
+    tags: ["11 lines", "Ten targets"],
+    links: [["Open", "/starter/"], ["Source", "/examples/ui.tavi"]],
+    alt: "Draft counting the words in a sample sentence",
+  },
+  {
+    id: "store-report",
+    name: "Store report",
+    what: "Line, bar and donut charts drawn natively on each platform.",
+    tavi: "",
+    tags: ["Charts", "Ten targets"],
+    links: [["Open", "/charts/"], ["Source", "/examples/charts.tavi"]],
+    alt: "Store report with a line chart of orders by week",
+  },
+  {
+    id: "workshop",
+    name: "Workshop signup",
+    what: "A form with validation and a local preview of the answers.",
+    tavi: "",
+    tags: ["Forms", "Ten targets"],
+    links: [["Open", "/forms/"], ["Source", "/examples/form.tavi"]],
+    alt: "Workshop signup form",
+  },
+]
+
+const picture = (app: App, eager = false) =>
+  a({ class: "shot", href: app.links[0][1], tabindex: "-1", "aria-hidden": "true" },
+    img({ src: `/showcase/${app.id}.webp`, alt: app.alt, width: 960, height: 600, loading: eager ? "eager" : "lazy" }))
+const tags = (app: App) => ul({ class: "tags", "aria-label": "Targets and status" }, app.tags.map(t => li(t)))
+const actions = (app: App) => div({ class: "actions" }, app.links.map(([label, href], i) =>
+  a({ class: i ? "" : "primary", href, "aria-label": `${label}: ${app.name}` }, label)))
+
+const card = (app: App, i: number) => article({ id: app.id, class: i ? "app" : "app first" },
+  picture(app, i < 2),
+  div({ class: "words" },
+    h2(app.name),
+    p(app.what),
+    p({ class: "how" }, b("Tavi here: "), app.tavi),
+    tags(app),
+    actions(app)))
+const demo = (app: App) => article({ id: app.id }, picture(app), h3(app.name), p(app.what), tags(app), actions(app))
+
+const about = "Apps built with Tavi: Happy Hour, c0mpute Fleet, Msg2Reminder and more, with what Tavi does in each one."
+
+html({ lang: "en" },
+  head(
+    meta({ charset: "utf-8" }),
+    meta({ name: "viewport", content: "width=device-width,initial-scale=1" }),
+    title("Showcase · Tavi"),
+    meta({ name: "description", content: about }),
+    meta({ property: "og:title", content: "Built with Tavi" }),
+    meta({ property: "og:description", content: about }),
+    meta({ property: "og:image", content: "https://tavi.pit.world/og.png" }),
+    link({ rel: "canonical", href: "https://tavi.pit.world/showcase" }),
+    link({ rel: "icon", href: "/app/icon192.png" }),
+    link({ rel: "stylesheet", href: "/design.css" }),
+    link({ rel: "stylesheet", href: "/tools.css" }),
+    style(`
+main > p{font-size:18px}
+.shot{display:block;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:#eef1e8}
+.shot img{display:block;width:100%;height:auto}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:38px 0 64px}
+.words{display:flex;flex-direction:column;gap:12px;flex:1}
+.first{grid-column:1/-1;display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center}
+.how{font-size:15px}.how b{color:#14261f}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.tags li{font:13px/1.6 ui-monospace,'DejaVu Sans Mono',monospace;background:#eef4e6;color:#3f5747;padding:2px 9px;border-radius:7px}
+article .primary{text-decoration:none}
+article .actions{margin-top:auto;padding-top:6px;font-size:14px}
+.demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0 18px}
+.demos article{padding:16px;gap:11px}.demos h3{margin:0;font-size:21px;letter-spacing:-.04em}
+.code{background:#15271f;color:#dcf879;border:0;overflow-x:auto;margin:14px 0}
+section{scroll-margin-top:20px}#yours{margin-top:60px;border-top:1px solid var(--rule);padding-top:36px}
+footer{width:min(1120px,91%);margin:auto;padding:24px 0 40px;display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid var(--rule);font-size:14px}
+@media(max-width:840px){.apps,.first,.demos{grid-template-columns:minmax(0,1fr)}.first{gap:15px}}
+`)),
+  body(
+    header(
+      a({ class: "brand", href: "/" }, img({ src: "/app/icon192.png", width: 35, height: 35, alt: "" }), "Tavi"),
+      nav(a({ "aria-current": "page", href: "/showcase" }, "Showcase"), a({ href: "/playground" }, "Playground"), a({ href: "/lib" }, "Modules"), a({ href: "/docs" }, "Docs"), a({ href: "/#start" }, "Get started"))),
+    main(
+      div({ class: "kicker" }, "Showcase"),
+      h1("Built with Tavi"),
+      p("Apps we run and are building, and the part Tavi plays in each one."),
+      section({ class: "apps", "aria-label": "Apps" }, apps.map(card)),
+      section({ id: "demos" },
+        h2("Try the examples"),
+        p("Small programs that come with Tavi. Open one, read its source, then make it yours."),
+        div({ class: "demos" }, demos.map(demo)),
+        p("There is a live machine monitor for your terminal too:"),
+        pre({ class: "code" }, "tavi -m hqtui stats")),
+      section({ id: "yours" },
+        h2("Add your app"),
+        p("Built something with Tavi? ", a({ href: "https://github.com/profullstack/tavi/issues/new?title=Showcase%3A%20" }, "Open an issue"), " with a link and one line about it."),
+        p(small("This page is a Tavi program. "), a({ href: "/showcase/main.tavi" }, "Read its source"), span(" or build it with "), code("tavi run main.tavi > index.html"), "."))),
+    footer(a({ href: "/docs" }, "Documentation"), a({ href: "https://github.com/profullstack/tavi" }, "Source (MIT)"), a({ href: "/#start" }, "Install Tavi"))))

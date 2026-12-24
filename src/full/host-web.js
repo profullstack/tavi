@@ -63,8 +63,20 @@ export function mount(main,config,mountCharts){
     const box=$('#status')??screen.appendChild(document.createElement('p'))
     box.textContent=e?.message??String(e)
   }
+  // A program that writes its own html() element: its head joins this page's once, its body is the content.
+  let headed=false
+  const unwrap=node=>{
+    if(!(node instanceof Element)||node.tag!=='html')return [node]
+    return node.children.flatMap(part=>{
+      if(!(part instanceof Element)||!['head','body'].includes(part.tag))return [part]
+      if(part.tag==='body')return part.children
+      if(!headed)for(const item of part.children)if(item instanceof Element&&item.tag==='title')document.title=item.children.map(show).join('');else document.head.append(...create(item))
+      headed=true
+      return []
+    })
+  }
   function draw(outputs){
-    if(config.page)return match(screen,outputs.map(o=>o.node??new Element('p',{},[(o.label?o.label+': ':'')+show(o.value)])).filter(n=>n))
+    if(config.page)return match(screen,outputs.flatMap(o=>o.node?unwrap(o.node):[new Element('p',{},[(o.label?o.label+': ':'')+show(o.value)])]))
     const cards=outputs.filter(o=>!o.chart).map(o=>o.node?new Element('article',{class:'bar'},[o.node]):o.bar
       ?new Element('article',{class:'bar'},[o.label,new Element('strong',{},[Number.isFinite(o.value)?o.value.toLocaleString(undefined,{maximumFractionDigits:2})+'%':show(o.value)]),new Element('progress',{max:'100',value:String(Math.max(0,Math.min(100,Number(o.value)||0))),'aria-label':o.label},[])])
       :new Element('article',{},[o.label||'Result',new Element('strong',{},[typeof o.value==='number'&&Number.isFinite(o.value)?o.value.toLocaleString(undefined,{maximumFractionDigits:6}):show(o.value)])]))

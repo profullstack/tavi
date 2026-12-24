@@ -225,7 +225,8 @@ export async function evaluate(main,input=''){
   await within({sink:o=>outputs.push(o),input,services:{...context().services},reads:0},main)
   return outputs
 }
-export const page=(shell,outputs)=>shell.replace('<!--tavi-content-->',()=>outputs.map(o=>o.node?html(o.node):o.chart?'':'<p>'+escape((o.label?o.label+': ':'')+show(o.value))+'</p>').join(''))
+// A program that writes its own html() element is the whole document, as it is in the kernel.
+export const page=(shell,outputs)=>outputs[0]?.node?.tag==='html'?'<!doctype html>'+outputs.map(o=>html(o.node)).join('')+'\n':shell.replace('<!--tavi-content-->',()=>outputs.map(o=>o.node?html(o.node):o.chart?'':'<p>'+escape((o.label?o.label+': ':'')+show(o.value))+'</p>').join(''))
 
 // type Month = number where self >= 1 && self <= 12
 export class RefinementError extends RangeError{

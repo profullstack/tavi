@@ -50,6 +50,9 @@ rm -rf "$dest/tavi.git/hooks" "$dest/tavi.git/description" "$dest/tavi.git/info/
  if [ -d "$dest/app" ]; then mv "$dest/app" "$stage/old-app"; fi
  mv "$dest/app-copy" "$dest/app"
  cp -r site/* src/stl.mjs src/wasm.mjs src/compiler.mjs src/modules.mjs src/footer.mjs src/promo.mjs bench/results.json bench/cli-results.json bench/http-results.json "$dest/"
+ # The showcase is a Tavi program that writes its page.
+ ./tavi run site/showcase/main.tavi > "$dest/showcase/index.html"
+ grep -q '<h1>Built with Tavi</h1>' "$dest/showcase/index.html"
  mkdir -p "$dest/modules"
  for package in modules/*; do cp "$package/index.tavi" "$dest/modules/$(basename "$package").tavi"; done
  # Site pages name the release as {{version}}. Stamp it from package.json so no page falls behind.
