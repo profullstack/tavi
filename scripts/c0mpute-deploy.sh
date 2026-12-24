@@ -20,6 +20,19 @@ mkdir -p "$work/server"
 sh scripts/agent-release.sh --output "$work/release"
 tar xzf "$work/release/tavi-server.tar.gz" -C "$work/server"
 cp -r "$work/server/out/site" "$work/site"
+# Visits to our own site are counted by CrawlProof (project tavi.pit.world). The tag is added
+# here, to the copy we publish, so the pages in the repository and a site somebody builds for
+# their own domain carry no tracker. The app demos (/app/, /charts/, /forms/, /starter/) are
+# left out: they say they run on the device. TAVI_CRAWLPROOF_SITE= (empty) publishes without it.
+crawlproof=${TAVI_CRAWLPROOF_SITE-bf8057dd-3b0d-4ee9-ad1d-40588e0b1993}
+if [ -n "$crawlproof" ]; then
+  printf '%s\n' "$crawlproof" | grep -Eq '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' || { echo 'TAVI_CRAWLPROOF_SITE is not a project id' >&2; exit 2; }
+  tag="<script data-site=\"$crawlproof\" src=\"https://crawlproof.com/stats.js\" async></script>"
+  for page in index.html docs/index.html lib/index.html playground/index.html; do
+    sed -i "s|</body>|$tag</body>|" "$work/site/$page"
+    test "$(grep -c "data-site=\"$crawlproof\"" "$work/site/$page")" = 1 || { echo "No CrawlProof tag in $page" >&2; exit 1; }
+  done
+fi
 # The site and the service share one host. The edge sends /api/ and /mcp to the app
 # (cli-tools dev2/edge/edge.json app_paths), so book.js posts to ./api/cookbook as written.
 if [ "$api" = yes ]; then
