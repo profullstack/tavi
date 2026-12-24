@@ -43,6 +43,15 @@ const apps: App[] = [
     alt: "Msg2Reminder home page with the new reminder form",
   },
   {
+    id: "proofline",
+    name: "Proofline",
+    what: "See what a company holds and takes in, checked against its wallets and PayPal instead of a screenshot.",
+    tavi: "The page is one Tavi program with the clarity look, synced to every app target. JavaScript fills in live data.",
+    tags: ["New", "Web", "CLI", "MCP", "API"],
+    links: [["Open Proofline", "https://trust.revenue.pit.world/"], ["API and CLI", "https://trust.revenue.pit.world/docs.md"]],
+    alt: "Proofline company list with ranking and field filters",
+  },
+  {
     id: "infraudit",
     name: "InfraAudit",
     what: "A prototype that checks a construction payment request line by line against contract rates and delivery tickets. All data is fictional.",
@@ -130,7 +139,7 @@ main > p{font-size:18px}
 .shot img{display:block;width:100%;height:auto}
 .apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:38px 0 64px}
 .words{display:flex;flex-direction:column;gap:12px;flex:1}
-.first{grid-column:1/-1;display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center}
+.first,.app:last-child:nth-child(even){grid-column:1/-1;display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center}
 .how{font-size:15px}.how b{color:#14261f}
 .tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .tags li{font:13px/1.6 ui-monospace,'DejaVu Sans Mono',monospace;background:#eef4e6;color:#3f5747;padding:2px 9px;border-radius:7px}
@@ -141,7 +150,7 @@ article .actions{margin-top:auto;padding-top:6px;font-size:14px}
 .code{background:#15271f;color:#dcf879;border:0;overflow-x:auto;margin:14px 0}
 section{scroll-margin-top:20px}#yours{margin-top:60px;border-top:1px solid var(--rule);padding-top:36px}
 footer{width:min(1120px,91%);margin:auto;padding:24px 0 40px;display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid var(--rule);font-size:14px}
-@media(max-width:840px){.apps,.first,.demos{grid-template-columns:minmax(0,1fr)}.first{gap:15px}}
+@media(max-width:840px){.apps,.first,.app:last-child:nth-child(even),.demos{grid-template-columns:minmax(0,1fr)}.first{gap:15px}}
 `)),
   body(
     header(
