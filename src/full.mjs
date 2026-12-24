@@ -152,10 +152,11 @@ function local(spec,from){
 const isLocal=spec=>/^(\.{1,2}(\/|$)|\/|file:)/.test(spec)
 
 // alone: a source text with no folder around it, from the MCP server. It may only import Tavi's own packages.
-export function checkText(source){
-  const m=analyze('/main.tavi',source,{},true)
-  settings(m,[m])
+export function loadText(source){
+  const m=analyze('/main.tavi',source,{},true),meta=settings(m,[m])
+  return {file:'/main.tavi',entry:m,graph:[m],meta,reasons:[],title:meta.ui.screen||'Main'}
 }
+export const checkText=source=>{loadText(source)}
 export function analyze(file,source=readFileSync(file,'utf8'),pins=project(dirname(file)).config.dependencies,alone=false){
   const tavi=/\.tavi$/.test(file),{code:refined,rules}=tavi?refinements(source):{code:source,rules:[]}
   let code,ast
@@ -223,6 +224,7 @@ export function analyze(file,source=readFileSync(file,'utf8'),pins=project(dirna
   while(stack.length){
     const n=stack.pop()
     if(n.type==='ImportExpression'&&n.source.type==='Literal'&&typeof n.source.value==='string')add(n.source)
+    else if(n.type==='ImportExpression'&&alone)throw problem(code,n.start,'Use import with a quoted package name here')
     for(const [child] of children(n))stack.push(child)
   }
   const needs=tavi?ambient.filter(n=>used.has(n)&&!declared.has(n)):[]

@@ -10,7 +10,7 @@ import {beyondKernel,checkText} from './full.mjs'
 let version='0.0.0'
 try{version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version}catch{}
 const tools=['check','run'].map(action=>({
-  name:'tavi_'+action,description:action==='check'?'Check a Tavi program, kernel or full language':'Run a kernel Tavi program on a UTF-8 string using WebAssembly',
+  name:'tavi_'+action,description:action==='check'?'Check a Tavi program, kernel or full language':'Run a Tavi program on a UTF-8 string. Kernel programs run as WebAssembly; full-language programs run in a sandbox with no network or files, a 5 s limit and 64 KiB of output',
   inputSchema:{type:'object',properties:{language:{type:'string',enum:['tavi','js','ts'],description:'JS and TS require static tavi: imports. Only the portable device subset runs here.'},source:{type:'string',maxLength:16384},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
 export function dispatch(method,params={}){
@@ -32,8 +32,11 @@ export function dispatch(method,params={}){
       // A full-language program can loop and allocate, so it is checked here and run by the tavi command.
       if(!beyondKernel(error))throw error
       try{checkText(program)}catch(other){throw other.syntax||(other.pos??Infinity)<(error.pos??0)?error:other}
-      if(params.name==='tavi_check')return {content:[{type:'text',text:'OK, full language. Names and imports were checked. Run tavi check FILE for types, and tavi run FILE to run it.'}]}
-      throw Error('This program uses the full language, which this tool checks but does not run. Save it to a file and use tavi run FILE.')
+      if(params.name==='tavi_check')return {content:[{type:'text',text:'OK, full language. Names and imports were checked. Run tavi check FILE for types.'}]}
+      // A full-language program can loop and allocate, so it runs in the sandbox and the answer is a promise.
+      return import('./full/sandbox.mjs').then(({runSandboxed})=>runSandboxed(program,input)).then(
+        r=>({...(r.ok?{}:{isError:true}),content:[{type:'text',text:r.text||(r.ok?'Done, nothing printed':'Exited with code '+r.exit)}]}),
+        e=>({isError:true,content:[{type:'text',text:e.message}]}))
     }
     const module=new WebAssembly.Module(wasm(ir))
     let text='OK'

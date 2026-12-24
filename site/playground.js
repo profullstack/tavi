@@ -62,12 +62,33 @@ async function run(){
     $('output').textContent=ir.outputs.filter(o=>!o.chart).map((o,i)=>(o.label?o.label+'  ':'')+(o.ref.type==='string'?$('input').value:Number(nums[i].toPrecision(15))+(o.widget?'%':''))).join('\n')
     $('status').textContent='Ran locally'
   }catch(e){
+    if(current===revision&&await hosted(e,current))return
     document.querySelector('.panel').classList.remove('previewing')
     document.querySelector('.panel iframe')?.remove()
     $('status').textContent='Check code'
     $('output').className='error'
-    $('output').textContent=e.message+(e.phase==='parse'?'\n\nThe Playground runs kernel programs. Loops, classes, let and your own modules are part of the full language: save the file and use tavi run.':'')
+    $('output').textContent=e.message
   }
+}
+// A program the kernel refuses may be the full language. tavi.pit.world runs it in a sandbox and says if it is a mistake.
+async function hosted(error,current){
+  if(!error.phase||location.protocol==='file:')return false
+  $('status').textContent='Running on tavi.pit.world'
+  let reply
+  try{
+    const response=await fetch('/mcp',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'tavi_run',arguments:{source:$('source').value,input:$('input').value}}})})
+    if(response.status===429){reply={isError:true,content:[{text:'Too many runs from here. Try again in a minute.'}]}}
+    else reply=(await response.json()).result
+  }catch{return false}
+  if(current!==revision||!reply)return true
+  document.querySelector('.panel').classList.remove('previewing')
+  document.querySelector('.panel iframe')?.remove()
+  const text=reply.content?.[0]?.text??''
+  $('output').className=reply.isError?'error':''
+  $('output').textContent=text
+  $('status').textContent=reply.isError?'Check code':'Ran in the sandbox'
+  return true
 }
 function reset(){
   const item=examples[choices.selectedIndex]

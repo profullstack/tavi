@@ -6,8 +6,8 @@
 // Public (TAVI_MCP_PUBLIC=1): no sign-in, so any MCP client can connect with only the URL.
 // That is safe to offer because the two tools do nothing but check or run a small program
 // in WebAssembly with no host imports: source is capped at 16384 characters, input at 65536,
-// and the kernel language has no loops, recursion or network. Full-language programs are parsed
-// and checked, never run. What stands in for sign-in is
+// and the kernel language has no loops, recursion or network. Full-language programs run in
+// src/full/sandbox.mjs: QuickJS in WASI, no network or files, with time, memory and output limits. What stands in for sign-in is
 // a request limit per address and for the whole server.
 import {createPublicKey,verify} from 'node:crypto'
 import {readFileSync} from 'node:fs'
@@ -64,7 +64,7 @@ async function answer(req,send,json){
   try{msg=JSON.parse(raw)}catch{return send(400)}
   if(msg?.jsonrpc!=='2.0'||typeof msg.method!=='string')return send(400)
   if(msg.id===undefined)return send(202)
-  const result=dispatch(msg.method,msg.params??{})
+  const result=await dispatch(msg.method,msg.params??{})
   return json(200,{jsonrpc:'2.0',id:msg.id,...(result?{result}:{error:{code:-32601,message:'Method not found'}})})
 }
 function publicHandler(pages,env){

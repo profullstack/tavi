@@ -72,7 +72,7 @@ These ideas come from [Blood](https://blood-lang.org), written again for TypeScr
 
 Where a full-language program runs: on Node with `tavi run`, on [QuickJS-ng](https://github.com/quickjs-ng/quickjs) inside the executable `tavi build` makes, and on the browser engine in web, desktop and phone apps. The first build compiles the engine, about 20 seconds, and keeps it. QuickJS interprets, so it starts in about 2 ms but runs long computations several times slower than Node. Use `tavi build --engine node` for those. Programs that import Node modules or npm packages, or use `fetch`, are built with Node inside automatically. That executable is over 100 MB.
 
-A watch app has no web view, so its program has to fit the kernel. The Playground and the MCP tools run kernel programs and check full-language ones.
+A watch app has no web view, so its program has to fit the kernel. The Playground and the hosted MCP tool run full-language programs in a sandbox: QuickJS compiled to WebAssembly, with no network and no files, at most 5 seconds and 64 KiB of output, and no code built from strings. Only Tavi's own packages can be imported there.
 
 ## Install the CLI
 

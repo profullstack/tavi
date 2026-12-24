@@ -116,7 +116,7 @@ print("Bytes", data.length)</pre>
 
 <section id="full-language">
 <h2>The full language</h2>
-<p>A <code>.tavi</code> file is TypeScript. Classes, generators, closures, async code, enums, generics, your own modules and npm packages all work, with no limit on the size of a program, its arrays or its output. Nothing has to be switched on: a program that does not fit the kernel compiles as the full language.</p>
+<p>A <code>.tavi</code> file is TypeScript. Classes, generators, closures, async code, enums, generics, your own modules and npm packages all work, with no limit on the size of a program, its arrays or its output. Nothing has to be switched on: a program that does not fit the kernel compiles as the full language. Try one in the <a href="/playground">Playground</a>, where it runs in a sandbox on tavi.pit.world.</p>
 <pre data-label="main.tavi">import { words } from "./words.tavi"
 
 const counts = new Map&lt;string, number&gt;()
@@ -701,7 +701,7 @@ tavi mcp main.tavi --call count_words --input "Hello Tavi"</pre>
 <p>The installer registers a local server for all your projects. It leaves an existing registration in place. If you already installed tavi, use this manual registration instead. With other MCP clients set the command to the absolute path of <code>tavi</code> and the argument to <code>mcp</code>. Local execution keeps your source on your machine.</p>
 <pre data-label="Claude Code · local">claude mcp add --transport stdio --scope user tavi -- "$HOME/.local/bin/tavi" mcp</pre>
 <pre data-label="Claude Code · hosted, nothing to install">claude mcp add --transport http tavi https://tavi.pit.world/mcp</pre>
-<p>Ask the client to call <code>tavi_check</code> or <code>tavi_run</code>. To build the site independently, clone the full source and read <a href="/AGENTS.md">AGENTS.md</a> for release commands.</p>
+<p>Ask the client to call <code>tavi_check</code> or <code>tavi_run</code>. <code>tavi_run</code> runs kernel programs as WebAssembly and full-language programs in a sandbox: QuickJS compiled to WebAssembly, with no network and no files, at most 5 seconds and 64 KiB of output. Only Tavi packages can be imported there, and code cannot be built from strings. The <a href="/playground">Playground</a> uses the same sandbox. To build the site independently, clone the full source and read <a href="/AGENTS.md">AGENTS.md</a> for release commands.</p>
 <p>The call returns <code>2</code>. Run <code>tavi mcp main.tavi</code> to wait for JSON-RPC messages. Copy the <code>mcpServers</code> entry from the generated <code>mcp.json</code> into your client. For the ZIP or a moved project, set the absolute path to <code>main.tavi</code>. The client needs <code>tavi</code> on its PATH.</p>
 <p>Run <code>tavi mcp</code> without a filename for the built-in <code>tavi_check</code> and <code>tavi_run</code> tools. The Tavi plugin in ChatGPT connects through a managed endpoint. Your local tools stay on your machine.</p>
 </section>
