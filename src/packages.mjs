@@ -30,19 +30,24 @@ export async function packages(command,args){
     return /^(https:|ssh:|c0mpute:|file:|git@|\/)/.test(spec)||spec.includes('#')?spec:packageName(name)+(at>0?spec.slice(at):'')
   })
   const [query='']=args
+  // Packages of the full language come with Tavi and have no version pin.
+  const {fullPackages}=await import('./full/packages.mjs')
   if(command==='search'){
-    const results=modules.filter(m=>[m.name,m.description,...m.exports].join(' ').toLowerCase().includes(query.toLowerCase()))
+    const results=[...modules,...fullPackages.map(m=>({...m,version:'full language'}))].filter(m=>[m.name,m.description,...m.exports].join(' ').toLowerCase().includes(query.toLowerCase()))
     for(const m of results)console.log(m.name+'@'+m.version+'  '+m.description)
     if(!results.length)console.log('No matching bundled packages.')
     return
   }
   if(command==='info'){
+    const own=fullPackages.find(m=>m.name===query)
+    if(own){console.log(own.name+'  '+own.description+' Part of the full language, no install needed.\n'+own.exports.join(', ')+'\n\n'+own.example);return}
     const m=modules.find(m=>m.name===query)
     if(!m)throw Error('Try tavi search for bundled packages')
     console.log(m.name+'@'+m.version+'  '+m.description+'\n'+m.exports.join(', ')+'\n'+
       (m.categories?'\n'+Object.entries(m.categories).map(([group,names])=>group+': '+names.join(', ')).join('\n')+'\n':'')+(m.audiences?'\nAudiences: '+m.audiences.join(', ')+'\n':'')+'\n'+m.example)
     return
   }
+  if(['install','add'].includes(command)&&args.some(a=>fullPackages.some(p=>p.name===a)))throw Error(args.find(a=>fullPackages.some(p=>p.name===a))+' is part of Tavi. Import it, there is nothing to install.')
   const {config,file}=project()
   const deps=config.dependencies
   if(command==='list'){
@@ -148,6 +153,29 @@ async function download(spec){
   const bytes=Buffer.concat(partsOut)
   const source=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes)
   return {name,url:url.href,sha256:digest(bytes),source,exports:inspectModule(source)}
+}
+// A package pinned by the project in the working folder or the one a program lives in.
+let pinned=null
+export function projectModule(name){
+  const {file,config}=pinned??project()
+  if(!Object.hasOwn(config.dependencies,name)||typeof config.dependencies[name]==='string')throw Error('Unknown package '+name+'. Run tavi search to list packages.')
+  return load(file,name,config.dependencies[name])
+}
+// Compile for the kernel, or load the program as full-language source when it needs more than the kernel has.
+export async function loadProgram(file,allowStats=false){
+  pinned=project(dirname(file))
+  try{return {ir:compileProject(file,allowStats)}}
+  catch(error){
+    const {beyondKernel,loadFull}=await import('./full.mjs')
+    if(!beyondKernel(error))throw error
+    try{return {full:loadFull(file),reason:error.message}}
+    catch(other){
+      // Both failed. When this is not TypeScript either, a kernel error about meaning is the better one.
+      // Otherwise the compiler that read further into the file understood it better.
+      if(other.syntax&&!/^\d+:\d+\s+(Expected|Start with|Use a double-quoted|Invalid)/.test(error.message))throw error
+      throw other.elsewhere||(other.pos??Infinity)>=(error.pos??0)?other:error
+    }
+  }
 }
 export function compileProject(file,allowStats=false){
   const p=project(dirname(file)),deps=p.config.dependencies

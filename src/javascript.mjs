@@ -93,6 +93,12 @@ function executable(file,out){
     console.log(join(out,name))
   }finally{rmSync(tmp,{force:true,recursive:true})}
 }
+// A program that is already one bundled module, from the full-language builder.
+export function packageNode(code,out){
+  const tmp=mkdtempSync(join(out,'.tavi-node-'))
+  try{writeFileSync(join(tmp,'program.mjs'),code);executable(join(tmp,'program.mjs'),out)}
+  finally{rmSync(tmp,{recursive:true,force:true})}
+}
 function browser(file,out){
   const dir=join(out,'web')
   if(existsSync(dir)&&lstatSync(dir).isSymbolicLink())throw Error('Refusing linked web output')

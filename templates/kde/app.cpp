@@ -18,6 +18,9 @@
 #include <cstring>
 #include <vector>
 #ifdef TAVI_WEBENGINE
+#include <QDir>
+#include <QTemporaryFile>
+#include <QUrl>
 #include <QWebEngineView>
 #endif
 extern "C" {
@@ -126,7 +129,11 @@ int main(int argc,char **argv){
     if(*tavi_html()){
 #ifdef TAVI_WEBENGINE
         auto *view=new QWebEngineView;
-        view->setHtml(utf8(tavi_html()));
+        // setHtml stops at 2 MB once the page is percent-encoded. A larger program is shown from a file.
+        QTemporaryFile file(QDir::tempPath()+QStringLiteral("/tavi-XXXXXX.html"));
+        const qsizetype size=qsizetype(std::strlen(tavi_html()));
+        if(size>600000&&file.open()&&file.write(tavi_html(),size)==size&&file.flush())view->load(QUrl::fromLocalFile(file.fileName()));
+        else view->setHtml(utf8(tavi_html()));
         win.setCentralWidget(view);
         win.resize(640,720);
         if(smoke){std::puts("Qt WebEngine view created");return 0;}

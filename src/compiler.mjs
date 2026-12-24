@@ -3,7 +3,7 @@ import {modules} from './modules.mjs'
 import {renderFooter,descriptor,safeUrl,template as footerTemplate} from './footer.mjs'
 import {promoBlockSync} from './promo.mjs'
 const voidTags=new Set('area base br col embed hr img input link meta source track wbr'.split(' '))
-function escapeUI(text){
+export function escapeUI(text){
   return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 }
 // Serialized into standalone pages. No host bridge, eval or automatic upload.
@@ -62,7 +62,7 @@ function withFooter(html,foot){
   const end=html.lastIndexOf('</html>')
   return end>=0?html.slice(0,end)+foot+html.slice(end):html+foot
 }
-function htmlPage(ui,nonce=''){
+export function htmlPage(ui,nonce=''){
   const title=escapeUI(ui.screen||'Tavi')
   const intro=(ui.screen?'<h1>'+title+'</h1>':'')+(ui.subtitle?'<p>'+escapeUI(ui.subtitle)+'</p>':'')
   const helper='<script'+(nonce?' nonce="'+nonce+'"':'')+'>('+previewForms.toString()+')()<'+'/script>'
@@ -81,7 +81,7 @@ function htmlPage(ui,nonce=''){
       (/^<head[ >]/.test(rest)?rest.replace(/^<head[^>]*>/,m=>m+style):'<head>'+style+'</head>'+rest)
   }
   // With the house sheet a page that brings its own main keeps it. Otherwise Tavi supplies the page column.
-  const open=!css?'<main class="tavi-page">':/^<main[ >]/.test(ui.body)?'':'<main class="container section stack">'
+  const open=!css?'<main class="tavi-page">':ui.ownMain||/^<main[ >]/.test(ui.body)?'':'<main class="container section stack">'
   return '<!doctype html><html lang="en"'+look+'><head><meta charset="utf-8">'+policy+
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
     (nonce?'':'<link rel="manifest" href="./app.webmanifest">')+style+helper+
@@ -129,7 +129,8 @@ function parse(source, pins, library=false, lookup) {
   const take = s => peek() === s && (++i > 0)
   function fail(msg, at=i) {
     const lines = source.slice(0,tokens[at].index).split('\n')
-    throw Error(lines.length+':'+(lines.at(-1).length+1)+'  '+msg)
+    // phase and pos let the full language decide whether this program is one it can compile instead.
+    throw Object.assign(Error(lines.length+':'+(lines.at(-1).length+1)+'  '+msg),{phase:fail.phase??'parse',pos:tokens[at]?.index??0})
   }
   function need(s) { if (!take(s)) fail('Expected '+s+', found '+peek()) }
   function name() {
@@ -532,6 +533,7 @@ export function inspectModule(source) {
 
 export function compile(source,pins={},lookup,allowStats=false) {
   const {functions,statements,fail,ui,features}=parse(source,pins,false,lookup)
+  fail.phase='compile'
   const code=[], outputs=[], globals=new Map(), active=new Set()
   let input=null,prompt=null,inputName=null,cli=false
   function add(op,args=[],v=0,type='number') {

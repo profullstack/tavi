@@ -2,15 +2,16 @@ import {deviceSource} from './js-entry.mjs'
 // Local stdio only. Evaluate through the import-free WebAssembly target.
 import {createInterface} from 'node:readline'
 import {readFileSync} from 'node:fs'
-import {compileProject} from './packages.mjs'
+import {loadProgram} from './packages.mjs'
 import {compile} from './compiler.mjs'
 import {wasm} from './wasm.mjs'
+import {beyondKernel,checkText} from './full.mjs'
 // The service image ships package.json too. A copy without it still answers.
 let version='0.0.0'
 try{version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version}catch{}
 const tools=['check','run'].map(action=>({
-  name:'tavi_'+action,description:action==='check'?'Check a Tavi program':'Run Tavi on a UTF-8 string using WebAssembly',
-  inputSchema:{type:'object',properties:{language:{type:'string',enum:['tavi','js','ts'],description:'JS and TS require static tavi: imports. Only the portable device subset runs here.'},source:{type:'string',maxLength:4096},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
+  name:'tavi_'+action,description:action==='check'?'Check a Tavi program, kernel or full language':'Run a kernel Tavi program on a UTF-8 string using WebAssembly',
+  inputSchema:{type:'object',properties:{language:{type:'string',enum:['tavi','js','ts'],description:'JS and TS require static tavi: imports. Only the portable device subset runs here.'},source:{type:'string',maxLength:16384},input:{type:'string',maxLength:65536}},required:['source'],additionalProperties:false}
 }))
 export function dispatch(method,params={}){
   if(method==='initialize') return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'tavi',version}}
@@ -20,12 +21,20 @@ export function dispatch(method,params={}){
   try{
     const {source,input=''}=params.arguments??{}
     if(!tools.some(t=>t.name===params.name))throw Error('Unknown Tavi tool')
-    if(typeof source!=='string'||source.length>4096||typeof input!=='string'||input.length>65536)throw Error('Expected source up to 4096 characters and input up to 65536')
+    if(typeof source!=='string'||source.length>16384||typeof input!=='string'||input.length>65536)throw Error('Expected source up to 16384 characters and input up to 65536')
     const language=params.arguments.language??'tavi'
     if(!['tavi','js','ts'].includes(language))throw Error('Expected tavi, js or ts')
     const program=language==='tavi'?source:deviceSource('main.'+language,source)
     if(program===null)throw Error('MCP accepts device programs with static tavi: imports. Use the CLI for general scripts.')
-    const ir=compile(program)
+    let ir
+    try{ir=compile(program)}
+    catch(error){
+      // A full-language program can loop and allocate, so it is checked here and run by the tavi command.
+      if(!beyondKernel(error))throw error
+      try{checkText(program)}catch(other){throw other.syntax||(other.pos??Infinity)<(error.pos??0)?error:other}
+      if(params.name==='tavi_check')return {content:[{type:'text',text:'OK, full language. Names and imports were checked. Run tavi check FILE for types, and tavi run FILE to run it.'}]}
+      throw Error('This program uses the full language, which this tool checks but does not run. Save it to a file and use tavi run FILE.')
+    }
     const module=new WebAssembly.Module(wasm(ir))
     let text='OK'
     if(params.name==='tavi_run'){
@@ -46,8 +55,9 @@ function evaluate(module,ir,input){
   return ir.outputs.map(({ref},i)=>ref.type==='string'?input:values[i])
 }
 
-function program(file){
-  const ir=compileProject(file)
+async function program(file){
+  const {ir,full}=await loadProgram(file)
+  if(full)return fullProgram(full)
   const module=new WebAssembly.Module(wasm(ir))
   const exposed=new Map()
   ir.outputs.forEach((o,index)=>{
@@ -72,16 +82,40 @@ function program(file){
   }
 }
 
+// The same server for a full-language program. It runs in this process: serve only programs you trust.
+async function fullProgram(full){
+  const {tools:declared,input}=full.meta
+  if(!declared.length)throw Error('Add a tool declaration from the mcp module')
+  const {prepare}=await import('./full.mjs'),{evaluate:run,show}=await prepare(full,[])
+  const {pathToFileURL}=await import('node:url')
+  const inputSchema=input?{type:'object',properties:{input:{type:'string',maxLength:65536}},required:['input'],additionalProperties:false}:{type:'object',properties:{},additionalProperties:false}
+  const catalog=declared.map(t=>({...t,inputSchema}))
+  return async(method,params={})=>{
+    if(method==='tools/list')return {tools:catalog}
+    if(method!=='tools/call')return dispatch(method,params)
+    try{
+      const a=params.arguments??{}
+      if(!declared.some(t=>t.name===params.name))throw Error('Unknown tool')
+      if(typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>k!=='input'||!input))throw Error('Unexpected arguments')
+      if(input&&(typeof a.input!=='string'||a.input.length>65536))throw Error('Expected input text up to 65536 characters')
+      const {default:main}=await import('tavi-entry:'+pathToFileURL(full.file).href)
+      const found=(await run(main,a.input??'')).find(o=>o.tool&&o.label===params.name)
+      if(!found)throw Error(params.name+' was not called for this input')
+      return {content:[{type:'text',text:show(found.value)}]}
+    }catch(e){return {isError:true,content:[{type:'text',text:e.message}]}}
+  }
+}
+
 export async function serve(file,args=[]){
   if(file==='--help'){console.log('tavi mcp [FILE.tavi [--list | --call NAME [--input TEXT]]]');return}
-  const handle=file?program(file):dispatch
+  const handle=file?await program(file):dispatch
   if(args.length){
     if(args[0]==='--list'&&args.length===1){
-      console.log(JSON.stringify(handle('tools/list').tools,null,2))
+      console.log(JSON.stringify((await handle('tools/list')).tools,null,2))
       return
     }
     if(args[0]==='--call'&&(args.length===2||(args.length===4&&args[2]==='--input'))){
-      const result=handle('tools/call',{name:args[1],arguments:args.length===4?{input:args[3]}:{}})
+      const result=await handle('tools/call',{name:args[1],arguments:args.length===4?{input:args[3]}:{}})
       if(result.isError)throw Error(result.content[0].text)
       console.log(result.content[0].text)
       return
@@ -100,7 +134,7 @@ export async function serve(file,args=[]){
     if(request.params!==undefined&&(!request.params||typeof request.params!=='object'||Array.isArray(request.params))){
       error(request.id,-32602,'Invalid params');continue
     }
-    const result=handle(request.method,request.params??{})
+    const result=await handle(request.method,request.params??{})
     if(result)send(request.id,{result})
     else error(request.id,-32601,'Unknown method')
   }

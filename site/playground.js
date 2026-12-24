@@ -66,7 +66,7 @@ async function run(){
     document.querySelector('.panel iframe')?.remove()
     $('status').textContent='Check code'
     $('output').className='error'
-    $('output').textContent=e.message
+    $('output').textContent=e.message+(e.phase==='parse'?'\n\nThe Playground runs kernel programs. Loops, classes, let and your own modules are part of the full language: save the file and use tavi run.':'')
   }
 }
 function reset(){

@@ -8,6 +8,8 @@ async function start(){
     if('serviceWorker' in navigator)await navigator.serviceWorker.register('./sw.js')
     return
   }
+  // A full-language program is a JavaScript module that fills this page itself.
+  if(config.full)return import('./app.mjs')
   const {instance:{exports:app}}=await WebAssembly.instantiate(await (await fetch('./app.wasm')).arrayBuffer())
   const ui=config.ui||{}
   document.title=$('#title').textContent=config.title

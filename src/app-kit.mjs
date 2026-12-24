@@ -1,9 +1,9 @@
-import {readFileSync,writeFileSync,mkdirSync,cpSync,lstatSync,existsSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,cpSync,lstatSync,existsSync,rmSync} from 'node:fs'
 import {basename,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {native} from './native.mjs'
-import {compileProject} from './packages.mjs'
-import {web,androidFields,extension,api,mcp} from './platforms.mjs'
+import {loadProgram} from './packages.mjs'
+import {web,androidFields,extension,api,mcp,syncFull} from './platforms.mjs'
 import {modules} from './modules.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
@@ -48,7 +48,7 @@ function guide(list){
     ...list.map(t=>instructions[t]),'## Editing the project',
     'Commit the generated files so each target can build independently. Sync replaces kernel.c, kernel.h, config.h, Fields.java, app.json, app.wasm, openapi.json, mcp.json, app.webmanifest and sw.js where applicable. Edit the other platform files freely. Keep the targets list in tavi.json aligned with the project directories. Native builds need the corresponding SDKs. This kit contains source projects and an installable web app, with no signing credentials.'].join('\n\n')+'\n'
 }
-export function createKit(type,dir){
+export async function createKit(type,dir){
   const lang=['js','ts'].includes(type)?type:null
   const list=lang||type==='charts'||type==='form'||type==='app'||type==='ui'?targets:[type]
   if(!list.every(t=>known.includes(t)))throw Error('Unknown starter')
@@ -73,7 +73,7 @@ export function createKit(type,dir){
       const dest=join(dir,'apps/cli')
       mkdirSync(dest,{recursive:true})
       writeFileSync(join(dest,'main.c'),'#include "config.h"\n'+read('src/main.c'))
-      writeFileSync(join(dest,'build.sh'),'#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\ncc -std=c11 -O3 -ffp-contract=off main.c kernel.c -lm -o draft\n',{mode:0o755})
+      writeFileSync(join(dest,'build.sh'),'#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\n# A full-language program compiles its engine here too, which takes about 20 seconds.\ncc -std=gnu11 -O3 -ffp-contract=off main.c kernel.c -lm -lpthread -o draft\n',{mode:0o755})
     }else copy(t==='ios'?'apple':t==='pwa'||t==='extension'?'web':sessions[t]?.template??t,t==='watch'?'watch/apple':t)
     if(sessions[t]){
       // One Linux session: its shell, plus a build script, launcher, installer and icon of its own.
@@ -102,16 +102,16 @@ export function createKit(type,dir){
       edit('app/build.gradle',gradle=>gradle.replace("applicationId 'world.pit.tavi'","applicationId 'world.pit.tavi.watch'").replace('minSdk 26','minSdk 30'))
     }
   }
-  sync(dir)
+  await sync(dir)
   console.log('Created '+dir+'\nEdit '+entry+' and run tavi sync. See README.md for build commands.')
 }
-export function sync(dir){
+export async function sync(dir){
   dir=resolve(dir)
   const {targets:list,entry='packages/shared/main.tavi'}=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
   if(!Array.isArray(list)||!list.length||!list.every(t=>known.includes(t)))throw Error('Expected a Tavi app kit with valid targets in tavi.json')
   if(!/^packages\/shared\/main\.(tavi|js|ts)$/.test(entry))throw Error('Invalid shared entry in tavi.json')
   const source=join(dir,entry)
-  const ir=compileProject(source)
+  const {ir,full}=await loadProgram(source)
   // Check only paths we write. Projects may contain symlinks to external build tools.
   function check(path){
     let dest=dir
@@ -129,20 +129,31 @@ export function sync(dir){
   if(list.includes('pwa'))for(const name of ['app.wasm','app.json','app.webmanifest','sw.js'])check('apps/pwa/'+name)
   if(list.includes('api'))for(const name of ['app.wasm','app.json','openapi.json'])check('apps/api/'+name)
   if(list.includes('mcp'))for(const name of ['app.wasm','app.json','mcp.json'])check('apps/mcp/'+name)
-  if(ir.ui.charts){
+  if(ir?.ui.charts){
     if(list.includes('pwa'))for(const name of ['charts.js','chart-view.mjs'])check('apps/pwa/'+name)
     for(const [target,path,token] of [['pwa','pwa/view.js','mountCharts'],['desktop','desktop/app.c','tavi_charts'],...Object.keys(sessions).filter(t=>list.includes(t)).map(t=>[t,shellFile(dir,t),'tavi_charts']),['desktop','desktop/macos/App.swift','NativePlot'],['ios','ios/App.swift','NativePlot'],['android','android/app/src/main/bridge.c','layoutChart'],['cli','cli/main.c','TAVI_CHARTS']]){
       if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
         throw Error('Older shell in apps/'+path+'. Run tavi new charts in a fresh folder and copy your shared program there.')
     }
   }
-  if(ir.ui.page){
+  if(ir?.ui.page){
     for(const [target,path,token] of [['pwa','pwa/view.js','ui?.page'],['desktop','desktop/app.c','tavi_html'],...Object.keys(sessions).filter(t=>list.includes(t)).map(t=>[t,shellFile(dir,t),'tavi_html']),['desktop','desktop/macos/App.swift','HTMLScreen'],['ios','ios/App.swift','HTMLScreen'],['android','android/app/src/main/java/world/pit/tavi/MainActivity.java','Fields.page'],['cli','cli/main.c','TAVI_HTML']]){
       if(list.includes(target)&&!readFileSync(join(dir,'apps',path),'utf8').includes(token))
         throw Error('Older shell in apps/'+path+'. Run tavi new form in a fresh folder and copy your shared program there.')
     }
   }
   if(list.includes('extension'))for(const name of ['app.wasm','app.json','manifest.json'])check('apps/extension/'+name)
+  if(full){
+    if(list.includes('cli'))for(const name of ['quickjs-amalgam.c','quickjs.h','quickjs-libc.h','QUICKJS-LICENSE','engine.c'])check('apps/cli/'+name)
+    for(const t of ['pwa','extension'])if(list.includes(t))check('apps/'+t+'/app.mjs')
+    for(const t of ['api','mcp'])if(list.includes(t))check('apps/'+t+'/program.mjs')
+    const kit=JSON.parse(readFileSync(join(dir,'tavi.json'),'utf8'))
+    syncFull(dir,list,full,await import('./full/build.mjs'),{version:kit.version??'0.1.0',name:kit.name??basename(dir)})
+    console.log('Synced '+list.join(', '))
+    return
+  }
+  // Parts of a full-language program that this one no longer needs.
+  for(const name of ['cli/quickjs-amalgam.c','cli/quickjs.h','cli/quickjs-libc.h','cli/QUICKJS-LICENSE','cli/engine.c','api/program.mjs','mcp/program.mjs'])if(list.includes(name.split('/')[0]))rmSync(join(dir,'apps',name),{force:true})
   const code=native(ir)
   for(const folder of engines){
     const dest=join(dir,'apps',folder)

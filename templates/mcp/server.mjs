@@ -10,7 +10,9 @@ import {fileURLToPath} from 'node:url'
 
 const here=name=>fileURLToPath(new URL(name,import.meta.url))
 const config=JSON.parse(readFileSync(here('./app.json'),'utf8'))
-const program=new WebAssembly.Module(readFileSync(here('./app.wasm')))
+// A program that fits the kernel is WebAssembly. A full-language one is program.mjs.
+const full=config.full?await import('./program.mjs'):null
+const program=full?null:new WebAssembly.Module(readFileSync(here('./app.wasm')))
 const LIMIT=65536
 
 // A new instance per call: no state is shared between calls.
@@ -29,10 +31,22 @@ const inputSchema=config.input
 const printed=config.outputs.filter(o=>!o.chart)
 const declared=config.outputs.map((o,index)=>({...o,index})).filter(o=>o.tool&&o.label!=='run')
 const tools=[
-  {name:'run',inputSchema,description:[config.title+'.',config.subtitle,config.html?'Returns the HTML screen.':'Returns '+(printed.map(o=>o.label).join(', ')||'the results')+'.'].filter(Boolean).join(' ')},
+  {name:'run',inputSchema,description:[config.title+'.',config.subtitle,config.html?'Returns the HTML screen.':'Returns '+(!config.full&&printed.map(o=>o.label).join(', ')||'the results')+'.'].filter(Boolean).join(' ')},
   ...declared.map(o=>({name:o.label,description:o.description||o.label,inputSchema}))
 ]
 
+async function handleFull(name,input){
+  const {outputs,charts,html}=await full.evaluate(input)
+  if(name!=='run'){
+    const found=outputs.find(o=>o.tool&&o.label===name)
+    if(!found)throw Error(name+' was not called for this input')
+    return {content:[{type:'text',text:String(found.value)}]}
+  }
+  if(html)return {content:[{type:'text',text:html}]}
+  const plain=outputs.map(({label,value})=>({label,value})),result={outputs:plain,...(charts.length?{charts}:{})}
+  return {content:[{type:'text',text:[...plain.map(o=>o.label+': '+o.value),...charts.map(c=>JSON.stringify(c))].join('\n')}],structuredContent:result}
+}
+// The answer to one request, or a promise of it for a full-language program.
 export function handle(method,params={}){
   if(method==='initialize')return {protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:config.name,version:config.version}}
   if(method==='ping')return {}
@@ -43,6 +57,8 @@ export function handle(method,params={}){
     if(typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>k!=='input'||!config.input))throw Error('Unexpected arguments')
     if(config.input&&(typeof a.input!=='string'||Buffer.byteLength(a.input)>LIMIT))throw Error('Expected input text up to '+LIMIT+' bytes')
     const input=a.input??''
+    if(full&&(params.name==='run'||declared.some(o=>o.label===params.name)))
+      return handleFull(params.name,input).catch(e=>({isError:true,content:[{type:'text',text:e.message}]}))
     if(params.name==='run'){
       if(config.html)return {content:[{type:'text',text:config.html}]}
       const values=evaluate(input)
@@ -69,7 +85,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     // A notification has no id and gets no answer.
     if(request.id===undefined)continue
     if(request.params!==undefined&&(!request.params||typeof request.params!=='object'||Array.isArray(request.params))){error(request.id,-32602,'Invalid params');continue}
-    const result=handle(request.method,request.params??{})
+    const result=await handle(request.method,request.params??{})
     if(result)send(request.id,{result})
     else error(request.id,-32601,'Unknown method')
   }

@@ -1,3 +1,7 @@
+// A full-language program brings its own engine and entry point.
+#if TAVI_ENGINE
+#include "engine.c"
+#else
 #include "kernel.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -154,3 +158,4 @@ output:
     return 0;
 #endif
 }
+#endif

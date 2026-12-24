@@ -5,8 +5,9 @@
 //
 // Public (TAVI_MCP_PUBLIC=1): no sign-in, so any MCP client can connect with only the URL.
 // That is safe to offer because the two tools do nothing but check or run a small program
-// in WebAssembly with no host imports: source is capped at 4096 characters, input at 65536,
-// and the device language has no loops, recursion or network. What stands in for sign-in is
+// in WebAssembly with no host imports: source is capped at 16384 characters, input at 65536,
+// and the kernel language has no loops, recursion or network. Full-language programs are parsed
+// and checked, never run. What stands in for sign-in is
 // a request limit per address and for the whole server.
 import {createPublicKey,verify} from 'node:crypto'
 import {readFileSync} from 'node:fs'

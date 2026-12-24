@@ -13,7 +13,9 @@ import {fileURLToPath} from 'node:url'
 const here=name=>fileURLToPath(new URL(name,import.meta.url))
 const config=JSON.parse(readFileSync(here('./app.json'),'utf8'))
 const openapi=readFileSync(here('./openapi.json'))
-const program=new WebAssembly.Module(readFileSync(here('./app.wasm')))
+// A program that fits the kernel is WebAssembly. A full-language one is program.mjs.
+const full=config.full?await import('./program.mjs'):null
+const program=full?null:new WebAssembly.Module(readFileSync(here('./app.wasm')))
 const LIMIT=65536
 // Set TAVI_API_CORS to an origin (or *) to let a page on another origin call this.
 const cors=process.env.TAVI_API_CORS
@@ -64,7 +66,10 @@ async function sendWeb(req,res,reply){
 }
 
 // A new instance per request: no state is shared between callers.
+// The result of a full-language program is a promise.
 export function run(input=''){
+  if(full)return full.evaluate(input).then(({outputs,charts,html})=>
+    ({title:config.title,outputs:outputs.map(({label,value})=>({label,value})),...(charts.length?{charts}:{}),...(html?{html}:{})}))
   if(config.html)return {title:config.title,html:config.html,outputs:[]}
   const app=new WebAssembly.Instance(program).exports
   const data=Buffer.from(input)
@@ -139,7 +144,7 @@ export const server=createServer(async(req,res)=>{
       }
       if(typeof input!=='string')throw Error('Expected input to be a string.')
       if(Buffer.byteLength(input)>LIMIT)return fail(res,413,'The input is larger than '+LIMIT+' bytes.')
-      const result=run(input)
+      const result=await run(input)
       for(const feature of features)await feature.ran?.({input,body:fields,result,user:req.user??null,accounts:shared.accounts,request:req.request??null})
       send(res,200,result)
     }catch(e){fail(res,e instanceof SyntaxError?400:Number.isInteger(e.status)?e.status:400,e instanceof SyntaxError?'The body is not valid JSON.':e.message)}

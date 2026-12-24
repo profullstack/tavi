@@ -19,7 +19,7 @@ const usage='Usage: tavi publish chrome|firefox [DIRECTORY] [--dry-run] [--uploa
   '  firefox  addons.mozilla.org. Needs '+stores.firefox.env.join(', ')+'. --unlisted signs for self-distribution.\n'+
   'Google Play and the App Store are not supported yet. Those uploads need your signing keys and, for Apple, a Mac.'
 
-export function publish(store,args,env=process.env){
+export async function publish(store,args,env=process.env){
   if(!store||['help','--help','-h'].includes(store))return console.log(usage)
   const spec=stores[store]
   if(!spec)throw Error(usage)
@@ -36,7 +36,7 @@ export function publish(store,args,env=process.env){
   if(!Array.isArray(targets)||!targets.includes(spec.target))
     throw Error(spec.name+' needs a project with the '+spec.target+' target. Create one with tavi new '+spec.target+' NAME.')
   // Publish what the source says now, not what was generated last.
-  sync(opts.root)
+  await sync(opts.root)
   const command=spec.command(join(opts.root,spec.folder),opts)
   if(opts.dry){
     console.log(command.join(' '))

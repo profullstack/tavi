@@ -14,6 +14,10 @@ For a single-command setup, use curl -fsSL https://tavi.pit.world/claude.sh | sh
 
 Run trusted scripts with ./tavi run FILE. Use ./tavi check FILE.ts for strict defaults. Create a device project with ./tavi new ts field-notes or ./tavi new js field-notes. The shared source is packages/shared/main.ts or main.js. Edit that file and run tavi sync from the project. Static tavi: imports opt into the portable grammar. In local MCP calls, set language to ts or js for portable entries only. Keep general scripts outside the agent's WebAssembly tool. Use tavi bench js to compare process times.
 
+## The full language
+
+A .tavi file that does not fit the kernel in src/compiler.mjs compiles as TypeScript through src/full.mjs. The runtime and packages are in src/full, the engine for native executables is src/vendor/quickjs (unmodified). Use tavi check FILE for types, tavi test for test() blocks, and tavi check FILE --effects for the services each function reaches. Change the kernel and the full language together when a package function changes: scripts/full-test.mjs checks that both export the same names. The full-language build tests need the cached tools from tavi setup js.
+
 ## Move a release between machines
 
 Work from a complete clone. Commit changes, review the history for secrets, and run the following command. The output directory must be new.

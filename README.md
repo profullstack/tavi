@@ -1,4 +1,4 @@
-# Tavi · One small file: CLI, web, desktop and mobile
+# Tavi · One codebase: CLI, web, desktop and mobile
 
 [Documentation](https://tavi.pit.world/docs) · [Troubleshooting](https://tavi.pit.world/docs#troubleshooting) · [Starter kits](https://tavi.pit.world/docs#starters)
 
@@ -17,7 +17,9 @@ tavi run packages/shared/main.ts -- Hello Tavi
 
 General scripts use Node. Their executable embeds Node and a bundled entry. Device entries import from tavi: packages and compile the Tavi subset to C and WebAssembly. Use tavi setup js to prefetch pinned build and type-check tools. Set TAVI_OFFLINE=1 to prevent tool downloads. Use tavi bench js for measured process times. Set TAVI_TEST_JS_BUILD=1 when running node test.mjs to exercise standalone JS packaging too.
 
-Write small, typed programs with familiar JavaScript syntax. Compile to a native executable or an import-free WebAssembly module. This is an experimental language for single-input numeric and text utilities.
+A .tavi file is TypeScript with a standard library and a few additions. Write one file or hundreds of modules, with classes, generators, async code, npm packages and any amount of state. `tavi build` makes a native executable of about 1.5 MB that needs no Node, and `tavi sync` puts the same program on ten targets.
+
+Programs that only compute numbers from text also fit the *kernel*, a small part of the language that compiles to plain C and an import-free WebAssembly module. Tavi picks it by itself when a program fits. The benchmarks below measure the kernel.
 
 ```js
 function lineBreaks(text: string): number {
@@ -29,6 +31,49 @@ print("Words", text.words())
 print("Line breaks", lineBreaks(text))
 ```
 
+## The full language in Tavi 0.4.0
+
+[Reference](https://tavi.pit.world/docs#full-language)
+
+```ts
+import { tokens } from "./tokens.tavi"
+import { test, assert } from "test"
+
+type Percent = number where self >= 0 && self <= 100
+
+class Tally {
+  #counts = new Map<string, number>()
+  add(word: string) { this.#counts.set(word, (this.#counts.get(word) ?? 0) + 1) }
+  top(n: number) { return [...this.#counts].sort((a, b) => b[1] - a[1]).slice(0, n) }
+}
+
+const tally = new Tally()
+for (const word of tokens(await readText())) tally.add(word)
+for (const [word, count] of tally.top(3)) print(word, count)
+```
+
+~~~sh
+tavi run main.tavi < notes.txt
+tavi check main.tavi
+tavi test
+tavi build main.tavi
+~~~
+
+| Addition | What it does |
+| --- | --- |
+| `type Month = number where self >= 1 && self <= 12` | A refinement type. `tavi check` refuses `quarter(13)`, and `Month.check(value)` tests a value when the program runs. |
+| `test("name", t => { ... })` from "test" | Tests, and property tests on random inputs. A failure is reduced to a small input and can be repeated with `--seed`. |
+| `provide({files: memoryFiles()}, () => { ... })` from "effects" | Files, clock, random, env and net are services. A test replaces them, or makes the second write fail. `tavi check --effects` lists what each function reaches, and a `/** @needs files */` comment is enforced. |
+| `all`, `race`, `raceOk`, `scope` from "tasks" | Structured concurrency. The tasks that lost are cancelled and waited for. |
+| `prove(model)` from "verify" | A model checker that visits every state and prints the shortest path to a broken rule. |
+| `state("count", 0)` and `button({onclick: ...}, "Add")` from "ui" | Interactive pages. Elements are values, so loops and functions build them. |
+
+These ideas come from [Blood](https://blood-lang.org), written again for TypeScript. No Blood code is included.
+
+Where a full-language program runs: on Node with `tavi run`, on [QuickJS-ng](https://github.com/quickjs-ng/quickjs) inside the executable `tavi build` makes, and on the browser engine in web, desktop and phone apps. The first build compiles the engine, about 20 seconds, and keeps it. QuickJS interprets, so it starts in about 2 ms but runs long computations several times slower than Node. Use `tavi build --engine node` for those. Programs that import Node modules or npm packages, or use `fetch`, are built with Node inside automatically. That executable is over 100 MB.
+
+A watch app has no web view, so its program has to fit the kernel. The Playground and the MCP tools run kernel programs and check full-language ones.
+
 ## Install the CLI
 
 On Linux or macOS with Node.js 22.18+, curl and tar, run this from any directory.
@@ -39,7 +84,7 @@ curl -fsSL https://tavi.pit.world/install.sh | sh
 
 The installer verifies the archive, runs the WebAssembly demo and installs the CLI at `~/.local/bin/tavi`. Expect `Answer: 42`. If your shell does not find tavi, run `export PATH="$HOME/.local/bin:$PATH"`. Run the installer again to update. It leaves your shell configuration alone.
 
-Run `tavi test` for the bundled tests or `tavi bench` for all six benchmarks. Use tavi bench cli or tavi bench scans to select one suite. Tests and native builds require a C11 compiler. The scan benchmark also needs Linux, GCC and Python 3. Optional language toolchains add comparisons. These commands use temporary directories. To keep raw results, run the benchmark scripts from a source checkout.
+Run `tavi test` in a project for its own tests, or `tavi test --bundled` for the tests that come with Tavi. Run `tavi bench` for all six benchmarks. Use tavi bench cli or tavi bench scans to select one suite. Tests and native builds require a C11 compiler. The scan benchmark also needs Linux, GCC and Python 3. Optional language toolchains add comparisons. These commands use temporary directories. To keep raw results, run the benchmark scripts from a source checkout.
 
 ## Upgrade
 
@@ -91,7 +136,7 @@ print("Second lowest", sortBy(uniq(prices))[1])
 print("Large sales", prices.filter(x => x >= 10).sum())
 ```
 
-Use numeric arrays of up to 128 slots. Helpers are immutable. Record keys and array bounds are static. Use reductions for dynamic selections. The catalog lists the supported Lodash-style operations.
+In a kernel program, arrays hold up to 128 numbers and record keys and array bounds are static. Beyond that the program compiles as the full language, where the same helpers work on arrays of any size and type. Helpers are immutable. The catalog lists the supported Lodash-style operations.
 
 ### Native charts in Tavi 0.2.8
 
@@ -211,7 +256,7 @@ Each is one statement in the program and runs in the API target with no npm inst
 
 [Try Draft next to its source](https://tavi.pit.world/lib#ui) or [look up each UI control](https://tavi.pit.world/docs#ui-controls). Type Hello Tavi to see 2 words and 5% progress. In the app starter, run `tavi run packages/shared/main.tavi -- --sample` to use the sample button from a terminal.
 
-Use tavi install ui to pin the library in an existing project. The first release supports one text field, two preset actions, metrics and percentage bars. The native shells use SwiftUI on iOS and macOS, Android views, and on Linux Qt 6 for KDE, libadwaita for GNOME and GTK 3 for Xfce. The browser runs WebAssembly. The CLI reads arguments or stdin and supports --sample. No shared navigation or custom event handlers yet.
+Use tavi install ui to pin the library in an existing project. The first release supports one text field, two preset actions, metrics and percentage bars. The native shells use SwiftUI on iOS and macOS, Android views, and on Linux Qt 6 for KDE, libadwaita for GNOME and GTK 3 for Xfce. The browser runs WebAssembly. The CLI reads arguments or stdin and supports --sample. For event handlers and changing state, build an HTML page with `state` in the full language.
 
 ~~~js
 import { screen, textInput, metric, progressBar, sampleButton, clearButton } from "ui"
@@ -538,11 +583,15 @@ The ZIP includes generated projects under generated/. The Apple and Android proj
 
 ## Semantics and current limits
 
+The full language follows TypeScript and JavaScript. Three things differ between a kernel program and a full-language one, so check them when a program outgrows the kernel: `text.length` counts Unicode characters in the kernel and UTF-16 units in JavaScript (`text.chars()` always counts characters), `.sort()` with no callback is numeric in the kernel and alphabetical in JavaScript (`sortBy(xs)` is always numeric), and in the full language two statements on one line need a semicolon. `print` shows true as 1 in both.
+
+The rest of this section describes the kernel. A program that goes past any of these limits compiles as the full language instead.
+
 - Use const, optional annotations, simple functions with a single return expression, +, -, *, / and parentheses. Arguments and return types can be inferred at each call. Unused function bodies are parsed but checked on use. Functions cannot capture globals or recurse.
 - number means a 64-bit float. Use double-quoted JSON strings for print labels and one-byte count literals. Print accepts a number or a text value with an optional label. Up to 64 outputs.
-- One top-level await readText(), await readArgs() or await readBytes() binds the host input. The browser host awaits input. Interactive readText prompts for one line and drops its line ending. Pipes, files and readBytes read to EOF. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
+- One top-level await readText(), await readArgs() or await readBytes() binds the host input. The browser host awaits input. Interactive readText prompts for one line and drops its line ending. Pipes, files and readBytes read to EOF. GUI hosts call it after edits. Other async code belongs to the full language.
 - string assumes valid UTF-8. Its length counts Unicode code points, not grapheme clusters or JS UTF-16 units. words() separates on ASCII space and bytes 9 through 13. bytes() views the UTF-8 bytes. For arbitrary binary stdin use readBytes(). A byte buffer supports length and count(0) through count(255). Line breaks count LF bytes, including a trailing LF.
-- Numeric arrays of up to 128 slots work with map, filter, reduce and the stl helpers. Records need the stl helpers, such as get, and keys known when compiling. There is no r.name access. No loop statements, mutation, ternaries, arbitrary JS, user-defined types or garbage collector. The native CLI streams eligible counts from stdin on POSIX systems and buffers other programs. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
+- Numeric arrays of up to 128 slots work with map, filter, reduce and the stl helpers. Records need the stl helpers, such as get, and keys known when compiling. There is no r.name access. Loop statements, mutation, ternaries and user-defined types belong to the full language. The native CLI streams eligible counts from stdin on POSIX systems and buffers other programs. 
 
 ## Benchmark results
 

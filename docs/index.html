@@ -29,8 +29,8 @@
 <div class="intro">
 <div class="eyebrow"><span></span> Language preview &nbsp; / &nbsp; v{{version}}</div>
 <h1>Tavi docs</h1>
-<p>Start with a small program. Run it in a terminal, compile a standalone binary, or share a screen across five platforms.</p>
-<div class="shortcuts"><a href="#javascript">JavaScript and TypeScript</a><a href="#first-program">Try Tavi</a><a href="#starters">Get a starter kit</a><a href="#modules">Add a package</a><a href="#troubleshooting">Fix a problem</a></div>
+<p>Write one file or hundreds of modules. Run them in a terminal, compile a standalone binary, or share a screen across ten targets.</p>
+<div class="shortcuts"><a href="#full-language">Full language</a><a href="#javascript">JavaScript and TypeScript</a><a href="#first-program">Try Tavi</a><a href="#starters">Get a starter kit</a><a href="#modules">Add a package</a><a href="#troubleshooting">Fix a problem</a></div>
 </div>
 
 <section id="install" data-group="Get started">
@@ -102,7 +102,7 @@ tavi -m http-server 0 -d apps/pwa</pre>
 
 const article = await readText()
 print("Minutes", minutes(article.words(), 200))</pre>
-<p>Use one top-level <code>await</code> input per program and reuse it. This preview supports arithmetic, imports, input and outputs. General promises, mutable state, loops, recursive functions and arbitrary JavaScript are outside the current language.</p>
+<p>Programs like this one, that compute numbers from one input, fit the <strong>kernel</strong>: they compile to plain C and WebAssembly. Loops, mutable state, classes, async code and your own modules are the <a href="#full-language">full language</a>. Tavi picks for you.</p>
 <dl>
 <dt><code>number</code></dt><dd>64-bit floating point. Use <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> and parentheses.</dd>
 <dt><code>string</code></dt><dd>UTF-8 text. Length counts Unicode code points. Words are separated by ASCII space, tab and the remaining ASCII whitespace bytes 10–13.</dd>
@@ -112,6 +112,101 @@ print("Minutes", minutes(article.words(), 200))</pre>
 print("Line feeds", data.count(10))
 print("Bytes", data.length)</pre>
 <pre data-label="Test a three-byte input">tavi run lines.tavi --hex 410a42</pre>
+</section>
+
+<section id="full-language">
+<h2>The full language</h2>
+<p>A <code>.tavi</code> file is TypeScript. Classes, generators, closures, async code, enums, generics, your own modules and npm packages all work, with no limit on the size of a program, its arrays or its output. Nothing has to be switched on: a program that does not fit the kernel compiles as the full language.</p>
+<pre data-label="main.tavi">import { words } from "./words.tavi"
+
+const counts = new Map&lt;string, number&gt;()
+for (const word of words(await readText()))
+  counts.set(word, (counts.get(word) ?? 0) + 1)
+
+for (const [word, n] of [...counts].sort((a, b) =&gt; b[1] - a[1]).slice(0, 3))
+  print(word, n)</pre>
+<pre data-label="words.tavi">export function* words(text: string): Generator&lt;string&gt; {
+  for (const [word] of text.toLowerCase().matchAll(/\p{L}+/gu)) yield word
+}</pre>
+<pre data-label="Run, check and build">tavi run main.tavi &lt; notes.txt
+tavi check main.tavi
+tavi build main.tavi
+./out/app &lt; notes.txt</pre>
+<p><code>tavi run</code> uses Node and starts without type checking. <code>tavi check</code> applies TypeScript's strict rules. <code>tavi build</code> puts the program and the <a href="https://github.com/quickjs-ng/quickjs">QuickJS-ng</a> engine in one executable of about 1.5 MB that needs no Node. The first build compiles the engine, about 20 seconds, and keeps it for the next one. Run <code>tavi setup js</code> once to fetch the bundler and type checker for offline use.</p>
+<p>QuickJS interprets. It starts in about 2 ms, and long computations run several times slower than on Node. Use <code>tavi build main.tavi --engine node</code> for those. A program that uses <code>fetch</code>, a <code>node:</code> module or an npm package is built with Node inside automatically, which makes an executable of over 100 MB.</p>
+<p>Three things change when a program outgrows the kernel. <code>text.length</code> counts UTF-16 units, as in JavaScript, and <code>text.chars()</code> counts characters. <code>.sort()</code> without a callback is alphabetical, and <code>sortBy(xs)</code> from <code>stl</code> is numeric. Two statements on one line need a semicolon.</p>
+<h3 id="refinements">Refinement types</h3>
+<p>Give a type a rule with <code>where</code>. <code>self</code> is the value.</p>
+<pre data-label="quarter.tavi">type Month = number where self &gt;= 1 &amp;&amp; self &lt;= 12
+
+const quarter = (m: Month) =&gt; "Q" + Math.ceil(m / 3)
+print(quarter(5))
+
+let typed = Number(await readText())
+print(quarter(Month.check(typed)))</pre>
+<p><code>tavi check</code> refuses <code>quarter(13)</code> and <code>quarter(typed)</code>. <code>Month.check(value)</code> returns the value or throws a <code>RefinementError</code>, and <code>Month.is(value)</code> answers yes or no. A rule stays on one line. A refined type can be the base of another.</p>
+<h3 id="tests">Tests and property tests</h3>
+<pre data-label="score.tavi">import { test, equal, assert } from "test"
+
+export const score = (text: string) =&gt; Math.min(100, text.split(" ").length * 10)
+
+test("two words score 20", () =&gt; equal(score("Hello Tavi"), 20))
+test("a score is never above 100", t =&gt; {
+  assert(score(t.string({ max: 400 })) &lt;= 100)
+})</pre>
+<pre data-label="Run tests">tavi test
+tavi test score.tavi --runs 1000 --seed 42</pre>
+<p>A test with a parameter runs 100 times on random values from <code>t.int()</code>, <code>t.float()</code>, <code>t.bool()</code>, <code>t.string()</code>, <code>t.pick(list)</code> and <code>t.list(make)</code>. When one fails, Tavi looks for a smaller input that still fails and prints it with the seed to repeat it. Tests can sit next to the code. They do nothing when the program runs. <code>tavi test</code> with no file runs every test in the project.</p>
+<h3 id="effects">Effects a test can replace</h3>
+<pre data-label="notes.tavi">import { files, clock, provide, memoryFiles, faultyFiles, fixedClock } from "effects"
+import { test, equal, throws } from "test"
+
+/** @needs files, clock */
+export function saveNote(path: string, body: string) {
+  files.write(path, body)
+  return clock.now()
+}
+
+test("a failed save keeps the first note", () =&gt;
+  provide({ files: faultyFiles({ failWrite: 2 }), clock: fixedClock(0) }, () =&gt; {
+    equal(saveNote("note", "first"), 0)
+    throws(() =&gt; saveNote("note", "second"), "I/O")
+    equal(files.read("note"), "first")
+  }))</pre>
+<p>The services are <code>files</code>, <code>clock</code>, <code>random</code>, <code>env</code> and <code>net</code>. <code>tavi check notes.tavi --effects</code> lists the ones each function reaches, through every function it calls. A <code>@needs</code> comment is a promise: the check fails when the function reaches a service it does not list.</p>
+<h3 id="tasks">Concurrent tasks</h3>
+<pre data-label="fastest.tavi">import { raceOk, scope, timeout } from "tasks"
+
+const get = (host: string) =&gt; async (signal: AbortSignal) =&gt;
+  (await fetch("https://" + host, { signal })).status
+
+print(await raceOk([get("tavi.pit.world"), get("example.com")]))
+print(await timeout(2000, get("example.com")))
+
+const all = await scope({ max: 2 }, ({ fork }) =&gt;
+  Promise.all(["example.com", "example.org", "example.net"].map(h =&gt; fork(get(h)))))
+print("All", all.join(" "))</pre>
+<p><code>all</code> needs every task to succeed. <code>race</code> takes the first to finish and <code>raceOk</code> the first to succeed. <code>scope</code> runs a changing set of tasks with a limit. When one decides the result, the others are cancelled through their <code>signal</code> and waited for, so no task is left running.</p>
+<h3 id="verify">Check a design</h3>
+<pre data-label="airlock.tavi">import { prove } from "verify"
+
+const report = prove({
+  init: { inner: false, outer: false },
+  actions: ["inner", "outer"] as const,
+  next: (doors, door) =&gt; { doors[door] = !doors[door] },
+  rules: { "both doors are never open": s =&gt; !(s.inner &amp;&amp; s.outer) }
+})
+print("States", report.states)</pre>
+<p><code>prove</code> visits every state the model can reach. This airlock is broken on purpose, so it stops with the shortest path: open inner, open outer. Return <code>null</code> from <code>next</code> when an action is not possible. <code>explore</code> returns the same report without throwing.</p>
+<h3 id="interactive">Interactive pages</h3>
+<pre data-label="counter.tavi">import { main, h1, button, p, state } from "ui"
+
+const count = state("count", 0)
+main(
+  h1("Counter"),
+  p(`Pressed ${count.value} times`),
+  button({ onclick: () =&gt; { count.value += 1 } }, "Press"))</pre>
+<p>Elements are values: keep them in arrays, return them from functions, build them in loops. Setting a <code>state</code> value evaluates the program again, and only the parts of the page that changed are touched. State lives as long as the page does. The same program runs in the web app and in the desktop, iOS and Android shells, where the page is shown in the system web view. An Apple Watch or Wear OS app has none, so a watch program has to fit the kernel.</p>
 </section>
 
 <section id="build" data-group="Build an app">
@@ -217,8 +312,8 @@ print("Store 1", sumBy(get(stores, 1), "amount"))
 barChart("Order sizes", orders.map(row =&gt; get(row, "amount")).sort())</pre>
 <p>Keys and group membership must be known when compiling. Use <code>get(record, "user.age", 0)</code> for nested fields with a default. Text literals here act as keys and sort directions.</p>
 <h3>Limits and behavior</h3>
-<p>Each array has up to 128 slots. Numbers can come from input. Use reductions on filtered arrays of variable length. Printing a whole numeric array and charting it need a fixed length and at most 64 output slots for computed values. Larger computations can reach the compiler limit of 4,096 instructions first. Use constant indexes, slice bounds and range endpoints. Sort is numeric and stable. <code>orderBy(values, x =&gt; x, "desc")</code> accepts one key. Zip needs equal lengths. Index searches return -1 on a miss. Value searches default to 0 or take a third argument. Empty literal means and extrema are errors. Dynamically empty selections reduce to 0 for these operations.</p>
-<p>These functions follow Lodash naming with Tavi types. There is no JavaScript runtime dependency. Object mutation, timers and arbitrary JavaScript callbacks are outside the API.</p>
+<p>These limits apply to kernel programs. Past them, a program compiles as the <a href="#full-language">full language</a>, where the same helpers take arrays of any size and type. In the kernel, each array has up to 128 slots. Numbers can come from input. Use reductions on filtered arrays of variable length. Printing a whole numeric array and charting it need a fixed length and at most 64 output slots for computed values. Larger computations can reach the compiler limit of 4,096 instructions first. Use constant indexes, slice bounds and range endpoints. Sort is numeric and stable. <code>orderBy(values, x =&gt; x, "desc")</code> accepts one key. Zip needs equal lengths. Index searches return -1 on a miss. Value searches default to 0 or take a third argument. Empty literal means and extrema are errors. Dynamically empty selections reduce to 0 for these operations.</p>
+<p>These functions follow Lodash naming with Tavi types. A kernel program has no JavaScript runtime dependency.</p>
 <!--stl-helpers-->
 </section>
 

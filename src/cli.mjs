@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {web,androidFields} from './platforms.mjs'
-import {compileProject,packages} from './packages.mjs'
+import {loadProgram,packages} from './packages.mjs'
 import {streamable} from './reductions.mjs'
 import {native} from './native.mjs'
 import {wasm} from './wasm.mjs'
@@ -123,6 +123,12 @@ async function main(){
     console.log(source+'\n\nAnswer: '+new Float64Array(instance.exports.memory.buffer,0,1)[0])
     return
   }
+  if(command==='test'){
+    // Test files or folders you name, or the project you are in. Elsewhere, the checks bundled with Tavi.
+    const {testCommand,hasTests}=await import('./full/commands.mjs')
+    if(file!=='--bundled'&&(file||hasTests(process.cwd())))return testCommand([file,...args].filter(Boolean))
+    file=undefined
+  }
   if(command==='test'||command==='bench'){
     const {checkRelease}=await import('../scripts/check-release.mjs')
     const options=[file,...args].filter(Boolean)
@@ -140,6 +146,8 @@ async function main(){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
     console.log('       tavi [run] FILE.js|FILE.ts [-- ARGS...] | tavi check|build|web|deploy FILE.js|FILE.ts')
     console.log('       tavi new js|ts [DIRECTORY] | tavi setup js | tavi export DEVICE.js|DEVICE.ts')
+    console.log('       tavi test [FILE | DIRECTORY]... [--filter TEXT] [--runs N] [--seed N]   (test() blocks and property tests)')
+    console.log('       tavi check FILE.tavi [--effects] | tavi build FILE.tavi [--engine native|node]')
     console.log('       tavi build FILE.tavi [--ci | --local]   (c0mpute CI when c0mpute.toml has the tavi job)')
     console.log('       tavi login|logout coinpay|c0mpute | tavi whoami   (each service signs in with its own OAuth flow)')
     console.log('       tavi pay login|setup|status|fetch URL|URL   (x402 payments under a budget, CoinPay account)')
@@ -158,7 +166,8 @@ async function main(){
     process.exitCode=command==='--help'?0:1
     return
   }
-  const ir=compileProject(file,['check','run','build'].includes(command))
+  const {ir,full}=await loadProgram(file,['check','run','build'].includes(command))
+  if(full)return (await import('./full/commands.mjs')).fullCommand(command,file,full,args)
   if(command==='deploy'){
     // Build the web app, then publish it as a static site through the c0mpute plugin.
     const {deploy,deployOptions,siteName}=await import('./deploy.mjs')
