@@ -156,7 +156,7 @@ test("a score is never above 100", t =&gt; {
 })</pre>
 <pre data-label="Run tests">tavi test
 tavi test score.tavi --runs 1000 --seed 42</pre>
-<p>A test with a parameter runs 100 times on random values from <code>t.int()</code>, <code>t.float()</code>, <code>t.bool()</code>, <code>t.string()</code>, <code>t.pick(list)</code> and <code>t.list(make)</code>. When one fails, Tavi looks for a smaller input that still fails and prints it with the seed to repeat it. Tests can sit next to the code. They do nothing when the program runs. <code>tavi test</code> with no file runs every test in the project.</p>
+<p>A test with a parameter runs 100 times on random values from <code>t.int()</code>, <code>t.float()</code>, <code>t.bool()</code>, <code>t.string()</code>, <code>t.pick(list)</code> and <code>t.list(make)</code>. When one fails, Tavi looks for a smaller input that still fails and prints it with the seed to repeat it. Tests can sit next to the code. They do nothing when the program runs. <code>tavi test</code> with no file runs every test in the project. <code>tavi test --changed</code> runs only the test files that are, or import, a file changed since the last Git commit.</p>
 <h3 id="effects">Effects a test can replace</h3>
 <pre data-label="notes.tavi">import { files, clock, provide, memoryFiles, faultyFiles, fixedClock } from "effects"
 import { test, equal, throws } from "test"
@@ -198,6 +198,27 @@ const report = prove({
 })
 print("States", report.states)</pre>
 <p><code>prove</code> visits every state the model can reach. This airlock is broken on purpose, so it stops with the shortest path: open inner, open outer. Return <code>null</code> from <code>next</code> when an action is not possible. <code>explore</code> returns the same report without throwing.</p>
+<h3 id="derive">Typed JSON and flags</h3>
+<pre data-label="orders.tavi">import { json, flags, ShapeError } from "derive"
+
+type Percent = number where self &gt;= 0 &amp;&amp; self &lt;= 100
+interface Order {
+  id: string
+  status: "open" | "paid"
+  discount?: Percent
+  lines: { name: string; price: number }[]
+}
+
+const opts = flags({ currency: "USD", verbose: false }, { short: { verbose: "v" } })
+try {
+  const order = json&lt;Order&gt;().parse(await readText())
+  print("Total " + opts.currency, order.lines.reduce((sum, l) =&gt; sum + l.price, 0))
+} catch (e) {
+  if (e instanceof ShapeError) print("Bad order", e.message)
+  else throw e
+}</pre>
+<p><code>json&lt;Order&gt;()</code> reads the declaration of <code>Order</code> when the program is compiled, so there is no schema to keep in step. <code>parse</code> and <code>check</code> return a copy with only the declared fields, and a value that does not fit throws a <code>ShapeError</code> naming its path, such as <code>lines[0].price: expected number, got "4"</code>. Refined fields such as <code>Percent</code> are checked with their rule. Declare the type in the same file. Strings, numbers, booleans, null, string and number literals, unions, arrays, tuples, nested objects, optional fields, <code>Record</code>, <code>Partial</code> and interfaces that extend others are supported. Functions, <code>Date</code> and generic types are refused when the program is compiled.</p>
+<p><code>flags(defaults)</code> parses the command line from the defaults: <code>--currency EUR</code>, <code>--currency=EUR</code>, <code>-v</code>, <code>--no-verbose</code>, and <code>--help</code>, which prints a usage line for each flag. A number flag refuses text. Arguments that are not flags are in <code>opts._</code>.</p>
 <h3 id="interactive">Interactive pages</h3>
 <pre data-label="counter.tavi">import { main, h1, button, p, state } from "ui"
 
