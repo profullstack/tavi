@@ -14,5 +14,12 @@ cd scripts/apple-probe && xcodebuild test -project Probe.xcodeproj -scheme Probe
   -destination "platform=iOS Simulator,name=iPhone 17 Pro" -resultBundlePath ../../probe.xcresult
 ```
 
-The same test can drive the macOS app with -destination platform=macOS, once the Mac allows UI automation:
-run `sudo automationmodetool enable-automationmode-without-authentication` there, or start the test once at the Mac and approve it.
+The same test drives the macOS app with -destination platform=macOS. Build apps/desktop/macos, register it once with
+`/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f Tavi.app`, and allow UI
+automation on that Mac once: `sudo automationmodetool enable-automationmode-without-authentication` and `sudo DevToolsSecurity -enable`.
+
+If the test still stops at "Timed out while enabling automation mode", testmanagerd is holding an older request that waited for a
+password: `pkill -9 -x testmanagerd` (it runs as you and starts again on its own), then run the test again.
+
+The test runs in the session of the user who is logged in at that Mac and puts its window on that screen. Its screenshot is of the
+app's window only.

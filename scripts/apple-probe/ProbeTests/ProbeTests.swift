@@ -17,7 +17,9 @@ final class ProbeTests: XCTestCase {
         XCTAssertTrue(web.staticTexts["2 left"].waitForExistence(timeout: 10), "the count goes up")
         web.staticTexts["Water the plants"].tap()
         XCTAssertTrue(web.staticTexts["1 left"].waitForExistence(timeout: 10), "a tap marks a task done")
-        let shot = XCTAttachment(screenshot: app.screenshot())
+        XCTAssertTrue(web.staticTexts["Done: Water the plants"].exists || web.staticTexts["Done: "].exists, "the task reads as done")
+        // Only the app's own window: on a Mac, app.screenshot() is the whole screen, with whatever else is open on it.
+        let shot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         shot.lifetime = .keepAlways
         add(shot)
     }
