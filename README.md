@@ -542,7 +542,7 @@ The ZIP includes generated projects under generated/. The Apple and Android proj
 - number means a 64-bit float. Use double-quoted JSON strings for print labels and one-byte count literals. Print accepts a number or a text value with an optional label. Up to 64 outputs.
 - One top-level await readText(), await readArgs() or await readBytes() binds the host input. The browser host awaits input. Interactive readText prompts for one line and drops its line ending. Pipes, files and readBytes read to EOF. GUI hosts call it after edits. No general promises, arbitrary async functions, networking, or concurrent tasks yet.
 - string assumes valid UTF-8. Its length counts Unicode code points, not grapheme clusters or JS UTF-16 units. words() separates on ASCII space and bytes 9 through 13. bytes() views the UTF-8 bytes. For arbitrary binary stdin use readBytes(). A byte buffer supports length and count(0) through count(255). Line breaks count LF bytes, including a trailing LF.
-- No arbitrary JS, third-party imports, mutation, loops, collections, user-defined types or garbage collector. The native CLI streams eligible counts from stdin on POSIX systems and buffers other programs. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
+- Arrays and records work with map, filter, reduce and the stl helpers. No loop statements, mutation, ternaries, arbitrary JS, user-defined types or garbage collector. The native CLI streams eligible counts from stdin on POSIX systems and buffers other programs. The browser is for small interactive examples. Avoid untrusted or extremely large programs.
 
 ## Benchmark results
 
