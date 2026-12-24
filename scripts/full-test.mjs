@@ -83,6 +83,7 @@ print("Done")
   // Pages are values: loops, functions and escaping.
   save('page.tavi','import { main, ul, li, p } from "ui"\nconst names = ["a<b", "c"]\nconst row = (n: string) => li({class: "row"}, n)\nmain(ul(names.map(row)))\nfor (const n of names) p({hidden: true, title: "\\"q\\""}, n)\n')
   const page=ok(['run','page.tavi'])
+  assert.ok(!page.includes("setAttribute('data-tavi-result'"),'a full-language page has no form preview helper')
   assert.ok(page.includes('<ul><li class="row">a&lt;b</li><li class="row">c</li></ul></main><p hidden title="&quot;q&quot;">a&lt;b</p>'),page)
   save('document.tavi','import { html, head, title, body, h1 } from "ui"\nlet name = "Notes"\nhtml({lang: "en"}, head(title(name)), body(h1(name)))\n')
   assert.equal(ok(['run','document.tavi']).trim(),'<!doctype html><html lang="en"><head><title>Notes</title></head><body><h1>Notes</h1></body></html>')

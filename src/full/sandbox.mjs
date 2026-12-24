@@ -8,7 +8,7 @@ import {Worker} from 'node:worker_threads'
 import {emit,loadText,packageModule,runtimePath} from '../full.mjs'
 const wasm=new URL('../vendor/quickjs/qjs-wasi.wasm',import.meta.url)
 let engine
-const runtimeFiles=['runtime.js','stl.js','effects.js','tasks.js','verify.js','test.js','qjs-shims.js','host-wasi.js']
+const runtimeFiles=['runtime.js','stl.js','effects.js','tasks.js','verify.js','test.js','derive.js','qjs-shims.js','host-wasi.js']
 const env=(name,fallback)=>Number(process.env[name])>0?Number(process.env[name]):fallback
 let running=0
 export class SandboxError extends Error{}

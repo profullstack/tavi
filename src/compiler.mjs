@@ -65,7 +65,8 @@ function withFooter(html,foot){
 export function htmlPage(ui,nonce=''){
   const title=escapeUI(ui.screen||'Tavi')
   const intro=(ui.screen?'<h1>'+title+'</h1>':'')+(ui.subtitle?'<p>'+escapeUI(ui.subtitle)+'</p>':'')
-  const helper='<script'+(nonce?' nonce="'+nonce+'"':'')+'>('+previewForms.toString()+')()<'+'/script>'
+  // The local preview of a submitted form. A full-language page handles its own events and leaves it out.
+  const helper=ui.formPreview===false?'':'<script'+(nonce?' nonce="'+nonce+'"':'')+'>('+previewForms.toString()+')()<'+'/script>'
   const policy=nonce?'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'nonce-'+nonce+'\'; form-action \'none\'; base-uri \'none\'; img-src data:">':''
   const css=ui.css
   const foot=ui.footerHtml??houseFooter(ui)

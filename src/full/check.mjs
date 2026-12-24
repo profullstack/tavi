@@ -9,6 +9,7 @@ import {modules} from '../modules.mjs'
 import {projectModule} from '../packages.mjs'
 import {refinements,packageExports} from '../full.mjs'
 import {fullPackages} from './packages.mjs'
+import {derives} from './derive-types.mjs'
 const here=fileURLToPath(new URL('./types/',import.meta.url))
 const reserved=new Set(['var','object'])
 const page='export interface Element { readonly tag: string }\nexport type Part = Element | string | number | boolean | null | undefined | readonly Part[]\nexport type Attributes = { [name: string]: string | number | boolean | null | undefined | ((event: any) => void) }\n'
@@ -59,7 +60,7 @@ export function check(full,args){
   const ts=createRequire(import.meta.url)(join(tool('typescript'),'lib/typescript.js'))
   const virtual=new Map(),rules=new Map()
   for(const m of full.graph)if(m.tavi){
-    const {code,rules:found}=refinements(m.source,true)
+    const typed=refinements(m.source,true),found=typed.rules,code=derives(typed.code,found).code
     // Each file is a module even when it imports nothing, so two programs never share names.
     virtual.set(m.file+'.ts',code+'\nexport {}\n')
     for(const r of found)rules.set(m.file+'.ts:'+r.name,r)
@@ -83,7 +84,7 @@ export function check(full,args){
     // A type-only import was dropped from the program, but its file still has to be found here.
     const path=i?.path??(m&&/^[./]/.test(text)?['','.tavi','.ts','/index.tavi'].map(s=>resolve(dirname(m.file),text)+s).find(p=>fileExists.call(host,p)&&/\.\w+$/.test(p)):null)
     if(path?.endsWith('.tavi')){
-      if(!virtual.has(path+'.ts'))virtual.set(path+'.ts',refinements(readFileSync(path,'utf8'),true).code+'\nexport {}\n')
+      if(!virtual.has(path+'.ts')){const r=refinements(readFileSync(path,'utf8'),true);virtual.set(path+'.ts',derives(r.code,r.rules).code+'\nexport {}\n')}
       return {resolvedModule:{resolvedFileName:path+'.ts',extension:'.ts',isExternalLibraryImport:false}}
     }
     return ts.resolveModuleName(text,from,options,host)

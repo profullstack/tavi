@@ -119,7 +119,7 @@ const browserOnly=(full,target)=>{
 export function shell(full,{live=true}={}){
   const {ui}=full.meta
   const ownMain=full.graph.some(m=>[...m.bound.values()].some(b=>b.pkg==='ui'&&b.name==='main'))
-  if(full.meta.page)return htmlPage({...ui,ownMain,body:live?'<div id="tavi-content" style="display:contents"></div>':'<!--tavi-content-->'})
+  if(full.meta.page)return htmlPage({...ui,ownMain,formPreview:false,body:live?'<div id="tavi-content" style="display:contents"></div>':'<!--tavi-content-->'})
   return readFileSync(join(root,'templates/web/index.html'),'utf8').replace('<title>Tavi</title>',()=>'<title>'+full.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</title>').replace('Tavi / WebAssembly','Tavi')
 }
 const config=full=>({page:full.meta.page,ui:{...full.meta.ui,css:undefined,footer:undefined},prompt:full.meta.prompt,input:full.meta.input,title:full.title})

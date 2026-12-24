@@ -67,19 +67,39 @@ function find(path,explicit=true){
 }
 // Whether tavi test with no file has something of yours to run: a project, or test files in this folder.
 export const hasTests=dir=>existsSync(project(dir).file)||readdirSync(dir,{withFileTypes:true}).some(e=>e.isFile()&&/\.(tavi|ts|js|mjs)$/.test(e.name)&&isTest(readFileSync(join(dir,e.name),'utf8')))
+function changedFiles(dir){
+  const git=(...a)=>{
+    const r=spawnSync('git',a,{cwd:dir,encoding:'utf8'})
+    if(r.status!==0)throw Error('tavi test --changed needs a Git repository: '+(r.stderr.trim()||'git failed'))
+    return r.stdout.split('\n').filter(Boolean)
+  }
+  const top=git('rev-parse','--show-toplevel')[0]
+  return new Set([...git('diff','--name-only','HEAD'),...git('ls-files','--others','--exclude-standard')].map(f=>resolve(top,f)))
+}
 export async function testCommand(args){
   const options={filter:'',runs:100,seed:undefined},paths=[]
+  let changed=false
   for(let i=0;i<args.length;i++){
+    if(args[i]==='--changed'){changed=true;continue}
     const [,key]=/^--(filter|runs|seed)$/.exec(args[i])??[]
-    if(!key){if(args[i].startsWith('-'))throw Error('Usage: tavi test [FILE | DIRECTORY]... [--filter TEXT] [--runs N] [--seed N]');paths.push(args[i]);continue}
+    if(!key){if(args[i].startsWith('-'))throw Error('Usage: tavi test [FILE | DIRECTORY]... [--changed] [--filter TEXT] [--runs N] [--seed N]');paths.push(args[i]);continue}
     const value=args[++i]
     if(value===undefined||key!=='filter'&&!/^\d+$/.test(value))throw Error('Use --'+key+(key==='filter'?' TEXT':' NUMBER'))
     options[key]=key==='filter'?value:Number(value)
   }
   const seed=options.seed??(Math.random()*2**32>>>0)
   const root=project().file,base=existsSync(root)?resolve(root,'..'):process.cwd()
-  const files=[...new Set((paths.length?paths.flatMap(p=>find(resolve(p))):find(base)))]
+  let files=[...new Set((paths.length?paths.flatMap(p=>find(resolve(p))):find(base)))]
   if(!files.length)throw Error('No tests found. Import test from "test" and call test("name", () => { ... })')
+  if(changed){
+    // Only the test files that are, or import, a file changed since the last commit.
+    const touched=changedFiles(base),all=files.length
+    files=files.filter(file=>{
+      try{return loadFull(file).graph.some(m=>touched.has(m.file))}catch{return true}
+    })
+    console.log(files.length+' of '+all+' test files touch what changed since the last commit')
+    if(!files.length){console.log('PASS • nothing to run');return}
+  }
   hookNode()
   let passed=0,failed=0
   for(const file of files){

@@ -9,6 +9,7 @@ import {compile,packageName} from './compiler.mjs'
 import {modules} from './modules.mjs'
 import {project,projectModule} from './packages.mjs'
 import {fullPackages,extras} from './full/packages.mjs'
+import {derives,DeriveError} from './full/derive-types.mjs'
 const require=createRequire(import.meta.url)
 const runtimeURL=name=>new URL('./full/'+name,import.meta.url).href
 export const runtimePath=name=>fileURLToPath(runtimeURL(name))
@@ -158,7 +159,9 @@ export function loadText(source){
 }
 export const checkText=source=>{loadText(source)}
 export function analyze(file,source=readFileSync(file,'utf8'),pins=project(dirname(file)).config.dependencies,alone=false){
-  const tavi=/\.tavi$/.test(file),{code:refined,rules}=tavi?refinements(source):{code:source,rules:[]}
+  const tavi=/\.tavi$/.test(file),{code:early,rules}=tavi?refinements(source):{code:source,rules:[]}
+  let refined=early
+  if(tavi)try{refined=derives(early,rules).code}catch(e){if(e instanceof DeriveError)throw problem(early,e.at??0,e.message);throw e}
   let code,ast
   try{
     code=erase(refined,file)
