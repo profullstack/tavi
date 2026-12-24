@@ -1,5 +1,7 @@
 // Build static documentation from the same modules and measurements as the CLI release.
-import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,existsSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {loadFull} from '../src/full.mjs'
 import {resolve,join} from 'node:path'
 import {helpers} from '../src/stl.mjs'
 import {modules} from '../src/modules.mjs'
@@ -105,7 +107,18 @@ const reference=html.slice(html.indexOf('id="ui-controls"'),html.indexOf('id="ui
 for(const name of ui.elements)assert.ok(html.includes('<code>'+name+'()</code>'))
 for(const name of ui.exports.filter(name=>!ui.elements.includes(name)))assert.ok(reference.includes('<code>'+name+'('),name)
 assert.ok(blocks.some(([,name])=>name==='goal.tavi'))
-for(const [,file,source] of blocks)compile(source.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'))
+// Examples in the full-language section are loaded as files, so their imports of each other are checked too.
+const full=html.indexOf('id="full-language"'),fullEnd=html.indexOf('</section>',full),scratch=mkdtempSync(join(tmpdir(),'tavi-docs-'))
+try{
+  const program=source=>source.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
+  const larger=[]
+  for(const {1:file,2:source,index} of blocks){
+    if(index<full||index>fullEnd)compile(program(source))
+    else{assert.ok(!larger.includes(file),file);larger.push(file);writeFileSync(join(scratch,file),program(source))}
+  }
+  assert.ok(larger.length>=8)
+  for(const file of larger)loadFull(join(scratch,file))
+}finally{rmSync(scratch,{recursive:true,force:true})}
 assert.ok(!html.includes('<!--')&&!html.includes('{{'))
 mkdirSync(join(dest,'docs'),{recursive:true})
 writeFileSync(join(dest,'docs/index.html'),html)
