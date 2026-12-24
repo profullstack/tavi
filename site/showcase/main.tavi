@@ -48,7 +48,7 @@ const apps: App[] = [
     what: "See what a company holds and takes in, checked against its wallets and PayPal instead of a screenshot.",
     tavi: "The page is one Tavi program with the clarity look, synced to every app target. JavaScript fills in live data.",
     tags: ["New", "Web", "CLI", "MCP", "API"],
-    links: [["Open Proofline", "https://trust.revenue.pit.world/"], ["API and CLI", "https://trust.revenue.pit.world/docs.md"]],
+    links: [["Open Proofline", "https://proofline.pwa.pit.world/"], ["API and CLI", "https://proofline.pwa.pit.world/docs.md"]],
     alt: "Proofline company list with ranking and field filters",
   },
   {
