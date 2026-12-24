@@ -1,10 +1,18 @@
 import SwiftUI
 import WebKit
 
+// Safari's Web Inspector can attach to the page of a debug build. Release builds stay closed.
+func inspectable(_ view: WKWebView) {
+    #if DEBUG
+    if #available(iOS 16.4, macOS 13.3, *) { view.isInspectable = true }
+    #endif
+}
+
 #if os(iOS)
 struct HTMLScreen: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let view = WKWebView()
+        inspectable(view)
         view.loadHTMLString(String(cString: tavi_html()), baseURL: nil)
         return view
     }
@@ -14,6 +22,7 @@ struct HTMLScreen: UIViewRepresentable {
 struct HTMLScreen: NSViewRepresentable {
     func makeNSView(context: Context) -> WKWebView {
         let view = WKWebView()
+        inspectable(view)
         view.loadHTMLString(String(cString: tavi_html()), baseURL: nil)
         return view
     }
