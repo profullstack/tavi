@@ -43,7 +43,18 @@ export async function runSandboxed(source,input='',options={}){
       const stop=why=>{stopped??=why;worker.terminate()}
       // Both timers end with the run, before the files they look at are closed.
       const clock=setTimeout(()=>stop('time'),timeout)
-      const watch=setInterval(()=>{if(fstatSync(stdout).size>limit)stop('output')},20)
+      // QuickJS reports running out of memory and then waits for its limit, so look for the message in what it wrote.
+      let seen=0
+      const watch=setInterval(()=>{
+        const size=fstatSync(stdout).size
+        if(size>limit)return stop('output')
+        if(size===seen)return
+        const tail=Buffer.alloc(Math.min(256,size)),fd=openSync(join(dir,'.output'),'r')
+        readSync(fd,tail,0,tail.length,size-tail.length)
+        closeSync(fd)
+        seen=size
+        if(tail.includes('InternalError: out of memory'))stop('memory')
+      },20)
       const done=fn=>value=>{clearTimeout(clock);clearInterval(watch);fn(value)}
       worker.once('message',done(m=>resolve(m.exit)))
       worker.once('error',done(reject))
@@ -54,6 +65,7 @@ export async function runSandboxed(source,input='',options={}){
     closeSync(fd)
     let text=new TextDecoder().decode(buffer.subarray(0,Math.min(size,limit))).replaceAll('/run/','')
     if(size>limit||stopped==='output')text+='\n[Output stopped at '+limit+' bytes]'
+    if(stopped==='memory')text+=(text&&!text.endsWith('\n')?'\n':'')+'[Stopped at the '+Math.round(memory/1024)+' MiB memory limit]'
     if(stopped==='time')text+=(text&&!text.endsWith('\n')?'\n':'')+'[Stopped after '+timeout/1000+' s]'
     return {text:text.replace(/\n+$/,''),exit:stopped?null:exit,stopped,ok:!stopped&&exit===0}
   }finally{running--;rmSync(dir,{recursive:true,force:true})}

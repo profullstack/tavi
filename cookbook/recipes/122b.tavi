@@ -1,0 +1,16 @@
+class Tally {
+  counts = new Map<string, number>()
+  add(word: string) {
+    this.counts.set(word, (this.counts.get(word) ?? 0) + 1)
+  }
+  top() {
+    return [...this.counts].sort((a, b) => b[1] - a[1])[0]
+  }
+}
+const tally = new Tally()
+for (const word of (await readText()).toLowerCase().split(/\s+/)) {
+  if (word) tally.add(word)
+}
+const [word, n] = tally.top()
+print("Most common", word)
+print("Times", n)

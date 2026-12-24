@@ -1,0 +1,13 @@
+import { prove } from "verify"
+type Doors = { inner: boolean; outer: boolean }
+const report = prove({
+  init: { inner: false, outer: false },
+  actions: ["inner", "outer"] as const,
+  next(d: Doors, door: "inner" | "outer") {
+    const other = door === "inner" ? "outer" : "inner"
+    if (!d[door] && d[other]) return null
+    d[door] = !d[door]
+  },
+  rules: { "never both open": (d: Doors) => !(d.inner && d.outer) },
+})
+print("States", report.states)

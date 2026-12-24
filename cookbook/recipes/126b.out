@@ -1,0 +1,4 @@
+126b.tavi
+  ok    clamp stays in range (100 cases)
+  ok    clamp keeps numbers in range (100 cases)
+PASS • 2 passed

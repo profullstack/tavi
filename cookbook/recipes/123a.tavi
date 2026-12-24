@@ -1,0 +1,4 @@
+import { words } from "./123-words.tavi"
+let count = 0
+for (const _ of words(await readText())) count += 1
+print("Words", count)

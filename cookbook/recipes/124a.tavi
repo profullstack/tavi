@@ -1,0 +1,4 @@
+type Percent = number where self >= 0 && self <= 100
+const raw = Number(await readText())
+const score: Percent = Percent.check(raw)
+print("Score", score)

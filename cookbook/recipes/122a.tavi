@@ -1,0 +1,11 @@
+class Tally {
+  counts = new Map<string, number>()
+  add(word: string) {
+    this.counts.set(word, (this.counts.get(word) ?? 0) + 1)
+  }
+}
+const tally = new Tally()
+for (const word of (await readText()).toLowerCase().split(/\s+/)) {
+  if (word) tally.add(word)
+}
+for (const [word, n] of tally.counts) print(word, n)

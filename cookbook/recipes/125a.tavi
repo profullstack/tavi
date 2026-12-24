@@ -1,0 +1,3 @@
+type Month = number where self >= 1 && self <= 12
+type Summer = Month where self >= 6 && self <= 8
+for (const m of [5, 7, 12]) print(String(m), Summer.is(m) ? "summer" : "not summer")

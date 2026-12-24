@@ -245,7 +245,7 @@
 <p class="author">Tavi</p>
 </header>
 <h1 id="the-tavi-cookbook">The Tavi Cookbook</h1>
-<p><strong>Tavi 0.3.5 · Fifth edition · 120 recipes and 120 worked
+<p><strong>Tavi 0.4.3 · Sixth edition · 132 recipes and 132 worked
 exercises</strong></p>
 <p><a href="https://tavi.pit.world/docs">Read the documentation</a> · <a
 href="https://tavi.pit.world/playground">Open the Playground</a> · <a
@@ -253,7 +253,7 @@ href="https://tavi.pit.world/lib">Browse modules</a></p>
 <h2 id="getting-started">Getting started</h2>
 <h3 id="a-first-run">A first run</h3>
 <p>On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native
-runs need a C11 compiler. This edition covers Tavi 0.3.5. Start in a new
+runs need a C11 compiler. This edition covers Tavi 0.4.3. Start in a new
 working folder.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tavi.pit.world/install.sh <span class="kw">|</span> <span class="fu">sh</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
@@ -373,16 +373,18 @@ path and query. Add –strip-prefix to drop /api.</p>
 <div class="sourceCode" id="cb16"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> export hello.tavi</span></code></pre></div>
 <p>Export can overwrite generated files. To keep custom shells, use tavi
-new app and tavi sync as described in chapter 16. Use GTK3 for Linux,
+new app and tavi sync as described in chapter 17. Use GTK3 for Linux,
 Xcode for macOS and iOS, and Android Studio for Android. Distribution
 may require signing.</p>
 <h3 id="check-your-results">Check your results</h3>
-<p>All 240 numbered programs were run again with Tavi 0.3.5 as native
-programs, and each output matches the page. They were also checked in
-WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the
-terminal. Compare their numeric results in the browser.</p>
+<p>All 264 numbered programs were run again with Tavi 0.4.3, and each
+output matches the page. The programs in chapters 1 to 15 fit the kernel
+and run natively. The ones in chapter 16 use the full language. Earlier
+programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI
+examples render bars in the terminal. Compare their numeric results in
+the browser.</p>
 <div class="sourceCode" id="cb17"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test</span>
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test <span class="at">--bundled</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> bench</span></code></pre></div>
 <p>The test suite checks builds, packages, MCP and HTTP. The benchmarks
 cover four CLI workloads and two in-memory scans. Chapter 16 includes
@@ -4406,7 +4408,519 @@ Margin in ms: 0.0843584905660375</code></pre>
 <p>The margin is small enough for scheduling noise to change the result.
 Reproduce the test before drawing conclusions. A lead over the median of
 this comparison does not guarantee a lead on a different workload.</p>
-<h2 id="the-tavi-field-guide">16. The Tavi field guide</h2>
+<h2 id="the-full-language">16. The full language</h2>
+<p>A program that outgrows the kernel compiles as TypeScript, with
+loops, classes, modules and async code. These recipes add what Tavi
+brings on top: rules on types, tests that try many inputs, services a
+test can replace, tasks that run together and a checker for designs.
+Each command prints the output shown, so you can run them from the
+recipes folder.</p>
+<h3 id="count-long-lines-with-a-loop">121. Count long lines with a
+loop</h3>
+<p>A reviewer wants to know how many lines of a note run past twenty
+characters. A loop and a variable that changes make this a full-language
+program, and Tavi compiles it as TypeScript without being asked.</p>
+<h4 id="a.tavi-120">121a.tavi</h4>
+<pre class="tavi"><code>const text = await readText()
+let long = 0
+for (const line of text.split(&quot;\n&quot;)) {
+  if (line.length &gt; 20) long += 1
+}
+print(&quot;Long lines&quot;, long)</code></pre>
+<h4 id="run-in-the-terminal-240">Run in the terminal</h4>
+<div class="sourceCode" id="cb749"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb749-1"><a href="#cb749-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 121a.tavi <span class="at">--input-file</span> 121a.in</span></code></pre></div>
+<h4 id="expected-output-240">Expected output</h4>
+<pre class="text"><code>Long lines: 2</code></pre>
+<h4 id="try-it-before-turning-the-page-120">Try it before turning the
+page</h4>
+<p>Report the width of the widest line as well, without reading the
+lines twice.</p>
+<h4 id="worked-exercise-121">Worked exercise 121</h4>
+<h4 id="b.tavi-120">121b.tavi</h4>
+<pre class="tavi"><code>const text = await readText()
+let long = 0
+let widest = 0
+for (const line of text.split(&quot;\n&quot;)) {
+  if (line.length &gt; 20) long += 1
+  widest = Math.max(widest, line.length)
+}
+print(&quot;Long lines&quot;, long)
+print(&quot;Widest&quot;, widest)</code></pre>
+<h4 id="run-in-the-terminal-241">Run in the terminal</h4>
+<div class="sourceCode" id="cb752"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb752-1"><a href="#cb752-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 121b.tavi <span class="at">--input-file</span> 121a.in</span></code></pre></div>
+<h4 id="expected-output-241">Expected output</h4>
+<pre class="text"><code>Long lines: 2
+Widest: 41</code></pre>
+<h4 id="what-to-notice-120">What to notice</h4>
+<p>Keep every running figure in its own let and update them in the same
+pass. In the full language length counts UTF-16 units, as in JavaScript.
+Use line.chars() when emoji and other astral characters must count
+once.</p>
+<h3 id="keep-a-tally-in-a-class">122. Keep a tally in a class</h3>
+<p>Count how often each word appears. A class keeps the map and the
+method that changes it together, so the rest of the program only says
+what to add.</p>
+<h4 id="a.tavi-121">122a.tavi</h4>
+<pre class="tavi"><code>class Tally {
+  counts = new Map&lt;string, number&gt;()
+  add(word: string) {
+    this.counts.set(word, (this.counts.get(word) ?? 0) + 1)
+  }
+}
+const tally = new Tally()
+for (const word of (await readText()).toLowerCase().split(/\s+/)) {
+  if (word) tally.add(word)
+}
+for (const [word, n] of tally.counts) print(word, n)</code></pre>
+<h4 id="run-in-the-terminal-242">Run in the terminal</h4>
+<div class="sourceCode" id="cb755"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb755-1"><a href="#cb755-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 122a.tavi <span class="at">--input</span> <span class="st">&#39;To be or not to be&#39;</span></span></code></pre></div>
+<h4 id="expected-output-242">Expected output</h4>
+<pre class="text"><code>to: 2
+be: 2
+or: 1
+not: 1</code></pre>
+<h4 id="try-it-before-turning-the-page-121">Try it before turning the
+page</h4>
+<p>Print only the most common word and how often it appears.</p>
+<h4 id="worked-exercise-122">Worked exercise 122</h4>
+<h4 id="b.tavi-121">122b.tavi</h4>
+<pre class="tavi"><code>class Tally {
+  counts = new Map&lt;string, number&gt;()
+  add(word: string) {
+    this.counts.set(word, (this.counts.get(word) ?? 0) + 1)
+  }
+  top() {
+    return [...this.counts].sort((a, b) =&gt; b[1] - a[1])[0]
+  }
+}
+const tally = new Tally()
+for (const word of (await readText()).toLowerCase().split(/\s+/)) {
+  if (word) tally.add(word)
+}
+const [word, n] = tally.top()
+print(&quot;Most common&quot;, word)
+print(&quot;Times&quot;, n)</code></pre>
+<h4 id="run-in-the-terminal-243">Run in the terminal</h4>
+<div class="sourceCode" id="cb758"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb758-1"><a href="#cb758-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 122b.tavi <span class="at">--input</span> <span class="st">&#39;To be or not to be&#39;</span></span></code></pre></div>
+<h4 id="expected-output-243">Expected output</h4>
+<pre class="text"><code>Most common: to
+Times: 2</code></pre>
+<h4 id="what-to-notice-121">What to notice</h4>
+<p>A Map keeps the order in which keys arrived and sort is stable, so a
+tie goes to the word seen first. Here to and be both appear twice and to
+wins.</p>
+<h3 id="split-a-program-into-modules">123. Split a program into
+modules</h3>
+<p>Move word splitting into its own file so another program can reuse
+it. The helper is a generator: it hands out one word at a time instead
+of building a whole list.</p>
+<h4 id="words.tavi">123-words.tavi</h4>
+<pre class="tavi"><code>export function* words(text: string): Generator&lt;string&gt; {
+  for (const [word] of text.toLowerCase().matchAll(/\p{L}+/gu)) yield word
+}</code></pre>
+<h4 id="a.tavi-122">123a.tavi</h4>
+<pre class="tavi"><code>import { words } from &quot;./123-words.tavi&quot;
+let count = 0
+for (const _ of words(await readText())) count += 1
+print(&quot;Words&quot;, count)</code></pre>
+<h4 id="run-in-the-terminal-244">Run in the terminal</h4>
+<div class="sourceCode" id="cb762"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb762-1"><a href="#cb762-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 123a.tavi <span class="at">--input</span> <span class="st">&#39;Café, café! Naïve façade.&#39;</span></span></code></pre></div>
+<h4 id="expected-output-244">Expected output</h4>
+<pre class="text"><code>Words: 4</code></pre>
+<h4 id="try-it-before-turning-the-page-122">Try it before turning the
+page</h4>
+<p>Count the distinct words instead, still using the helper.</p>
+<h4 id="worked-exercise-123">Worked exercise 123</h4>
+<h4 id="b.tavi-122">123b.tavi</h4>
+<pre class="tavi"><code>import { words } from &quot;./123-words.tavi&quot;
+const seen = new Set(words(await readText()))
+print(&quot;Distinct&quot;, seen.size)</code></pre>
+<h4 id="run-in-the-terminal-245">Run in the terminal</h4>
+<div class="sourceCode" id="cb765"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb765-1"><a href="#cb765-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 123b.tavi <span class="at">--input</span> <span class="st">&#39;Café, café! Naïve façade.&#39;</span></span></code></pre></div>
+<h4 id="expected-output-245">Expected output</h4>
+<pre class="text"><code>Distinct: 3</code></pre>
+<h4 id="what-to-notice-122">What to notice</h4>
+<p>The pattern treats accented letters as letters, so café and façade
+stay whole. Tavi checks the helper together with the program: a
+misspelled name in either file is reported with its own file and
+line.</p>
+<h3 id="give-a-number-a-rule">124. Give a number a rule</h3>
+<p>A score must lie between 0 and 100. A refinement type writes the rule
+once. Percent.check returns the value when it obeys the rule and stops
+the program with a clear message when it does not.</p>
+<h4 id="a.tavi-123">124a.tavi</h4>
+<pre class="tavi"><code>type Percent = number where self &gt;= 0 &amp;&amp; self &lt;= 100
+const raw = Number(await readText())
+const score: Percent = Percent.check(raw)
+print(&quot;Score&quot;, score)</code></pre>
+<h4 id="run-in-the-terminal-246">Run in the terminal</h4>
+<div class="sourceCode" id="cb768"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb768-1"><a href="#cb768-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 124a.tavi <span class="at">--input</span> 64</span></code></pre></div>
+<h4 id="expected-output-246">Expected output</h4>
+<pre class="text"><code>Score: 64</code></pre>
+<h4 id="try-it-before-turning-the-page-123">Try it before turning the
+page</h4>
+<p>Report a score of 140 as out of range instead of stopping.</p>
+<h4 id="worked-exercise-124">Worked exercise 124</h4>
+<h4 id="b.tavi-123">124b.tavi</h4>
+<pre class="tavi"><code>type Percent = number where self &gt;= 0 &amp;&amp; self &lt;= 100
+const raw = Number(await readText())
+if (Percent.is(raw)) print(&quot;Score&quot;, raw)
+else print(&quot;Out of range&quot;, raw)</code></pre>
+<h4 id="run-in-the-terminal-247">Run in the terminal</h4>
+<div class="sourceCode" id="cb771"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb771-1"><a href="#cb771-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 124b.tavi <span class="at">--input</span> 140</span></code></pre></div>
+<h4 id="expected-output-247">Expected output</h4>
+<pre class="text"><code>Out of range: 140</code></pre>
+<h4 id="what-to-notice-123">What to notice</h4>
+<p>Use is to branch and check to insist. tavi check goes further: a
+literal such as const top: Percent = 140 is refused before the program
+runs, with the rule it breaks.</p>
+<h3 id="build-one-rule-on-another">125. Build one rule on another</h3>
+<p>Summer months are months first. A refined type can be the base of
+another, and a value has to pass both rules.</p>
+<h4 id="a.tavi-124">125a.tavi</h4>
+<pre class="tavi"><code>type Month = number where self &gt;= 1 &amp;&amp; self &lt;= 12
+type Summer = Month where self &gt;= 6 &amp;&amp; self &lt;= 8
+for (const m of [5, 7, 12]) print(String(m), Summer.is(m) ? &quot;summer&quot; : &quot;not summer&quot;)</code></pre>
+<h4 id="run-in-the-terminal-248">Run in the terminal</h4>
+<div class="sourceCode" id="cb774"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb774-1"><a href="#cb774-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 125a.tavi</span></code></pre></div>
+<h4 id="expected-output-248">Expected output</h4>
+<pre class="text"><code>5: not summer
+7: summer
+12: not summer</code></pre>
+<h4 id="try-it-before-turning-the-page-124">Try it before turning the
+page</h4>
+<p>Check 13 as a summer month and print the message the program
+gives.</p>
+<h4 id="worked-exercise-125">Worked exercise 125</h4>
+<h4 id="b.tavi-124">125b.tavi</h4>
+<pre class="tavi"><code>type Month = number where self &gt;= 1 &amp;&amp; self &lt;= 12
+type Summer = Month where self &gt;= 6 &amp;&amp; self &lt;= 8
+try {
+  Summer.check(13)
+} catch (e) {
+  print((e as Error).message)
+}</code></pre>
+<h4 id="run-in-the-terminal-249">Run in the terminal</h4>
+<div class="sourceCode" id="cb777"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb777-1"><a href="#cb777-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 125b.tavi</span></code></pre></div>
+<h4 id="expected-output-249">Expected output</h4>
+<pre class="text"><code>13 is not a valid Month (self &gt;= 1 &amp;&amp; self &lt;= 12)</code></pre>
+<h4 id="what-to-notice-124">What to notice</h4>
+<p>The base rule is checked first, so the message names Month, the rule
+13 actually breaks. Catch a RefinementError where bad input is expected
+and let it stop the program everywhere else.</p>
+<h3 id="test-a-function-on-many-inputs">126. Test a function on many
+inputs</h3>
+<p>Instead of choosing examples by hand, describe what must always be
+true and let Tavi try a hundred random inputs. –seed makes the run
+repeat exactly.</p>
+<h4 id="a.tavi-125">126a.tavi</h4>
+<pre class="tavi"><code>import { test, equal } from &quot;test&quot;
+export const clamp = (n: number, lo: number, hi: number) =&gt; Math.min(Math.max(n, lo), hi)
+test(&quot;clamp stays in range&quot;, t =&gt; {
+  const v = clamp(t.int(-1000, 1000), 0, 10)
+  equal(v &gt;= 0 &amp;&amp; v &lt;= 10, true)
+})</code></pre>
+<h4 id="run-in-the-terminal-250">Run in the terminal</h4>
+<div class="sourceCode" id="cb780"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb780-1"><a href="#cb780-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test 126a.tavi <span class="at">--seed</span> 1</span></code></pre></div>
+<h4 id="expected-output-250">Expected output</h4>
+<pre class="text"><code>126a.tavi
+  ok    clamp stays in range (100 cases)
+PASS • 1 passed</code></pre>
+<h4 id="try-it-before-turning-the-page-125">Try it before turning the
+page</h4>
+<p>Add a second property: a number already in range comes back
+unchanged.</p>
+<h4 id="worked-exercise-126">Worked exercise 126</h4>
+<h4 id="b.tavi-125">126b.tavi</h4>
+<pre class="tavi"><code>import { test, equal } from &quot;test&quot;
+export const clamp = (n: number, lo: number, hi: number) =&gt; Math.min(Math.max(n, lo), hi)
+test(&quot;clamp stays in range&quot;, t =&gt; {
+  const v = clamp(t.int(-1000, 1000), 0, 10)
+  equal(v &gt;= 0 &amp;&amp; v &lt;= 10, true)
+})
+test(&quot;clamp keeps numbers in range&quot;, t =&gt; {
+  const n = t.int(0, 10)
+  equal(clamp(n, 0, 10), n)
+})</code></pre>
+<h4 id="run-in-the-terminal-251">Run in the terminal</h4>
+<div class="sourceCode" id="cb783"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb783-1"><a href="#cb783-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test 126b.tavi <span class="at">--seed</span> 1</span></code></pre></div>
+<h4 id="expected-output-251">Expected output</h4>
+<pre class="text"><code>126b.tavi
+  ok    clamp stays in range (100 cases)
+  ok    clamp keeps numbers in range (100 cases)
+PASS • 2 passed</code></pre>
+<h4 id="what-to-notice-125">What to notice</h4>
+<p>When a property fails, Tavi looks for a smaller input that still
+fails and prints it with the seed to repeat the run. Tests do nothing
+when the file runs as a program.</p>
+<h3 id="test-without-touching-the-disk">127. Test without touching the
+disk</h3>
+<p>A function counts the notes in a folder. In the test, provide hands
+it a folder that lives in memory, so the result never depends on the
+machine.</p>
+<h4 id="a.tavi-126">127a.tavi</h4>
+<pre class="tavi"><code>import { files, provide, memoryFiles } from &quot;effects&quot;
+import { test, equal } from &quot;test&quot;
+export function countNotes(dir: string) {
+  return files.list(dir).filter(name =&gt; name.endsWith(&quot;.md&quot;)).length
+}
+test(&quot;counts only notes&quot;, () =&gt; provide({ files: memoryFiles({ &quot;notes/a.md&quot;: &quot;&quot;, &quot;notes/b.md&quot;: &quot;&quot;, &quot;notes/c.txt&quot;: &quot;&quot; }) }, () =&gt; {
+  equal(countNotes(&quot;notes&quot;), 2)
+}))</code></pre>
+<h4 id="run-in-the-terminal-252">Run in the terminal</h4>
+<div class="sourceCode" id="cb786"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb786-1"><a href="#cb786-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test 127a.tavi</span></code></pre></div>
+<h4 id="expected-output-252">Expected output</h4>
+<pre class="text"><code>127a.tavi
+  ok    counts only notes
+PASS • 1 passed</code></pre>
+<h4 id="try-it-before-turning-the-page-126">Try it before turning the
+page</h4>
+<p>Prove that a save which fails halfway leaves the earlier version
+intact.</p>
+<h4 id="worked-exercise-127">Worked exercise 127</h4>
+<h4 id="b.tavi-126">127b.tavi</h4>
+<pre class="tavi"><code>import { files, provide, faultyFiles } from &quot;effects&quot;
+import { test, equal, throws } from &quot;test&quot;
+test(&quot;a failed save keeps the first version&quot;, () =&gt; provide({ files: faultyFiles({ failWrite: 2 }) }, () =&gt; {
+  files.write(&quot;note.md&quot;, &quot;first&quot;)
+  throws(() =&gt; files.write(&quot;note.md&quot;, &quot;second&quot;), &quot;I/O&quot;)
+  equal(files.read(&quot;note.md&quot;), &quot;first&quot;)
+}))</code></pre>
+<h4 id="run-in-the-terminal-253">Run in the terminal</h4>
+<div class="sourceCode" id="cb789"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb789-1"><a href="#cb789-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test 127b.tavi</span></code></pre></div>
+<h4 id="expected-output-253">Expected output</h4>
+<pre class="text"><code>127b.tavi
+  ok    a failed save keeps the first version
+PASS • 1 passed</code></pre>
+<h4 id="what-to-notice-126">What to notice</h4>
+<p>faultyFiles fails the write you name, which is hard to arrange with a
+real disk. Run tavi check –effects on a file to list the services each
+function reaches, through every function it calls.</p>
+<h3 id="run-two-jobs-at-once">128. Run two jobs at once</h3>
+<p>Two steps each wait 200 milliseconds. all starts both and waits for
+both, so together they take about as long as one.</p>
+<h4 id="a.tavi-127">128a.tavi</h4>
+<pre class="tavi"><code>import { all, sleep } from &quot;tasks&quot;
+const started = Date.now()
+const [a, b] = await all([
+  async (s: AbortSignal) =&gt; { await sleep(200, s); return &quot;fetched&quot; },
+  async (s: AbortSignal) =&gt; { await sleep(200, s); return &quot;parsed&quot; },
+])
+print(&quot;Results&quot;, a + &quot; and &quot; + b)
+print(&quot;Ran together&quot;, Date.now() - started &lt; 350 ? &quot;yes&quot; : &quot;no&quot;)</code></pre>
+<h4 id="run-in-the-terminal-254">Run in the terminal</h4>
+<div class="sourceCode" id="cb792"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb792-1"><a href="#cb792-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 128a.tavi</span></code></pre></div>
+<h4 id="expected-output-254">Expected output</h4>
+<pre class="text"><code>Results: fetched and parsed
+Ran together: yes</code></pre>
+<h4 id="try-it-before-turning-the-page-127">Try it before turning the
+page</h4>
+<p>Ask a mirror and the origin at the same time and keep whichever
+answers first.</p>
+<h4 id="worked-exercise-128">Worked exercise 128</h4>
+<h4 id="b.tavi-127">128b.tavi</h4>
+<pre class="tavi"><code>import { raceOk, sleep } from &quot;tasks&quot;
+const winner = await raceOk([
+  async (s: AbortSignal) =&gt; { await sleep(300, s); return &quot;mirror&quot; },
+  async (s: AbortSignal) =&gt; { await sleep(50, s); return &quot;origin&quot; },
+])
+print(&quot;First answer&quot;, winner)</code></pre>
+<h4 id="run-in-the-terminal-255">Run in the terminal</h4>
+<div class="sourceCode" id="cb795"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb795-1"><a href="#cb795-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 128b.tavi</span></code></pre></div>
+<h4 id="expected-output-255">Expected output</h4>
+<pre class="text"><code>First answer: origin</code></pre>
+<h4 id="what-to-notice-127">What to notice</h4>
+<p>The slower task is cancelled through its signal and waited for, so
+nothing keeps running after the answer. raceOk skips tasks that fail.
+race takes the first to finish, success or not.</p>
+<h3 id="give-up-after-a-deadline">129. Give up after a deadline</h3>
+<p>A step should never hold the program for more than a tenth of a
+second. timeout cancels it and throws a TimeoutError.</p>
+<h4 id="a.tavi-128">129a.tavi</h4>
+<pre class="tavi"><code>import { timeout, sleep, TimeoutError } from &quot;tasks&quot;
+try {
+  await timeout(100, s =&gt; sleep(5000, s))
+} catch (e) {
+  print(&quot;Gave up&quot;, e instanceof TimeoutError ? &quot;timeout&quot; : &quot;other&quot;)
+}</code></pre>
+<h4 id="run-in-the-terminal-256">Run in the terminal</h4>
+<div class="sourceCode" id="cb798"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb798-1"><a href="#cb798-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 129a.tavi</span></code></pre></div>
+<h4 id="expected-output-256">Expected output</h4>
+<pre class="text"><code>Gave up: timeout</code></pre>
+<h4 id="try-it-before-turning-the-page-128">Try it before turning the
+page</h4>
+<p>Run five jobs, but never more than two at a time, and report the most
+that ran together.</p>
+<h4 id="worked-exercise-129">Worked exercise 129</h4>
+<h4 id="b.tavi-128">129b.tavi</h4>
+<pre class="tavi"><code>import { scope, sleep } from &quot;tasks&quot;
+let now = 0
+let most = 0
+await scope({ max: 2 }, async ({ fork }) =&gt; {
+  for (let i = 0; i &lt; 5; i++) fork(async () =&gt; {
+    now += 1
+    most = Math.max(most, now)
+    await sleep(20)
+    now -= 1
+  })
+})
+print(&quot;Most at once&quot;, most)</code></pre>
+<h4 id="run-in-the-terminal-257">Run in the terminal</h4>
+<div class="sourceCode" id="cb801"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb801-1"><a href="#cb801-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 129b.tavi</span></code></pre></div>
+<h4 id="expected-output-257">Expected output</h4>
+<pre class="text"><code>Most at once: 2</code></pre>
+<h4 id="what-to-notice-128">What to notice</h4>
+<p>scope waits for every task it started before it returns, including
+ones still cleaning up. Use max to stay inside a rate limit.</p>
+<h3 id="check-a-design-before-building-it">130. Check a design before
+building it</h3>
+<p>An airlock has two doors that must never be open together. The model
+checker visits every state the doors can reach and proves the rule
+holds.</p>
+<h4 id="a.tavi-129">130a.tavi</h4>
+<pre class="tavi"><code>import { prove } from &quot;verify&quot;
+type Doors = { inner: boolean; outer: boolean }
+const report = prove({
+  init: { inner: false, outer: false },
+  actions: [&quot;inner&quot;, &quot;outer&quot;] as const,
+  next(d: Doors, door: &quot;inner&quot; | &quot;outer&quot;) {
+    const other = door === &quot;inner&quot; ? &quot;outer&quot; : &quot;inner&quot;
+    if (!d[door] &amp;&amp; d[other]) return null
+    d[door] = !d[door]
+  },
+  rules: { &quot;never both open&quot;: (d: Doors) =&gt; !(d.inner &amp;&amp; d.outer) },
+})
+print(&quot;States&quot;, report.states)</code></pre>
+<h4 id="run-in-the-terminal-258">Run in the terminal</h4>
+<div class="sourceCode" id="cb804"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb804-1"><a href="#cb804-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 130a.tavi</span></code></pre></div>
+<h4 id="expected-output-258">Expected output</h4>
+<pre class="text"><code>States: 3</code></pre>
+<h4 id="try-it-before-turning-the-page-129">Try it before turning the
+page</h4>
+<p>Remove the interlock and print the steps that break the rule.</p>
+<h4 id="worked-exercise-130">Worked exercise 130</h4>
+<h4 id="b.tavi-129">130b.tavi</h4>
+<pre class="tavi"><code>import { explore } from &quot;verify&quot;
+type Doors = { inner: boolean; outer: boolean }
+const report = explore({
+  init: { inner: false, outer: false },
+  actions: [&quot;inner&quot;, &quot;outer&quot;] as const,
+  next(d: Doors, door: &quot;inner&quot; | &quot;outer&quot;) { d[door] = !d[door] },
+  rules: { &quot;never both open&quot;: (d: Doors) =&gt; !(d.inner &amp;&amp; d.outer) },
+})
+print(&quot;Broken rule&quot;, report.rule ?? &quot;none&quot;)
+for (const step of report.path) print(&quot;Step&quot;, step.action ?? &quot;start&quot;)</code></pre>
+<h4 id="run-in-the-terminal-259">Run in the terminal</h4>
+<div class="sourceCode" id="cb807"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb807-1"><a href="#cb807-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 130b.tavi</span></code></pre></div>
+<h4 id="expected-output-259">Expected output</h4>
+<pre class="text"><code>Broken rule: never both open
+Step: start
+Step: inner
+Step: outer</code></pre>
+<h4 id="what-to-notice-129">What to notice</h4>
+<p>The search goes nearest state first, so the path it reports is a
+shortest one. Returning null from next says an action cannot happen in
+that state, which is how the interlock is written.</p>
+<h3 id="hand-out-values-one-at-a-time">131. Hand out values one at a
+time</h3>
+<p>A generator produces the names of the days from a starting day.
+Nothing is computed until the program asks for the next value.</p>
+<h4 id="a.tavi-130">131a.tavi</h4>
+<pre class="tavi"><code>function* weekdays(start: number, count: number) {
+  const names = [&quot;Sun&quot;, &quot;Mon&quot;, &quot;Tue&quot;, &quot;Wed&quot;, &quot;Thu&quot;, &quot;Fri&quot;, &quot;Sat&quot;]
+  for (let i = 0; i &lt; count; i++) yield names[(start + i) % 7]
+}
+print(&quot;Week&quot;, [...weekdays(1, 5)].join(&quot; &quot;))</code></pre>
+<h4 id="run-in-the-terminal-260">Run in the terminal</h4>
+<div class="sourceCode" id="cb810"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb810-1"><a href="#cb810-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 131a.tavi</span></code></pre></div>
+<h4 id="expected-output-260">Expected output</h4>
+<pre class="text"><code>Week: Mon Tue Wed Thu Fri</code></pre>
+<h4 id="try-it-before-turning-the-page-130">Try it before turning the
+page</h4>
+<p>Starting on a Thursday, list the working days in the next ten
+days.</p>
+<h4 id="worked-exercise-131">Worked exercise 131</h4>
+<h4 id="b.tavi-130">131b.tavi</h4>
+<pre class="tavi"><code>function* workdays(start: number, count: number) {
+  const names = [&quot;Sun&quot;, &quot;Mon&quot;, &quot;Tue&quot;, &quot;Wed&quot;, &quot;Thu&quot;, &quot;Fri&quot;, &quot;Sat&quot;]
+  for (let i = 0; i &lt; count; i++) {
+    const day = (start + i) % 7
+    if (day !== 0 &amp;&amp; day !== 6) yield names[day]
+  }
+}
+print(&quot;Workdays&quot;, [...workdays(4, 10)].join(&quot; &quot;))</code></pre>
+<h4 id="run-in-the-terminal-261">Run in the terminal</h4>
+<div class="sourceCode" id="cb813"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb813-1"><a href="#cb813-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 131b.tavi</span></code></pre></div>
+<h4 id="expected-output-261">Expected output</h4>
+<pre class="text"><code>Workdays: Thu Fri Mon Tue Wed Thu Fri</code></pre>
+<h4 id="what-to-notice-130">What to notice</h4>
+<p>Filtering inside the generator means the caller never sees a weekend.
+Spread a generator into an array only when it is finite.</p>
+<h3 id="read-a-file-line-by-line">132. Read a file line by line</h3>
+<p>Add up the amounts in a small CSV. readLine returns one line at a
+time and null at the end, so a large file never has to fit in memory at
+once.</p>
+<h4 id="a.tavi-131">132a.tavi</h4>
+<pre class="tavi"><code>import { readLine } from &quot;cli&quot;
+let total = 0
+let line: string | null
+while ((line = await readLine()) !== null) {
+  const amount = Number(line.split(&quot;,&quot;)[1])
+  if (!Number.isNaN(amount)) total += amount
+}
+print(&quot;Total&quot;, total)</code></pre>
+<h4 id="run-in-the-terminal-262">Run in the terminal</h4>
+<div class="sourceCode" id="cb816"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb816-1"><a href="#cb816-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 132a.tavi <span class="at">--input-file</span> 132a.in</span></code></pre></div>
+<h4 id="expected-output-262">Expected output</h4>
+<pre class="text"><code>Total: 13.75</code></pre>
+<h4 id="try-it-before-turning-the-page-131">Try it before turning the
+page</h4>
+<p>The export gained a notes section after a blank line. Stop at the
+blank line.</p>
+<h4 id="worked-exercise-132">Worked exercise 132</h4>
+<h4 id="b.tavi-131">132b.tavi</h4>
+<pre class="tavi"><code>import { readLine } from &quot;cli&quot;
+let total = 0
+let line: string | null
+while ((line = await readLine()) !== null) {
+  if (line === &quot;&quot;) break
+  const amount = Number(line.split(&quot;,&quot;)[1])
+  if (!Number.isNaN(amount)) total += amount
+}
+print(&quot;Total&quot;, total)</code></pre>
+<h4 id="run-in-the-terminal-263">Run in the terminal</h4>
+<div class="sourceCode" id="cb819"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb819-1"><a href="#cb819-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 132b.tavi <span class="at">--input-file</span> 132b.in</span></code></pre></div>
+<h4 id="expected-output-263">Expected output</h4>
+<pre class="text"><code>Total: 13.75</code></pre>
+<h4 id="what-to-notice-131">What to notice</h4>
+<p>The header row has no number in its second column, so Number gives
+NaN and the line is skipped. Without the break the notes line would add
+99 to the total.</p>
+<h2 id="the-tavi-field-guide">17. The Tavi field guide</h2>
 <p>Run the commands in each section from the directory specified there.
 The links point to the corresponding section of the online
 documentation.</p>
@@ -4414,22 +4928,22 @@ documentation.</p>
 executable</h3>
 <p>A working command can still point to an old release. If the compiler
 rejects an import, check the executable before editing your program. The
-commands in this chapter use Tavi 0.3.5 for Linux or macOS.</p>
-<div class="sourceCode" id="cb748"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb748-1"><a href="#cb748-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> <span class="at">-a</span> tavi</span>
-<span id="cb748-2"><a href="#cb748-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">--version</span></span>
-<span id="cb748-3"><a href="#cb748-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> info ui</span></code></pre></div>
+commands in this chapter use Tavi 0.4.3 for Linux or macOS.</p>
+<div class="sourceCode" id="cb821"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb821-1"><a href="#cb821-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> <span class="at">-a</span> tavi</span>
+<span id="cb821-2"><a href="#cb821-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">--version</span></span>
+<span id="cb821-3"><a href="#cb821-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> info ui</span></code></pre></div>
 <h4 id="if-you-see-unknown-package-ui">If you see Unknown package
 ui</h4>
 <p>Version 0.2.3 had twelve bundled packages. Tavi UI and c0mpute
 arrived in 0.2.4, live stats in 0.2.5 and automatic port selection by
 default in 0.2.6. Run tavi upgrade. If you only get usage text,
 reinstall and check the installed path directly.</p>
-<div class="sourceCode" id="cb749"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb749-1"><a href="#cb749-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tavi.pit.world/install.sh <span class="kw">|</span> <span class="fu">sh</span></span>
-<span id="cb749-2"><a href="#cb749-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
-<span id="cb749-3"><a href="#cb749-3" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin/tavi&quot;</span> <span class="at">--version</span></span>
-<span id="cb749-4"><a href="#cb749-4" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin/tavi&quot;</span> info ui</span></code></pre></div>
+<div class="sourceCode" id="cb822"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb822-1"><a href="#cb822-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tavi.pit.world/install.sh <span class="kw">|</span> <span class="fu">sh</span></span>
+<span id="cb822-2"><a href="#cb822-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
+<span id="cb822-3"><a href="#cb822-3" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin/tavi&quot;</span> <span class="at">--version</span></span>
+<span id="cb822-4"><a href="#cb822-4" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin/tavi&quot;</span> info ui</span></code></pre></div>
 <h4 id="how-to-tell-it-worked">How to tell it worked</h4>
 <p>Look for ui@0.2.0 in the module details. The module and compiler have
 separate version numbers. If the bare command still shows an old
@@ -4442,47 +4956,47 @@ reference</a></p>
 want a new project. Tavi refuses to overwrite existing projects. The
 ZIPs at the link below provide the same starting points without running
 a generator.</p>
-<div class="sourceCode" id="cb750"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb750-1"><a href="#cb750-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new <span class="at">--list</span></span></code></pre></div>
+<div class="sourceCode" id="cb823"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb823-1"><a href="#cb823-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new <span class="at">--list</span></span></code></pre></div>
 <h4 id="one-repository-or-a-single-target">One repository or a single
 target</h4>
-<div class="sourceCode" id="cb751"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb751-1"><a href="#cb751-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new app my-app</span>
-<span id="cb751-2"><a href="#cb751-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new form workshop</span>
-<span id="cb751-3"><a href="#cb751-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new charts my-charts</span>
-<span id="cb751-4"><a href="#cb751-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new ios my-ios</span>
-<span id="cb751-5"><a href="#cb751-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new android my-android</span>
-<span id="cb751-6"><a href="#cb751-6" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new desktop my-desktop</span>
-<span id="cb751-7"><a href="#cb751-7" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new pwa my-pwa</span></code></pre></div>
+<div class="sourceCode" id="cb824"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb824-1"><a href="#cb824-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new app my-app</span>
+<span id="cb824-2"><a href="#cb824-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new form workshop</span>
+<span id="cb824-3"><a href="#cb824-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new charts my-charts</span>
+<span id="cb824-4"><a href="#cb824-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new ios my-ios</span>
+<span id="cb824-5"><a href="#cb824-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new android my-android</span>
+<span id="cb824-6"><a href="#cb824-6" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new desktop my-desktop</span>
+<span id="cb824-7"><a href="#cb824-7" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new pwa my-pwa</span></code></pre></div>
 <h4 id="command-line-and-integration-projects">Command-line and
 integration projects</h4>
-<div class="sourceCode" id="cb752"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb752-1"><a href="#cb752-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new cli my-cli</span>
-<span id="cb752-2"><a href="#cb752-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new mcp my-tools</span>
-<span id="cb752-3"><a href="#cb752-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new c0mpute fleet</span></code></pre></div>
+<div class="sourceCode" id="cb825"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb825-1"><a href="#cb825-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new cli my-cli</span>
+<span id="cb825-2"><a href="#cb825-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new mcp my-tools</span>
+<span id="cb825-3"><a href="#cb825-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new c0mpute fleet</span></code></pre></div>
 <p>The app includes five targets. The desktop folder has Linux and macOS
 shells. For the full kit, tavi install starter app my-app is an
 alternative spelling. Run only one of the creation commands for a given
 name.</p>
 <p>If you downloaded the monorepo, unzip it and enter tavi-app. If you
 ran the first command above, enter my-app. For multi-field forms, see
-pages 254–257.</p>
+pages 278–281.</p>
 <p><a href="https://tavi.pit.world/docs#starters">Online
 reference</a></p>
 <h3 id="change-one-screen-everywhere">Change one screen everywhere</h3>
 <p>Open packages/shared/main.tavi. Change the title passed to screen
 from Draft to Field Notes. Keep the metrics intact for your first
 test.</p>
-<div class="sourceCode" id="cb753"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb753-1"><a href="#cb753-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
-<span id="cb753-2"><a href="#cb753-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run packages/shared/main.tavi <span class="at">--</span> Hello Tavi</span></code></pre></div>
+<div class="sourceCode" id="cb826"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb826-1"><a href="#cb826-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
+<span id="cb826-2"><a href="#cb826-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run packages/shared/main.tavi <span class="at">--</span> Hello Tavi</span></code></pre></div>
 <pre class="text"><code>Words: 2
 Characters: 10
 UTF-8 bytes: 10
 200 character goal: 5</code></pre>
 <h4 id="preview-the-browser-version">Preview the browser version</h4>
-<div class="sourceCode" id="cb755"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb755-1"><a href="#cb755-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">--directory</span> apps/pwa</span></code></pre></div>
+<div class="sourceCode" id="cb828"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb828-1"><a href="#cb828-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">--directory</span> apps/pwa</span></code></pre></div>
 <p>Follow the printed address. Verify the new title. Choose Try a sample
 and expect 12 words and 70 characters. Clear should reset every value.
 Press Ctrl+C in the terminal to stop serving.</p>
@@ -4521,9 +5035,9 @@ replaces it with an empty string. Both actions update every result. You
 can use either button or both, once each.</p>
 <h4 id="run-the-sample-from-a-terminal">Run the sample from a
 terminal</h4>
-<div class="sourceCode" id="cb757"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb757-1"><a href="#cb757-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run main.tavi <span class="at">--</span> Hello Tavi</span>
-<span id="cb757-2"><a href="#cb757-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run main.tavi <span class="at">--</span> <span class="at">--sample</span></span></code></pre></div>
+<div class="sourceCode" id="cb830"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb830-1"><a href="#cb830-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run main.tavi <span class="at">--</span> Hello Tavi</span>
+<span id="cb830-2"><a href="#cb830-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run main.tavi <span class="at">--</span> <span class="at">--sample</span></span></code></pre></div>
 <p>The second command passes –sample to the program. Expect 12 words, 70
 characters, 70 bytes and 35 for the percentage. Clear is a graphical
 action.</p>
@@ -4540,8 +5054,8 @@ const words = title.words()
 metric(&quot;Words remaining&quot;, 8 - words)
 metric(&quot;Goal percent&quot;, percentUsed(words, 8))
 progressBar(&quot;Word goal&quot;, words, 8)</code></pre>
-<div class="sourceCode" id="cb759"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb759-1"><a href="#cb759-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run goal.tavi <span class="at">--</span> <span class="at">--sample</span></span></code></pre></div>
+<div class="sourceCode" id="cb832"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb832-1"><a href="#cb832-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run goal.tavi <span class="at">--</span> <span class="at">--sample</span></span></code></pre></div>
 <pre class="text"><code>Words remaining: 6
 Goal percent: 25
 Word goal: 25</code></pre>
@@ -4549,9 +5063,9 @@ Word goal: 25</code></pre>
 <p>metric shows text or a number. percentUsed accepts a computed,
 nonzero maximum. progressBar needs a positive number literal. Put labels
 in double quotes.</p>
-<div class="sourceCode" id="cb761"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb761-1"><a href="#cb761-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web goal.tavi <span class="kw">&amp;&amp;</span></span>
-<span id="cb761-2"><a href="#cb761-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
+<div class="sourceCode" id="cb834"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb834-1"><a href="#cb834-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web goal.tavi <span class="kw">&amp;&amp;</span></span>
+<span id="cb834-2"><a href="#cb834-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
 <p>Type nine words. The count drops to −1 and the label reaches 112.5%.
 The goal does not limit typing. For custom events or navigation, edit
 the platform shells.</p>
@@ -4570,9 +5084,9 @@ form(
   button({type: &quot;submit&quot;}, &quot;Review&quot;),
   button({type: &quot;reset&quot;}, &quot;Reset&quot;)
 )</code></pre>
-<div class="sourceCode" id="cb763"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb763-1"><a href="#cb763-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web signup.tavi <span class="kw">&amp;&amp;</span></span>
-<span id="cb763-2"><a href="#cb763-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
+<div class="sourceCode" id="cb836"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb836-1"><a href="#cb836-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web signup.tavi <span class="kw">&amp;&amp;</span></span>
+<span id="cb836-2"><a href="#cb836-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
 <p>Open the printed address. Choose Review with an empty name, then
 enter an invalid email. The browser checks each field before submitting.
 Try Ada and ada@example.org.</p>
@@ -4599,9 +5113,9 @@ form(
   ),
   button(&quot;Review&quot;)
 )</code></pre>
-<div class="sourceCode" id="cb766"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb766-1"><a href="#cb766-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web preferences.tavi <span class="kw">&amp;&amp;</span></span>
-<span id="cb766-2"><a href="#cb766-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
+<div class="sourceCode" id="cb839"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb839-1"><a href="#cb839-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web preferences.tavi <span class="kw">&amp;&amp;</span></span>
+<span id="cb839-2"><a href="#cb839-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
 <p>Select a date, a level and an accent color. Choose Pro and EPUB.
 Review displays each named value as text. Select Reset to return to the
 initial choices.</p>
@@ -4624,10 +5138,10 @@ run</h4>
 <p>Suppose your server accepts form submissions at /api/signup on port
 3000. Build a web app and proxy the API from the same origin. Verify the
 response and the stored record on your server.</p>
-<div class="sourceCode" id="cb768"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb768-1"><a href="#cb768-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web submit.tavi</span>
-<span id="cb768-2"><a href="#cb768-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="dt">\</span></span>
-<span id="cb768-3"><a href="#cb768-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--proxy</span> /api=http://127.0.0.1:3000</span></code></pre></div>
+<div class="sourceCode" id="cb841"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb841-1"><a href="#cb841-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web submit.tavi</span>
+<span id="cb841-2"><a href="#cb841-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="dt">\</span></span>
+<span id="cb841-3"><a href="#cb841-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--proxy</span> /api=http://127.0.0.1:3000</span></code></pre></div>
 <p>The static server does not save signups. Validate fields again on the
 backend and use HTTPS in production. File uploads need
 multipart/form-data. Test them in a browser. Mobile projects may require
@@ -4654,17 +5168,17 @@ table({id: &quot;tests&quot;},
   tr(th(&quot;Suite&quot;), th(&quot;Passed&quot;)),
   tr(td(&quot;Forms&quot;), td(12))
 )</code></pre>
-<div class="sourceCode" id="cb770"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb770-1"><a href="#cb770-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run overview.tavi <span class="op">&gt;</span> report.html</span></code></pre></div>
+<div class="sourceCode" id="cb843"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb843-1"><a href="#cb843-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run overview.tavi <span class="op">&gt;</span> report.html</span></code></pre></div>
 <p>Open report.html in a browser. The compiled command emits a
 standalone document. Use style with a CSS string to customize the
 presentation. Tavi escapes ordinary child text. The browser interprets
 the markup.</p>
 <h4 id="ship-the-workshop-example">Ship the workshop example</h4>
-<div class="sourceCode" id="cb771"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb771-1"><a href="#cb771-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new form workshop</span>
-<span id="cb771-2"><a href="#cb771-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> workshop</span>
-<span id="cb771-3"><a href="#cb771-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> apps/pwa</span></code></pre></div>
+<div class="sourceCode" id="cb844"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb844-1"><a href="#cb844-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new form workshop</span>
+<span id="cb844-2"><a href="#cb844-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> workshop</span>
+<span id="cb844-3"><a href="#cb844-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> apps/pwa</span></code></pre></div>
 <p>Edit packages/shared/main.tavi, stop the server and run tavi sync.
 The PWA uses your browser. Linux needs GTK 3 and WebKitGTK 4.1. Apple
 projects use WKWebView and Android uses WebView. Test the controls on
@@ -4682,10 +5196,10 @@ screen(&quot;Store report&quot;, &quot;Weekly orders and where they came from&qu
 lineChart(&quot;Orders by week&quot;, [18, 32, 24, 46, 39, 58, 72])
 barChart(&quot;Orders by day&quot;, { Mon: 9, Tue: 14, Wed: 11, Thu: 17, Fri: 21 })
 donutChart(&quot;Orders by device&quot;, { Mobile: 42, Desktop: 24, Tablet: 6 })</code></pre>
-<div class="sourceCode" id="cb773"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb773-1"><a href="#cb773-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run report.tavi</span>
-<span id="cb773-2"><a href="#cb773-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web report.tavi <span class="kw">&amp;&amp;</span></span>
-<span id="cb773-3"><a href="#cb773-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
+<div class="sourceCode" id="cb846"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb846-1"><a href="#cb846-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run report.tavi</span>
+<span id="cb846-2"><a href="#cb846-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web report.tavi <span class="kw">&amp;&amp;</span></span>
+<span id="cb846-3"><a href="#cb846-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
 <p>The last week totals 72 orders. Add the daily bars to get 72. The
 three device counts should also total 72. Change one value and check how
 the views disagree. Each chart only knows about its own series.</p>
@@ -4710,17 +5224,17 @@ const text = await textInput(&quot;Your text&quot;)
 sampleButton(&quot;Try Unicode&quot;, &quot;café 🌍&quot;)
 clearButton(&quot;Clear&quot;)
 barChart(&quot;Size&quot;, { Words: text.words(), Characters: text.length, Bytes: text.bytes().length })</code></pre>
-<div class="sourceCode" id="cb775"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb775-1"><a href="#cb775-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run inspector.tavi <span class="at">--</span> <span class="at">--sample</span></span>
-<span id="cb775-2"><a href="#cb775-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web inspector.tavi <span class="kw">&amp;&amp;</span></span>
-<span id="cb775-3"><a href="#cb775-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
+<div class="sourceCode" id="cb848"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb848-1"><a href="#cb848-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run inspector.tavi <span class="at">--</span> <span class="at">--sample</span></span>
+<span id="cb848-2"><a href="#cb848-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web inspector.tavi <span class="kw">&amp;&amp;</span></span>
+<span id="cb848-3"><a href="#cb848-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
 <p>Choose Try Unicode. The bars show 2 words, 6 code points and 10 UTF-8
 bytes. Choose Clear and verify that all three values return to zero.</p>
 <h4 id="build-the-five-projects">Build the five projects</h4>
-<div class="sourceCode" id="cb776"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb776-1"><a href="#cb776-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new charts my-charts</span>
-<span id="cb776-2"><a href="#cb776-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> my-charts</span>
-<span id="cb776-3"><a href="#cb776-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> apps/pwa</span></code></pre></div>
+<div class="sourceCode" id="cb849"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb849-1"><a href="#cb849-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new charts my-charts</span>
+<span id="cb849-2"><a href="#cb849-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> my-charts</span>
+<span id="cb849-3"><a href="#cb849-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> apps/pwa</span></code></pre></div>
 <p>Edit packages/shared/main.tavi and run tavi sync. The native screens
 use Cairo on Linux and Canvas on Apple and Android. The PWA bundles the
 browser library. Run tavi bench charts to time C layout for 1,024
@@ -4732,18 +5246,18 @@ apps</h3>
 <p>Start at the root of the full app kit. Sync after each change to the
 Tavi program. A C11 compiler builds the native command. Once built, the
 executable runs without Node.js or Tavi on a compatible system.</p>
-<div class="sourceCode" id="cb777"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb777-1"><a href="#cb777-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
-<span id="cb777-2"><a href="#cb777-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> apps/cli/build.sh</span>
-<span id="cb777-3"><a href="#cb777-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apps/cli/draft</span> <span class="at">--sample</span></span>
-<span id="cb777-4"><a href="#cb777-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apps/cli/draft</span> <span class="st">&quot;Hello Tavi&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb850"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb850-1"><a href="#cb850-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
+<span id="cb850-2"><a href="#cb850-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> apps/cli/build.sh</span>
+<span id="cb850-3"><a href="#cb850-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apps/cli/draft</span> <span class="at">--sample</span></span>
+<span id="cb850-4"><a href="#cb850-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apps/cli/draft</span> <span class="st">&quot;Hello Tavi&quot;</span></span></code></pre></div>
 <h4 id="linux-desktop">Linux desktop</h4>
 <p>With GTK 3 installed, build and open the window. Enter Hello Tavi,
 check for 2 words and compare the progress bar with the final number
 printed by the CLI.</p>
-<div class="sourceCode" id="cb778"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb778-1"><a href="#cb778-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> apps/desktop/build.sh</span>
-<span id="cb778-2"><a href="#cb778-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apps/desktop/tavi-desktop</span></span></code></pre></div>
+<div class="sourceCode" id="cb851"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb851-1"><a href="#cb851-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sh</span> apps/desktop/build.sh</span>
+<span id="cb851-2"><a href="#cb851-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apps/desktop/tavi-desktop</span></span></code></pre></div>
 <h4 id="macos-desktop">macOS desktop</h4>
 <p>On macOS 13 or newer, open apps/desktop/macos/Tavi.xcodeproj in
 Xcode. Select My Mac and run the app. Test the same text and the sample
@@ -4770,8 +5284,8 @@ dismissal and text entry on a small display.</p>
 <p>Open apps/android in Android Studio. Use JDK 17, Android SDK 35, NDK
 and CMake. Allow the Gradle sync to finish. With the SDK configured, run
 the wrapper from the project root.</p>
-<div class="sourceCode" id="cb779"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb779-1"><a href="#cb779-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> apps/android <span class="kw">&amp;&amp;</span> <span class="ex">./gradlew</span> :app:assembleDebug<span class="kw">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb852"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb852-1"><a href="#cb852-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> apps/android <span class="kw">&amp;&amp;</span> <span class="ex">./gradlew</span> :app:assembleDebug<span class="kw">)</span></span></code></pre></div>
 <p>Find the debug APK in apps/android/app/build/outputs/apk/debug. The
 first build downloads dependencies. Set your application ID and release
 signing configuration before distribution.</p>
@@ -4788,15 +5302,15 @@ you press Ctrl+C.</p>
 <h4 id="you-already-have-my-app">You already have my-app</h4>
 <p>From its root, serve the existing PWA. If you edited the shared
 program, run tavi sync first.</p>
-<div class="sourceCode" id="cb780"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb780-1"><a href="#cb780-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> apps/pwa</span></code></pre></div>
+<div class="sourceCode" id="cb853"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb853-1"><a href="#cb853-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> apps/pwa</span></code></pre></div>
 <h4 id="you-have-one-source-file">You have one source file</h4>
 <p>From the recipes folder, use the UI program on page 232. Substitute
 ./main2.tavi for 112b.tavi if that is the name of your own source
 file.</p>
-<div class="sourceCode" id="cb781"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb781-1"><a href="#cb781-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web 112b.tavi <span class="kw">&amp;&amp;</span></span>
-<span id="cb781-2"><a href="#cb781-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
+<div class="sourceCode" id="cb854"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb854-1"><a href="#cb854-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web 112b.tavi <span class="kw">&amp;&amp;</span></span>
+<span id="cb854-2"><a href="#cb854-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
 <p>An ENOENT message for out/web means that folder was missing.
 Installing a package updates tavi.json. A native build produces out/app.
 The web command creates out/web. The double ampersand stops the shell if
@@ -4812,20 +5326,20 @@ reference</a></p>
 <p>If a server reports EADDRINUSE, another program already owns that
 address and port. Leave it running and pass 0. The OS chooses a free
 port. Tavi 0.2.6 also chooses one when you omit the port.</p>
-<div class="sourceCode" id="cb782"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb782-1"><a href="#cb782-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
+<div class="sourceCode" id="cb855"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb855-1"><a href="#cb855-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web</span></code></pre></div>
 <p>Open the actual URL printed by Tavi. The two default loopback
 listeners share one port when IPv4 and IPv6 are both available. Press
 Ctrl+C before trying another example.</p>
 <h4 id="use-only-ipv6-loopback">Use only IPv6 loopback</h4>
-<div class="sourceCode" id="cb783"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb783-1"><a href="#cb783-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="at">--bind</span> ::1</span></code></pre></div>
+<div class="sourceCode" id="cb856"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb856-1"><a href="#cb856-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="at">--bind</span> ::1</span></code></pre></div>
 <p>The address ::1 stays local. Binding to :: can expose the site to
 other machines. Serve only a dedicated folder.</p>
 <h4 id="proxy-an-api">Proxy an API</h4>
-<div class="sourceCode" id="cb784"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb784-1"><a href="#cb784-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="dt">\</span></span>
-<span id="cb784-2"><a href="#cb784-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--proxy</span> /api=http://127.0.0.1:3000</span></code></pre></div>
+<div class="sourceCode" id="cb857"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb857-1"><a href="#cb857-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="dt">\</span></span>
+<span id="cb857-2"><a href="#cb857-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--proxy</span> /api=http://127.0.0.1:3000</span></code></pre></div>
 <p>Start your API on port 3000 first. The proxy keeps paths and queries.
 Use –strip-prefix if the backend expects /items instead of /api/items.
 The longest matching prefix wins. WebSocket upgrades and CONNECT are
@@ -4838,18 +5352,18 @@ reference</a></p>
 records a pin in the closest tavi.json above the working directory. When
 building, Tavi searches for that file starting at the source
 directory.</p>
-<div class="sourceCode" id="cb785"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb785-1"><a href="#cb785-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> search</span>
-<span id="cb785-2"><a href="#cb785-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> info ui</span>
-<span id="cb785-3"><a href="#cb785-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install ui math@0.1.0</span>
-<span id="cb785-4"><a href="#cb785-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install plugin c0mpute</span>
-<span id="cb785-5"><a href="#cb785-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> list</span></code></pre></div>
+<div class="sourceCode" id="cb858"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb858-1"><a href="#cb858-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> search</span>
+<span id="cb858-2"><a href="#cb858-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> info ui</span>
+<span id="cb858-3"><a href="#cb858-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install ui math@0.1.0</span>
+<span id="cb858-4"><a href="#cb858-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install plugin c0mpute</span>
+<span id="cb858-5"><a href="#cb858-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> list</span></code></pre></div>
 <h4 id="bring-in-reviewed-source">Bring in reviewed source</h4>
 <p>Use a direct HTTPS URL to a source file. This example uses the
 published units module. A third-party file called double.tavi would be
 imported as “double”.</p>
-<div class="sourceCode" id="cb786"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb786-1"><a href="#cb786-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install https://tavi.pit.world/modules/units.tavi</span></code></pre></div>
+<div class="sourceCode" id="cb859"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb859-1"><a href="#cb859-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install https://tavi.pit.world/modules/units.tavi</span></code></pre></div>
 <p>External modules must fit in 64 KiB and contain only standalone
 functions. Review them before the first install. Redirects, URL
 credentials, query strings and install scripts are unsupported.</p>
@@ -4865,13 +5379,13 @@ time</h3>
 <p>The short headline example in chapter 13 draws once. For live machine
 readings, run the stats demo in an interactive terminal. It needs a C11
 compiler on Linux or macOS. Press q, Escape or Ctrl+C to exit.</p>
-<div class="sourceCode" id="cb787"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb787-1"><a href="#cb787-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats</span></code></pre></div>
+<div class="sourceCode" id="cb860"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb860-1"><a href="#cb860-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats</span></code></pre></div>
 <h4 id="take-one-sample-or-a-bounded-series">Take one sample or a
 bounded series</h4>
-<div class="sourceCode" id="cb788"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb788-1"><a href="#cb788-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats <span class="at">--once</span></span>
-<span id="cb788-2"><a href="#cb788-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats <span class="at">--interval</span> 0.5 <span class="at">--count</span> 5</span></code></pre></div>
+<div class="sourceCode" id="cb861"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb861-1"><a href="#cb861-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats <span class="at">--once</span></span>
+<span id="cb861-2"><a href="#cb861-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats <span class="at">--interval</span> 0.5 <span class="at">--count</span> 5</span></code></pre></div>
 <p>Refresh intervals range from 0.1 to 60 seconds. The default is one
 second. A pipe receives a single frame unless you request a count. CPU
 is a busy percentage across logical CPUs. Disk here refers to the
@@ -4880,9 +5394,9 @@ filesystem containing your working directory.</p>
 <p>In a new folder, save the bundled Tavi source and edit the labels or
 remove unwanted metrics. Redirection overwrites an existing
 machine.tavi.</p>
-<div class="sourceCode" id="cb789"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb789-1"><a href="#cb789-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats <span class="at">--source</span> <span class="op">&gt;</span> machine.tavi</span>
-<span id="cb789-2"><a href="#cb789-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> build machine.tavi <span class="kw">&amp;&amp;</span> <span class="ex">./out/app</span> <span class="at">--once</span></span></code></pre></div>
+<div class="sourceCode" id="cb862"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb862-1"><a href="#cb862-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> hqtui stats <span class="at">--source</span> <span class="op">&gt;</span> machine.tavi</span>
+<span id="cb862-2"><a href="#cb862-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> build machine.tavi <span class="kw">&amp;&amp;</span> <span class="ex">./out/app</span> <span class="at">--once</span></span></code></pre></div>
 <p>RAM and disk use GiB. Transfer rates use KiB/s and sum non-loopback
 interfaces. Load is a one-minute average. Containers can expose host
 counters. Native machine readings are unavailable in the browser.</p>
@@ -4894,21 +5408,21 @@ starter to let a client request named values. Run these two examples
 from the same parent directory.</p>
 <h4 id="a-command-for-people-and-scripts">A command for people and
 scripts</h4>
-<div class="sourceCode" id="cb790"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb790-1"><a href="#cb790-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new cli my-cli</span>
-<span id="cb790-2"><a href="#cb790-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run my-cli/main.tavi <span class="at">--</span> Hello Tavi</span>
-<span id="cb790-3"><a href="#cb790-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> build my-cli/main.tavi</span>
-<span id="cb790-4"><a href="#cb790-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./out/app</span> Hello Tavi</span></code></pre></div>
+<div class="sourceCode" id="cb863"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb863-1"><a href="#cb863-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new cli my-cli</span>
+<span id="cb863-2"><a href="#cb863-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run my-cli/main.tavi <span class="at">--</span> Hello Tavi</span>
+<span id="cb863-3"><a href="#cb863-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> build my-cli/main.tavi</span>
+<span id="cb863-4"><a href="#cb863-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./out/app</span> Hello Tavi</span></code></pre></div>
 <p>Expect 2 words and 10 bytes. The compiled command also accepts –file
 followed by a path. With no arguments and an interactive terminal, it
 asks for a line.</p>
 <h4 id="a-tool-for-an-mcp-client">A tool for an MCP client</h4>
-<div class="sourceCode" id="cb791"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb791-1"><a href="#cb791-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new mcp my-tools</span>
-<span id="cb791-2"><a href="#cb791-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> my-tools</span>
-<span id="cb791-3"><a href="#cb791-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> mcp main.tavi <span class="at">--list</span></span>
-<span id="cb791-4"><a href="#cb791-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> mcp main.tavi <span class="at">--call</span> count_words <span class="at">--input</span> <span class="st">&quot;Hello Tavi&quot;</span></span>
-<span id="cb791-5"><a href="#cb791-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> mcp main.tavi</span></code></pre></div>
+<div class="sourceCode" id="cb864"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb864-1"><a href="#cb864-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new mcp my-tools</span>
+<span id="cb864-2"><a href="#cb864-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> my-tools</span>
+<span id="cb864-3"><a href="#cb864-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> mcp main.tavi <span class="at">--list</span></span>
+<span id="cb864-4"><a href="#cb864-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> mcp main.tavi <span class="at">--call</span> count_words <span class="at">--input</span> <span class="st">&quot;Hello Tavi&quot;</span></span>
+<span id="cb864-5"><a href="#cb864-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> mcp main.tavi</span></code></pre></div>
 <p>The call returns 2. The last command waits for JSON-RPC messages on
 stdio. A quiet terminal is normal. Copy the mcpServers entry from
 mcp.json into the client configuration. Check the absolute path after
@@ -4919,19 +5433,19 @@ expose tavi_check and tavi_run instead.</p>
 <p>Create the starter in a fresh directory and run the included fixture
 first. This command needs no credentials or live network. The program
 sees normalized rows rather than the original JSON.</p>
-<div class="sourceCode" id="cb792"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb792-1"><a href="#cb792-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new c0mpute fleet</span>
-<span id="cb792-2"><a href="#cb792-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> fleet</span>
-<span id="cb792-3"><a href="#cb792-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--from</span> sample.json <span class="at">--run</span> main.tavi</span></code></pre></div>
+<div class="sourceCode" id="cb865"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb865-1"><a href="#cb865-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new c0mpute fleet</span>
+<span id="cb865-2"><a href="#cb865-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> fleet</span>
+<span id="cb865-3"><a href="#cb865-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--from</span> sample.json <span class="at">--run</span> main.tavi</span></code></pre></div>
 <pre class="text"><code>Workers: 2
 GPU workers: 1
 Gateways: 1</code></pre>
 <h4 id="read-and-replay-a-public-snapshot">Read and replay a public
 snapshot</h4>
-<div class="sourceCode" id="cb794"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb794-1"><a href="#cb794-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--run</span> main.tavi</span>
-<span id="cb794-2"><a href="#cb794-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--json</span> <span class="op">&gt;</span> snapshot.json</span>
-<span id="cb794-3"><a href="#cb794-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--from</span> snapshot.json <span class="at">--tsv</span></span></code></pre></div>
+<div class="sourceCode" id="cb867"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb867-1"><a href="#cb867-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--run</span> main.tavi</span>
+<span id="cb867-2"><a href="#cb867-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--json</span> <span class="op">&gt;</span> snapshot.json</span>
+<span id="cb867-3"><a href="#cb867-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> c0mpute nodes <span class="at">--from</span> snapshot.json <span class="at">--tsv</span></span></code></pre></div>
 <p>Keep a snapshot only after a successful fetch. Each tab-separated row
 has a GPU flag, a gateway flag, core count and RAM in bytes. Live totals
 change. HTTP 503 can interrupt a read. Use sample.json to continue
@@ -4948,17 +5462,17 @@ reference</a></p>
 <p>You can test the gateway before creating a web app. In a project
 directory, pin the package and start a loopback demo on a free port. No
 payment credentials are needed.</p>
-<div class="sourceCode" id="cb795"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb795-1"><a href="#cb795-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install @profullstack/x402-gateway</span>
-<span id="cb795-2"><a href="#cb795-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">--x402-preview</span></span></code></pre></div>
+<div class="sourceCode" id="cb868"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb868-1"><a href="#cb868-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> install @profullstack/x402-gateway</span>
+<span id="cb868-2"><a href="#cb868-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">--x402-preview</span></span></code></pre></div>
 <p>Open the printed URL. Choose 7 days. Append /crawl?days=7 to the
 origin to inspect the offer. Expect HTTP 402, an amount of 7000000 base
 units and PREVIEW_ONLY as the destination. The demo rejects proofs. Stop
 it with Ctrl+C.</p>
 <h4 id="serve-your-own-ui">Serve your own UI</h4>
-<div class="sourceCode" id="cb796"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb796-1"><a href="#cb796-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web ./main2.tavi <span class="kw">&amp;&amp;</span></span>
-<span id="cb796-2"><a href="#cb796-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="at">--x402-preview</span></span></code></pre></div>
+<div class="sourceCode" id="cb869"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb869-1"><a href="#cb869-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web ./main2.tavi <span class="kw">&amp;&amp;</span></span>
+<span id="cb869-2"><a href="#cb869-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">-d</span> out/web <span class="at">--x402-preview</span></span></code></pre></div>
 <p>Replace main2.tavi with your actual file. From a monorepo, serve
 apps/pwa directly. If out/web is missing in preview mode, Tavi can show
 the bundled demo with a warning.</p>
@@ -4972,9 +5486,9 @@ authentication for private content.</p>
 <p>Start with a correctness check. The full suite needs Linux, GCC, G++,
 Python 3, Node.js, Rust, Go, a Java 21 JDK and the .NET 10 SDK. A
 missing optional toolchain can leave a result unmeasured.</p>
-<div class="sourceCode" id="cb797"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb797-1"><a href="#cb797-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test</span>
-<span id="cb797-2"><a href="#cb797-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> bench</span></code></pre></div>
+<div class="sourceCode" id="cb870"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb870-1"><a href="#cb870-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> test</span>
+<span id="cb870-2"><a href="#cb870-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> bench</span></code></pre></div>
 <h4 id="separate-startup-from-scanning">Separate startup from
 scanning</h4>
 <p>Use tavi bench cli for four fresh-process tests. Those timings
@@ -4984,12 +5498,12 @@ bench scans for just the two in-memory scans.</p>
 <p>Clone the read-only mirror into a new directory. Use the harness
 scripts from that checkout when you need the raw timing data and the
 performance gate.</p>
-<div class="sourceCode" id="cb798"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb798-1"><a href="#cb798-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://tavi.pit.world/tavi.git</span>
-<span id="cb798-2"><a href="#cb798-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> tavi</span>
-<span id="cb798-3"><a href="#cb798-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> bench/run.py</span>
-<span id="cb798-4"><a href="#cb798-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> bench/cli/run.py</span>
-<span id="cb798-5"><a href="#cb798-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> bench/gate.py</span></code></pre></div>
+<div class="sourceCode" id="cb871"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb871-1"><a href="#cb871-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://tavi.pit.world/tavi.git</span>
+<span id="cb871-2"><a href="#cb871-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> tavi</span>
+<span id="cb871-3"><a href="#cb871-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> bench/run.py</span>
+<span id="cb871-4"><a href="#cb871-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> bench/cli/run.py</span>
+<span id="cb871-5"><a href="#cb871-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> bench/gate.py</span></code></pre></div>
 <p>The two reports are out/results.json and out/cli-results.json. The
 gate checks 1.59 times the throughput of both C versions and a lead over
 C++, Rust, Go and .NET. Exit 1 signals a missed target. Exit 2 signals
@@ -5064,9 +5578,9 @@ main({class: &quot;container section stack&quot;},
   form({class: &quot;stack&quot;},
     label(&quot;Email&quot;, input({type: &quot;email&quot;, name: &quot;email&quot;, required: true})),
     button(&quot;Review&quot;)))</code></pre>
-<div class="sourceCode" id="cb803"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb803-1"><a href="#cb803-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run themed.tavi <span class="op">&gt;</span> themed.html</span>
-<span id="cb803-2"><a href="#cb803-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> info css-tavi</span></code></pre></div>
+<div class="sourceCode" id="cb876"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb876-1"><a href="#cb876-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run themed.tavi <span class="op">&gt;</span> themed.html</span>
+<span id="cb876-2"><a href="#cb876-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> info css-tavi</span></code></pre></div>
 <p>Open themed.html in a browser. The second command lists all 27 looks,
 from bento and swiss to terminal and geocities.</p>
 <h4 id="use-the-classes-the-stylesheet-knows">Use the classes the
@@ -5096,9 +5610,9 @@ main({class: &quot;container section stack&quot;},
   h1(&quot;Field notes&quot;),
   p(&quot;A small site in the Profullstack ring.&quot;))
 siteFooter({site: &quot;https://example.com/&quot;, since: 2025}, {Docs: &quot;/docs&quot;})</code></pre>
-<div class="sourceCode" id="cb805"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb805-1"><a href="#cb805-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web footer.tavi</span>
-<span id="cb805-2"><a href="#cb805-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> out/web/.well-known/openwebring.json</span></code></pre></div>
+<div class="sourceCode" id="cb878"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb878-1"><a href="#cb878-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web footer.tavi</span>
+<span id="cb878-2"><a href="#cb878-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> out/web/.well-known/openwebring.json</span></code></pre></div>
 <h4 id="why-it-is-built-in">Why it is built in</h4>
 <p>Tavi renders the footer when it builds the page. The ring checks
 membership by reading the page source and runs no script, so a footer
@@ -5123,17 +5637,17 @@ const text = await readText()
 leaderboard({name: &quot;Draft club&quot;}, {Words: &quot;Most words&quot;})
 print(&quot;Words&quot;, text.words())
 print(&quot;Characters&quot;, text.length)</code></pre>
-<div class="sourceCode" id="cb807"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb807-1"><a href="#cb807-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new api club</span>
-<span id="cb807-2"><a href="#cb807-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> club</span>
-<span id="cb807-3"><a href="#cb807-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
-<span id="cb807-4"><a href="#cb807-4" aria-hidden="true" tabindex="-1"></a><span class="va">TAVI_DATA_DIR</span><span class="op">=</span>./data <span class="ex">node</span> apps/api/server.mjs</span></code></pre></div>
+<div class="sourceCode" id="cb880"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb880-1"><a href="#cb880-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> new api club</span>
+<span id="cb880-2"><a href="#cb880-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> club</span>
+<span id="cb880-3"><a href="#cb880-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
+<span id="cb880-4"><a href="#cb880-4" aria-hidden="true" tabindex="-1"></a><span class="va">TAVI_DATA_DIR</span><span class="op">=</span>./data <span class="ex">node</span> apps/api/server.mjs</span></code></pre></div>
 <p>In a second terminal, post a run with a player and read the
 board.</p>
-<div class="sourceCode" id="cb808"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb808-1"><a href="#cb808-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8080/run <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb808-2"><a href="#cb808-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;input&quot;:&quot;one two three&quot;,&quot;player&quot;:&quot;ada&quot;,&quot;name&quot;:&quot;Ada&quot;}&#39;</span></span>
-<span id="cb808-3"><a href="#cb808-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="st">&#39;localhost:8080/leaderboard/words.json?period=all&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb881"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb881-1"><a href="#cb881-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8080/run <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb881-2"><a href="#cb881-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;input&quot;:&quot;one two three&quot;,&quot;player&quot;:&quot;ada&quot;,&quot;name&quot;:&quot;Ada&quot;}&#39;</span></span>
+<span id="cb881-3"><a href="#cb881-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="st">&#39;localhost:8080/leaderboard/words.json?period=all&#39;</span></span></code></pre></div>
 <h4 id="what-you-get">What you get</h4>
 <p>The first answer carries the score that was recorded and any badges.
 /leaderboard is the full page, with boards by week and month, share
@@ -5150,10 +5664,10 @@ Save this as the shared program of an API project and run tavi sync.</p>
 const text = await readText()
 throttle({limit: 100}, {&quot;/run&quot;: 20})
 print(&quot;Words&quot;, text.words())</code></pre>
-<div class="sourceCode" id="cb810"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb810-1"><a href="#cb810-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
-<span id="cb810-2"><a href="#cb810-2" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> apps/api/server.mjs</span>
-<span id="cb810-3"><a href="#cb810-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">&#39;%{http_code}\n&#39;</span> localhost:8080/health</span></code></pre></div>
+<div class="sourceCode" id="cb883"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb883-1"><a href="#cb883-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
+<span id="cb883-2"><a href="#cb883-2" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> apps/api/server.mjs</span>
+<span id="cb883-3"><a href="#cb883-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">&#39;%{http_code}\n&#39;</span> localhost:8080/health</span></code></pre></div>
 <h4 id="read-the-numbers">Read the numbers</h4>
 <p>limit is requests per caller per minute. headroom defaults to 5, so
 write the limit a normal visitor needs and only a caller five times past
@@ -5179,15 +5693,15 @@ const text = await readText()
 auth({protect: true})
 leaderboard({name: &quot;Draft club&quot;}, {Words: &quot;Most words&quot;})
 print(&quot;Words&quot;, text.words())</code></pre>
-<div class="sourceCode" id="cb812"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb812-1"><a href="#cb812-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
-<span id="cb812-2"><a href="#cb812-2" aria-hidden="true" tabindex="-1"></a><span class="va">TAVI_DATA_DIR</span><span class="op">=</span>./data <span class="ex">node</span> apps/api/server.mjs</span></code></pre></div>
+<div class="sourceCode" id="cb885"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb885-1"><a href="#cb885-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> sync</span>
+<span id="cb885-2"><a href="#cb885-2" aria-hidden="true" tabindex="-1"></a><span class="va">TAVI_DATA_DIR</span><span class="op">=</span>./data <span class="ex">node</span> apps/api/server.mjs</span></code></pre></div>
 <p>Register, then send the access token with each run.</p>
-<div class="sourceCode" id="cb813"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb813-1"><a href="#cb813-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8080/auth/register <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb813-2"><a href="#cb813-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;email&quot;:&quot;ada@example.com&quot;,&quot;password&quot;:&quot;Correct-Horse-9&quot;,&quot;name&quot;:&quot;Ada&quot;}&#39;</span></span>
-<span id="cb813-3"><a href="#cb813-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8080/run <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb813-4"><a href="#cb813-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;authorization: Bearer ACCESS_TOKEN&#39;</span> <span class="at">-d</span> <span class="st">&#39;{&quot;input&quot;:&quot;one two three&quot;}&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb886"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb886-1"><a href="#cb886-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8080/auth/register <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb886-2"><a href="#cb886-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;email&quot;:&quot;ada@example.com&quot;,&quot;password&quot;:&quot;Correct-Horse-9&quot;,&quot;name&quot;:&quot;Ada&quot;}&#39;</span></span>
+<span id="cb886-3"><a href="#cb886-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8080/run <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb886-4"><a href="#cb886-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;authorization: Bearer ACCESS_TOKEN&#39;</span> <span class="at">-d</span> <span class="st">&#39;{&quot;input&quot;:&quot;one two three&quot;}&#39;</span></span></code></pre></div>
 <h4 id="what-is-stored">What is stored</h4>
 <p>Passwords are bcrypt hashes in auth.sqlite under TAVI_DATA_DIR. Set
 AUTH_SECRET to 32 or more random characters to sign tokens, or let the
@@ -5201,16 +5715,111 @@ once and reset is off. Serve the API over HTTPS, because passwords and
 tokens travel in the request.</p>
 <p><a href="https://tavi.pit.world/docs#feature-auth">Online
 reference</a></p>
+<h3 id="run-typescript-on-the-website">Run TypeScript on the
+website</h3>
+<p>The Playground at tavi.pit.world runs kernel programs in your
+browser. A program the kernel refuses, such as one with a loop or a
+class, goes to tavi.pit.world and runs in a sandbox there. The hosted
+MCP tool tavi_run uses the same sandbox.</p>
+<div class="sourceCode" id="cb887"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb887-1"><a href="#cb887-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http tavi https://tavi.pit.world/mcp</span></code></pre></div>
+<h4 id="what-the-sandbox-allows">What the sandbox allows</h4>
+<p>A run gets 5 seconds, 48 MiB of memory and 64 KiB of output. It has
+no network and no files, and it cannot build code from strings with eval
+or Function. It may import Tavi packages such as stl, tasks, verify and
+test, but not node: modules or npm packages. A program that needs those
+runs on your own machine with tavi run.</p>
+<h4 id="how-to-tell-it-worked-1">How to tell it worked</h4>
+<p>The status above the output reads Ran in the sandbox. A loop that
+never ends stops with [Stopped after 5 s]. A misspelled name comes back
+as an error with its line and column, the same message tavi run
+prints.</p>
+<p><a href="https://tavi.pit.world/docs#full-language">Online
+reference</a></p>
+<h3 id="ship-one-small-executable">Ship one small executable</h3>
+<p>tavi build puts a full-language program and its engine in one file
+that runs without Node. Use hello.tavi below, or any program from
+chapter 16.</p>
+<pre class="tavi"><code>let total = 0
+for (const word of (await readText()).split(&quot; &quot;)) total += word.length
+print(&quot;Letters&quot;, total)</code></pre>
+<div class="sourceCode" id="cb889"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb889-1"><a href="#cb889-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> build hello.tavi</span>
+<span id="cb889-2"><a href="#cb889-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;one two three&quot;</span> <span class="kw">|</span> <span class="ex">./out/app</span></span></code></pre></div>
+<pre class="text"><code>Letters: 12</code></pre>
+<h4 id="size-and-speed">Size and speed</h4>
+<p>The executable is about 1.4 MB. The first build compiles the engine,
+which takes about 20 seconds, and keeps it for later builds. The engine
+starts in about 2 ms and interprets your program, so a long computation
+runs several times slower than on Node. For those, build with Node
+inside: tavi build hello.tavi –engine node makes a file of over 100 MB.
+A program that uses fetch, node: modules or npm packages gets Node
+inside without being asked.</p>
+<p><a href="https://tavi.pit.world/docs#full-language">Online
+reference</a></p>
+<h3 id="make-a-page-that-responds">Make a page that responds</h3>
+<p>Elements from ui are values in the full language. state keeps a value
+between evaluations of the page, and setting it draws the page again.
+Save this as counter.tavi.</p>
+<pre class="tavi"><code>import { main, h1, p, button, state } from &quot;ui&quot;
+import { look } from &quot;css-tavi&quot;
+
+look(&quot;clarity&quot;)
+const count = state(&quot;count&quot;, 0)
+main(
+  h1(&quot;Counter&quot;),
+  p(`Pressed ${count.value} times`),
+  button({ onclick: () =&gt; { count.value += 1 } }, &quot;Press&quot;))</code></pre>
+<div class="sourceCode" id="cb892"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb892-1"><a href="#cb892-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> check counter.tavi</span>
+<span id="cb892-2"><a href="#cb892-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> web counter.tavi</span>
+<span id="cb892-3"><a href="#cb892-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">-m</span> http-server 0 <span class="at">--directory</span> out/web</span></code></pre></div>
+<h4 id="how-to-tell-it-worked-2">How to tell it worked</h4>
+<p>Open the printed address and press the button. The count goes up and
+only the paragraph that changed is redrawn. In an app kit the same
+program runs in the desktop, iOS and Android shells, in the system web
+view. A watch has no web view, so a watch program has to fit the
+kernel.</p>
+<p><a href="https://tavi.pit.world/docs#interactive">Online
+reference</a></p>
+<h3 id="find-what-a-function-touches">Find what a function touches</h3>
+<p>Files, the clock, random numbers, the environment and the network are
+services from the effects package. tavi check –effects lists the ones
+each function reaches, through every function it calls. Save this as
+notes.tavi.</p>
+<pre class="tavi"><code>import { files, clock } from &quot;effects&quot;
+
+/** @needs files, clock */
+export function saveNote(path: string, body: string) {
+  files.write(path, body)
+  return clock.now()
+}
+
+export const backup = (path: string) =&gt; saveNote(path + &quot;.bak&quot;, files.read(path))</code></pre>
+<div class="sourceCode" id="cb894"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb894-1"><a href="#cb894-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> check notes.tavi <span class="at">--effects</span></span></code></pre></div>
+<pre class="text"><code>notes.tavi:4:1  saveNote needs clock, files
+notes.tavi:9:23  backup needs clock, files
+OK notes.tavi • full language</code></pre>
+<h4 id="make-it-a-promise">Make it a promise</h4>
+<p>A <span class="citation" data-cites="needs">@needs</span> comment
+lists what a function may use. Delete clock from it and tavi check fails
+with saveNote uses clock, which its <span class="citation"
+data-cites="needs">@needs</span> line does not list. A test that wraps
+the call in provide with memoryFiles and fixedClock counts as supplying
+those services, so its function needs neither.</p>
+<p><a href="https://tavi.pit.world/docs#effects">Online
+reference</a></p>
 <h3 id="find-a-failing-step">Find a failing step</h3>
 <p>Start with the smallest example in the recipes folder. If one command
 fails, fix it before moving to the next.</p>
-<div class="sourceCode" id="cb814"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb814-1"><a href="#cb814-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">--version</span></span>
-<span id="cb814-2"><a href="#cb814-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> check 112b.tavi</span>
-<span id="cb814-3"><a href="#cb814-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 112b.tavi <span class="at">--input</span> <span class="st">&quot;Hello Tavi&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb896"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb896-1"><a href="#cb896-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">--version</span></span>
+<span id="cb896-2"><a href="#cb896-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> check 112b.tavi</span>
+<span id="cb896-3"><a href="#cb896-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> run 112b.tavi <span class="at">--input</span> <span class="st">&quot;Hello Tavi&quot;</span></span></code></pre></div>
 <h4 id="the-compiler-cannot-find-ui">The compiler cannot find ui</h4>
 <p>Run tavi info ui. Confirm which installation is active and follow
-page 249. A project pin cannot add a missing built-in to an older
+page 273. A project pin cannot add a missing built-in to an older
 compiler.</p>
 <h4 id="the-server-cannot-find-outweb">The server cannot find
 out/web</h4>

@@ -1,0 +1,8 @@
+import { all, sleep } from "tasks"
+const started = Date.now()
+const [a, b] = await all([
+  async (s: AbortSignal) => { await sleep(200, s); return "fetched" },
+  async (s: AbortSignal) => { await sleep(200, s); return "parsed" },
+])
+print("Results", a + " and " + b)
+print("Ran together", Date.now() - started < 350 ? "yes" : "no")

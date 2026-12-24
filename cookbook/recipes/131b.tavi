@@ -1,0 +1,8 @@
+function* workdays(start: number, count: number) {
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  for (let i = 0; i < count; i++) {
+    const day = (start + i) % 7
+    if (day !== 0 && day !== 6) yield names[day]
+  }
+}
+print("Workdays", [...workdays(4, 10)].join(" "))

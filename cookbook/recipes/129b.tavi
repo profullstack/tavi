@@ -1,0 +1,12 @@
+import { scope, sleep } from "tasks"
+let now = 0
+let most = 0
+await scope({ max: 2 }, async ({ fork }) => {
+  for (let i = 0; i < 5; i++) fork(async () => {
+    now += 1
+    most = Math.max(most, now)
+    await sleep(20)
+    now -= 1
+  })
+})
+print("Most at once", most)

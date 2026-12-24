@@ -1,0 +1,3 @@
+import { words } from "./123-words.tavi"
+const seen = new Set(words(await readText()))
+print("Distinct", seen.size)

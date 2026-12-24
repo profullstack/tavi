@@ -1,0 +1,6 @@
+import { raceOk, sleep } from "tasks"
+const winner = await raceOk([
+  async (s: AbortSignal) => { await sleep(300, s); return "mirror" },
+  async (s: AbortSignal) => { await sleep(50, s); return "origin" },
+])
+print("First answer", winner)

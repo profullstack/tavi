@@ -1,0 +1,7 @@
+type Month = number where self >= 1 && self <= 12
+type Summer = Month where self >= 6 && self <= 8
+try {
+  Summer.check(13)
+} catch (e) {
+  print((e as Error).message)
+}

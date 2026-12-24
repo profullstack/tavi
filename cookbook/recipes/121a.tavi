@@ -1,0 +1,6 @@
+const text = await readText()
+let long = 0
+for (const line of text.split("\n")) {
+  if (line.length > 20) long += 1
+}
+print("Long lines", long)

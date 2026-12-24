@@ -1,0 +1,6 @@
+import { timeout, sleep, TimeoutError } from "tasks"
+try {
+  await timeout(100, s => sleep(5000, s))
+} catch (e) {
+  print("Gave up", e instanceof TimeoutError ? "timeout" : "other")
+}

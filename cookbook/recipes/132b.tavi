@@ -1,0 +1,9 @@
+import { readLine } from "cli"
+let total = 0
+let line: string | null
+while ((line = await readLine()) !== null) {
+  if (line === "") break
+  const amount = Number(line.split(",")[1])
+  if (!Number.isNaN(amount)) total += amount
+}
+print("Total", total)

@@ -1,0 +1,8 @@
+import { files, provide, memoryFiles } from "effects"
+import { test, equal } from "test"
+export function countNotes(dir: string) {
+  return files.list(dir).filter(name => name.endsWith(".md")).length
+}
+test("counts only notes", () => provide({ files: memoryFiles({ "notes/a.md": "", "notes/b.md": "", "notes/c.txt": "" }) }, () => {
+  equal(countNotes("notes"), 2)
+}))

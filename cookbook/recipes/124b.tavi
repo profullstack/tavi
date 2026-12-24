@@ -1,0 +1,4 @@
+type Percent = number where self >= 0 && self <= 100
+const raw = Number(await readText())
+if (Percent.is(raw)) print("Score", raw)
+else print("Out of range", raw)

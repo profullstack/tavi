@@ -1,0 +1,10 @@
+import { explore } from "verify"
+type Doors = { inner: boolean; outer: boolean }
+const report = explore({
+  init: { inner: false, outer: false },
+  actions: ["inner", "outer"] as const,
+  next(d: Doors, door: "inner" | "outer") { d[door] = !d[door] },
+  rules: { "never both open": (d: Doors) => !(d.inner && d.outer) },
+})
+print("Broken rule", report.rule ?? "none")
+for (const step of report.path) print("Step", step.action ?? "start")

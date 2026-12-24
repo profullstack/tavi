@@ -1,6 +1,6 @@
 # The Tavi Cookbook
 
-**Tavi 0.3.5 · Fifth edition · 120 recipes and 120 worked exercises**
+**Tavi 0.4.3 · Sixth edition · 132 recipes and 132 worked exercises**
 
 [Read the documentation](https://tavi.pit.world/docs) · [Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
 
@@ -8,7 +8,7 @@
 
 ### A first run
 
-On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.3.5. Start in a new working folder.
+On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.4.3. Start in a new working folder.
 
 ```sh
 curl -fsSL https://tavi.pit.world/install.sh | sh
@@ -164,14 +164,14 @@ The first command serves IPv6 loopback only. The second forwards /api and its ch
 tavi export hello.tavi
 ```
 
-Export can overwrite generated files. To keep custom shells, use tavi new app and tavi sync as described in chapter 16. Use GTK3 for Linux, Xcode for macOS and iOS, and Android Studio for Android. Distribution may require signing.
+Export can overwrite generated files. To keep custom shells, use tavi new app and tavi sync as described in chapter 17. Use GTK3 for Linux, Xcode for macOS and iOS, and Android Studio for Android. Distribution may require signing.
 
 ### Check your results
 
-All 240 numbered programs were run again with Tavi 0.3.5 as native programs, and each output matches the page. They were also checked in WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
+All 264 numbered programs were run again with Tavi 0.4.3, and each output matches the page. The programs in chapters 1 to 15 fit the kernel and run natively. The ones in chapter 16 use the full language. Earlier programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
 
 ```sh
-tavi test
+tavi test --bundled
 tavi bench
 ```
 
@@ -7114,13 +7114,804 @@ Margin in ms: 0.0843584905660375
 
 The margin is small enough for scheduling noise to change the result. Reproduce the test before drawing conclusions. A lead over the median of this comparison does not guarantee a lead on a different workload.
 
-## 16. The Tavi field guide
+## 16. The full language
+
+A program that outgrows the kernel compiles as TypeScript, with loops, classes, modules and async code. These recipes add what Tavi brings on top: rules on types, tests that try many inputs, services a test can replace, tasks that run together and a checker for designs. Each command prints the output shown, so you can run them from the recipes folder.
+
+### 121. Count long lines with a loop
+
+A reviewer wants to know how many lines of a note run past twenty characters. A loop and a variable that changes make this a full-language program, and Tavi compiles it as TypeScript without being asked.
+
+#### 121a.tavi
+
+```tavi
+const text = await readText()
+let long = 0
+for (const line of text.split("\n")) {
+  if (line.length > 20) long += 1
+}
+print("Long lines", long)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 121a.tavi --input-file 121a.in
+```
+
+#### Expected output
+
+```text
+Long lines: 2
+```
+
+#### Try it before turning the page
+
+Report the width of the widest line as well, without reading the lines twice.
+
+#### Worked exercise 121
+
+#### 121b.tavi
+
+```tavi
+const text = await readText()
+let long = 0
+let widest = 0
+for (const line of text.split("\n")) {
+  if (line.length > 20) long += 1
+  widest = Math.max(widest, line.length)
+}
+print("Long lines", long)
+print("Widest", widest)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 121b.tavi --input-file 121a.in
+```
+
+#### Expected output
+
+```text
+Long lines: 2
+Widest: 41
+```
+
+#### What to notice
+
+Keep every running figure in its own let and update them in the same pass. In the full language length counts UTF-16 units, as in JavaScript. Use line.chars() when emoji and other astral characters must count once.
+
+### 122. Keep a tally in a class
+
+Count how often each word appears. A class keeps the map and the method that changes it together, so the rest of the program only says what to add.
+
+#### 122a.tavi
+
+```tavi
+class Tally {
+  counts = new Map<string, number>()
+  add(word: string) {
+    this.counts.set(word, (this.counts.get(word) ?? 0) + 1)
+  }
+}
+const tally = new Tally()
+for (const word of (await readText()).toLowerCase().split(/\s+/)) {
+  if (word) tally.add(word)
+}
+for (const [word, n] of tally.counts) print(word, n)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 122a.tavi --input 'To be or not to be'
+```
+
+#### Expected output
+
+```text
+to: 2
+be: 2
+or: 1
+not: 1
+```
+
+#### Try it before turning the page
+
+Print only the most common word and how often it appears.
+
+#### Worked exercise 122
+
+#### 122b.tavi
+
+```tavi
+class Tally {
+  counts = new Map<string, number>()
+  add(word: string) {
+    this.counts.set(word, (this.counts.get(word) ?? 0) + 1)
+  }
+  top() {
+    return [...this.counts].sort((a, b) => b[1] - a[1])[0]
+  }
+}
+const tally = new Tally()
+for (const word of (await readText()).toLowerCase().split(/\s+/)) {
+  if (word) tally.add(word)
+}
+const [word, n] = tally.top()
+print("Most common", word)
+print("Times", n)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 122b.tavi --input 'To be or not to be'
+```
+
+#### Expected output
+
+```text
+Most common: to
+Times: 2
+```
+
+#### What to notice
+
+A Map keeps the order in which keys arrived and sort is stable, so a tie goes to the word seen first. Here to and be both appear twice and to wins.
+
+### 123. Split a program into modules
+
+Move word splitting into its own file so another program can reuse it. The helper is a generator: it hands out one word at a time instead of building a whole list.
+
+#### 123-words.tavi
+
+```tavi
+export function* words(text: string): Generator<string> {
+  for (const [word] of text.toLowerCase().matchAll(/\p{L}+/gu)) yield word
+}
+```
+
+#### 123a.tavi
+
+```tavi
+import { words } from "./123-words.tavi"
+let count = 0
+for (const _ of words(await readText())) count += 1
+print("Words", count)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 123a.tavi --input 'Café, café! Naïve façade.'
+```
+
+#### Expected output
+
+```text
+Words: 4
+```
+
+#### Try it before turning the page
+
+Count the distinct words instead, still using the helper.
+
+#### Worked exercise 123
+
+#### 123b.tavi
+
+```tavi
+import { words } from "./123-words.tavi"
+const seen = new Set(words(await readText()))
+print("Distinct", seen.size)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 123b.tavi --input 'Café, café! Naïve façade.'
+```
+
+#### Expected output
+
+```text
+Distinct: 3
+```
+
+#### What to notice
+
+The pattern \p{L} treats accented letters as letters, so café and façade stay whole. Tavi checks the helper together with the program: a misspelled name in either file is reported with its own file and line.
+
+### 124. Give a number a rule
+
+A score must lie between 0 and 100. A refinement type writes the rule once. Percent.check returns the value when it obeys the rule and stops the program with a clear message when it does not.
+
+#### 124a.tavi
+
+```tavi
+type Percent = number where self >= 0 && self <= 100
+const raw = Number(await readText())
+const score: Percent = Percent.check(raw)
+print("Score", score)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 124a.tavi --input 64
+```
+
+#### Expected output
+
+```text
+Score: 64
+```
+
+#### Try it before turning the page
+
+Report a score of 140 as out of range instead of stopping.
+
+#### Worked exercise 124
+
+#### 124b.tavi
+
+```tavi
+type Percent = number where self >= 0 && self <= 100
+const raw = Number(await readText())
+if (Percent.is(raw)) print("Score", raw)
+else print("Out of range", raw)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 124b.tavi --input 140
+```
+
+#### Expected output
+
+```text
+Out of range: 140
+```
+
+#### What to notice
+
+Use is to branch and check to insist. tavi check goes further: a literal such as const top: Percent = 140 is refused before the program runs, with the rule it breaks.
+
+### 125. Build one rule on another
+
+Summer months are months first. A refined type can be the base of another, and a value has to pass both rules.
+
+#### 125a.tavi
+
+```tavi
+type Month = number where self >= 1 && self <= 12
+type Summer = Month where self >= 6 && self <= 8
+for (const m of [5, 7, 12]) print(String(m), Summer.is(m) ? "summer" : "not summer")
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 125a.tavi
+```
+
+#### Expected output
+
+```text
+5: not summer
+7: summer
+12: not summer
+```
+
+#### Try it before turning the page
+
+Check 13 as a summer month and print the message the program gives.
+
+#### Worked exercise 125
+
+#### 125b.tavi
+
+```tavi
+type Month = number where self >= 1 && self <= 12
+type Summer = Month where self >= 6 && self <= 8
+try {
+  Summer.check(13)
+} catch (e) {
+  print((e as Error).message)
+}
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 125b.tavi
+```
+
+#### Expected output
+
+```text
+13 is not a valid Month (self >= 1 && self <= 12)
+```
+
+#### What to notice
+
+The base rule is checked first, so the message names Month, the rule 13 actually breaks. Catch a RefinementError where bad input is expected and let it stop the program everywhere else.
+
+### 126. Test a function on many inputs
+
+Instead of choosing examples by hand, describe what must always be true and let Tavi try a hundred random inputs. --seed makes the run repeat exactly.
+
+#### 126a.tavi
+
+```tavi
+import { test, equal } from "test"
+export const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi)
+test("clamp stays in range", t => {
+  const v = clamp(t.int(-1000, 1000), 0, 10)
+  equal(v >= 0 && v <= 10, true)
+})
+```
+
+#### Run in the terminal
+
+```sh
+tavi test 126a.tavi --seed 1
+```
+
+#### Expected output
+
+```text
+126a.tavi
+  ok    clamp stays in range (100 cases)
+PASS • 1 passed
+```
+
+#### Try it before turning the page
+
+Add a second property: a number already in range comes back unchanged.
+
+#### Worked exercise 126
+
+#### 126b.tavi
+
+```tavi
+import { test, equal } from "test"
+export const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi)
+test("clamp stays in range", t => {
+  const v = clamp(t.int(-1000, 1000), 0, 10)
+  equal(v >= 0 && v <= 10, true)
+})
+test("clamp keeps numbers in range", t => {
+  const n = t.int(0, 10)
+  equal(clamp(n, 0, 10), n)
+})
+```
+
+#### Run in the terminal
+
+```sh
+tavi test 126b.tavi --seed 1
+```
+
+#### Expected output
+
+```text
+126b.tavi
+  ok    clamp stays in range (100 cases)
+  ok    clamp keeps numbers in range (100 cases)
+PASS • 2 passed
+```
+
+#### What to notice
+
+When a property fails, Tavi looks for a smaller input that still fails and prints it with the seed to repeat the run. Tests do nothing when the file runs as a program.
+
+### 127. Test without touching the disk
+
+A function counts the notes in a folder. In the test, provide hands it a folder that lives in memory, so the result never depends on the machine.
+
+#### 127a.tavi
+
+```tavi
+import { files, provide, memoryFiles } from "effects"
+import { test, equal } from "test"
+export function countNotes(dir: string) {
+  return files.list(dir).filter(name => name.endsWith(".md")).length
+}
+test("counts only notes", () => provide({ files: memoryFiles({ "notes/a.md": "", "notes/b.md": "", "notes/c.txt": "" }) }, () => {
+  equal(countNotes("notes"), 2)
+}))
+```
+
+#### Run in the terminal
+
+```sh
+tavi test 127a.tavi
+```
+
+#### Expected output
+
+```text
+127a.tavi
+  ok    counts only notes
+PASS • 1 passed
+```
+
+#### Try it before turning the page
+
+Prove that a save which fails halfway leaves the earlier version intact.
+
+#### Worked exercise 127
+
+#### 127b.tavi
+
+```tavi
+import { files, provide, faultyFiles } from "effects"
+import { test, equal, throws } from "test"
+test("a failed save keeps the first version", () => provide({ files: faultyFiles({ failWrite: 2 }) }, () => {
+  files.write("note.md", "first")
+  throws(() => files.write("note.md", "second"), "I/O")
+  equal(files.read("note.md"), "first")
+}))
+```
+
+#### Run in the terminal
+
+```sh
+tavi test 127b.tavi
+```
+
+#### Expected output
+
+```text
+127b.tavi
+  ok    a failed save keeps the first version
+PASS • 1 passed
+```
+
+#### What to notice
+
+faultyFiles fails the write you name, which is hard to arrange with a real disk. Run tavi check --effects on a file to list the services each function reaches, through every function it calls.
+
+### 128. Run two jobs at once
+
+Two steps each wait 200 milliseconds. all starts both and waits for both, so together they take about as long as one.
+
+#### 128a.tavi
+
+```tavi
+import { all, sleep } from "tasks"
+const started = Date.now()
+const [a, b] = await all([
+  async (s: AbortSignal) => { await sleep(200, s); return "fetched" },
+  async (s: AbortSignal) => { await sleep(200, s); return "parsed" },
+])
+print("Results", a + " and " + b)
+print("Ran together", Date.now() - started < 350 ? "yes" : "no")
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 128a.tavi
+```
+
+#### Expected output
+
+```text
+Results: fetched and parsed
+Ran together: yes
+```
+
+#### Try it before turning the page
+
+Ask a mirror and the origin at the same time and keep whichever answers first.
+
+#### Worked exercise 128
+
+#### 128b.tavi
+
+```tavi
+import { raceOk, sleep } from "tasks"
+const winner = await raceOk([
+  async (s: AbortSignal) => { await sleep(300, s); return "mirror" },
+  async (s: AbortSignal) => { await sleep(50, s); return "origin" },
+])
+print("First answer", winner)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 128b.tavi
+```
+
+#### Expected output
+
+```text
+First answer: origin
+```
+
+#### What to notice
+
+The slower task is cancelled through its signal and waited for, so nothing keeps running after the answer. raceOk skips tasks that fail. race takes the first to finish, success or not.
+
+### 129. Give up after a deadline
+
+A step should never hold the program for more than a tenth of a second. timeout cancels it and throws a TimeoutError.
+
+#### 129a.tavi
+
+```tavi
+import { timeout, sleep, TimeoutError } from "tasks"
+try {
+  await timeout(100, s => sleep(5000, s))
+} catch (e) {
+  print("Gave up", e instanceof TimeoutError ? "timeout" : "other")
+}
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 129a.tavi
+```
+
+#### Expected output
+
+```text
+Gave up: timeout
+```
+
+#### Try it before turning the page
+
+Run five jobs, but never more than two at a time, and report the most that ran together.
+
+#### Worked exercise 129
+
+#### 129b.tavi
+
+```tavi
+import { scope, sleep } from "tasks"
+let now = 0
+let most = 0
+await scope({ max: 2 }, async ({ fork }) => {
+  for (let i = 0; i < 5; i++) fork(async () => {
+    now += 1
+    most = Math.max(most, now)
+    await sleep(20)
+    now -= 1
+  })
+})
+print("Most at once", most)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 129b.tavi
+```
+
+#### Expected output
+
+```text
+Most at once: 2
+```
+
+#### What to notice
+
+scope waits for every task it started before it returns, including ones still cleaning up. Use max to stay inside a rate limit.
+
+### 130. Check a design before building it
+
+An airlock has two doors that must never be open together. The model checker visits every state the doors can reach and proves the rule holds.
+
+#### 130a.tavi
+
+```tavi
+import { prove } from "verify"
+type Doors = { inner: boolean; outer: boolean }
+const report = prove({
+  init: { inner: false, outer: false },
+  actions: ["inner", "outer"] as const,
+  next(d: Doors, door: "inner" | "outer") {
+    const other = door === "inner" ? "outer" : "inner"
+    if (!d[door] && d[other]) return null
+    d[door] = !d[door]
+  },
+  rules: { "never both open": (d: Doors) => !(d.inner && d.outer) },
+})
+print("States", report.states)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 130a.tavi
+```
+
+#### Expected output
+
+```text
+States: 3
+```
+
+#### Try it before turning the page
+
+Remove the interlock and print the steps that break the rule.
+
+#### Worked exercise 130
+
+#### 130b.tavi
+
+```tavi
+import { explore } from "verify"
+type Doors = { inner: boolean; outer: boolean }
+const report = explore({
+  init: { inner: false, outer: false },
+  actions: ["inner", "outer"] as const,
+  next(d: Doors, door: "inner" | "outer") { d[door] = !d[door] },
+  rules: { "never both open": (d: Doors) => !(d.inner && d.outer) },
+})
+print("Broken rule", report.rule ?? "none")
+for (const step of report.path) print("Step", step.action ?? "start")
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 130b.tavi
+```
+
+#### Expected output
+
+```text
+Broken rule: never both open
+Step: start
+Step: inner
+Step: outer
+```
+
+#### What to notice
+
+The search goes nearest state first, so the path it reports is a shortest one. Returning null from next says an action cannot happen in that state, which is how the interlock is written.
+
+### 131. Hand out values one at a time
+
+A generator produces the names of the days from a starting day. Nothing is computed until the program asks for the next value.
+
+#### 131a.tavi
+
+```tavi
+function* weekdays(start: number, count: number) {
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  for (let i = 0; i < count; i++) yield names[(start + i) % 7]
+}
+print("Week", [...weekdays(1, 5)].join(" "))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 131a.tavi
+```
+
+#### Expected output
+
+```text
+Week: Mon Tue Wed Thu Fri
+```
+
+#### Try it before turning the page
+
+Starting on a Thursday, list the working days in the next ten days.
+
+#### Worked exercise 131
+
+#### 131b.tavi
+
+```tavi
+function* workdays(start: number, count: number) {
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  for (let i = 0; i < count; i++) {
+    const day = (start + i) % 7
+    if (day !== 0 && day !== 6) yield names[day]
+  }
+}
+print("Workdays", [...workdays(4, 10)].join(" "))
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 131b.tavi
+```
+
+#### Expected output
+
+```text
+Workdays: Thu Fri Mon Tue Wed Thu Fri
+```
+
+#### What to notice
+
+Filtering inside the generator means the caller never sees a weekend. Spread a generator into an array only when it is finite.
+
+### 132. Read a file line by line
+
+Add up the amounts in a small CSV. readLine returns one line at a time and null at the end, so a large file never has to fit in memory at once.
+
+#### 132a.tavi
+
+```tavi
+import { readLine } from "cli"
+let total = 0
+let line: string | null
+while ((line = await readLine()) !== null) {
+  const amount = Number(line.split(",")[1])
+  if (!Number.isNaN(amount)) total += amount
+}
+print("Total", total)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 132a.tavi --input-file 132a.in
+```
+
+#### Expected output
+
+```text
+Total: 13.75
+```
+
+#### Try it before turning the page
+
+The export gained a notes section after a blank line. Stop at the blank line.
+
+#### Worked exercise 132
+
+#### 132b.tavi
+
+```tavi
+import { readLine } from "cli"
+let total = 0
+let line: string | null
+while ((line = await readLine()) !== null) {
+  if (line === "") break
+  const amount = Number(line.split(",")[1])
+  if (!Number.isNaN(amount)) total += amount
+}
+print("Total", total)
+```
+
+#### Run in the terminal
+
+```sh
+tavi run 132b.tavi --input-file 132b.in
+```
+
+#### Expected output
+
+```text
+Total: 13.75
+```
+
+#### What to notice
+
+The header row has no number in its second column, so Number gives NaN and the line is skipped. Without the break the notes line would add 99 to the total.
+
+## 17. The Tavi field guide
 
 Run the commands in each section from the directory specified there. The links point to the corresponding section of the online documentation.
 
 ### Start with the right executable
 
-A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.3.5 for Linux or macOS.
+A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.4.3 for Linux or macOS.
 
 ```sh
 type -a tavi
@@ -7175,7 +7966,7 @@ tavi new c0mpute fleet
 
 The app includes five targets. The desktop folder has Linux and macOS shells. For the full kit, tavi install starter app my-app is an alternative spelling. Run only one of the creation commands for a given name.
 
-If you downloaded the monorepo, unzip it and enter tavi-app. If you ran the first command above, enter my-app. For multi-field forms, see pages 254–257.
+If you downloaded the monorepo, unzip it and enter tavi-app. If you ran the first command above, enter my-app. For multi-field forms, see pages 278–281.
 
 [Online reference](https://tavi.pit.world/docs#starters)
 
@@ -7990,6 +8781,109 @@ The server sends no mail. Set AUTH_MAIL_WEBHOOK to an address you run for verifi
 
 [Online reference](https://tavi.pit.world/docs#feature-auth)
 
+### Run TypeScript on the website
+
+The Playground at tavi.pit.world runs kernel programs in your browser. A program the kernel refuses, such as one with a loop or a class, goes to tavi.pit.world and runs in a sandbox there. The hosted MCP tool tavi_run uses the same sandbox.
+
+```sh
+claude mcp add --transport http tavi https://tavi.pit.world/mcp
+```
+
+#### What the sandbox allows
+
+A run gets 5 seconds, 48 MiB of memory and 64 KiB of output. It has no network and no files, and it cannot build code from strings with eval or Function. It may import Tavi packages such as stl, tasks, verify and test, but not node: modules or npm packages. A program that needs those runs on your own machine with tavi run.
+
+#### How to tell it worked
+
+The status above the output reads Ran in the sandbox. A loop that never ends stops with [Stopped after 5 s]. A misspelled name comes back as an error with its line and column, the same message tavi run prints.
+
+[Online reference](https://tavi.pit.world/docs#full-language)
+
+### Ship one small executable
+
+tavi build puts a full-language program and its engine in one file that runs without Node. Use hello.tavi below, or any program from chapter 16.
+
+```tavi
+let total = 0
+for (const word of (await readText()).split(" ")) total += word.length
+print("Letters", total)
+```
+
+```sh
+tavi build hello.tavi
+echo "one two three" | ./out/app
+```
+
+```text
+Letters: 12
+```
+
+#### Size and speed
+
+The executable is about 1.4 MB. The first build compiles the engine, which takes about 20 seconds, and keeps it for later builds. The engine starts in about 2 ms and interprets your program, so a long computation runs several times slower than on Node. For those, build with Node inside: tavi build hello.tavi --engine node makes a file of over 100 MB. A program that uses fetch, node: modules or npm packages gets Node inside without being asked.
+
+[Online reference](https://tavi.pit.world/docs#full-language)
+
+### Make a page that responds
+
+Elements from ui are values in the full language. state keeps a value between evaluations of the page, and setting it draws the page again. Save this as counter.tavi.
+
+```tavi
+import { main, h1, p, button, state } from "ui"
+import { look } from "css-tavi"
+
+look("clarity")
+const count = state("count", 0)
+main(
+  h1("Counter"),
+  p(`Pressed ${count.value} times`),
+  button({ onclick: () => { count.value += 1 } }, "Press"))
+```
+
+```sh
+tavi check counter.tavi
+tavi web counter.tavi
+tavi -m http-server 0 --directory out/web
+```
+
+#### How to tell it worked
+
+Open the printed address and press the button. The count goes up and only the paragraph that changed is redrawn. In an app kit the same program runs in the desktop, iOS and Android shells, in the system web view. A watch has no web view, so a watch program has to fit the kernel.
+
+[Online reference](https://tavi.pit.world/docs#interactive)
+
+### Find what a function touches
+
+Files, the clock, random numbers, the environment and the network are services from the effects package. tavi check --effects lists the ones each function reaches, through every function it calls. Save this as notes.tavi.
+
+```tavi
+import { files, clock } from "effects"
+
+/** @needs files, clock */
+export function saveNote(path: string, body: string) {
+  files.write(path, body)
+  return clock.now()
+}
+
+export const backup = (path: string) => saveNote(path + ".bak", files.read(path))
+```
+
+```sh
+tavi check notes.tavi --effects
+```
+
+```text
+notes.tavi:4:1  saveNote needs clock, files
+notes.tavi:9:23  backup needs clock, files
+OK notes.tavi • full language
+```
+
+#### Make it a promise
+
+A @needs comment lists what a function may use. Delete clock from it and tavi check fails with saveNote uses clock, which its @needs line does not list. A test that wraps the call in provide with memoryFiles and fixedClock counts as supplying those services, so its function needs neither.
+
+[Online reference](https://tavi.pit.world/docs#effects)
+
 ### Find a failing step
 
 Start with the smallest example in the recipes folder. If one command fails, fix it before moving to the next.
@@ -8002,7 +8896,7 @@ tavi run 112b.tavi --input "Hello Tavi"
 
 #### The compiler cannot find ui
 
-Run tavi info ui. Confirm which installation is active and follow page 249. A project pin cannot add a missing built-in to an older compiler.
+Run tavi info ui. Confirm which installation is active and follow page 273. A project pin cannot add a missing built-in to an older compiler.
 
 #### The server cannot find out/web
 

@@ -1,0 +1,9 @@
+const text = await readText()
+let long = 0
+let widest = 0
+for (const line of text.split("\n")) {
+  if (line.length > 20) long += 1
+  widest = Math.max(widest, line.length)
+}
+print("Long lines", long)
+print("Widest", widest)

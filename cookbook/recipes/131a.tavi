@@ -1,0 +1,5 @@
+function* weekdays(start: number, count: number) {
+  const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+  for (let i = 0; i < count; i++) yield names[(start + i) % 7]
+}
+print("Week", [...weekdays(1, 5)].join(" "))

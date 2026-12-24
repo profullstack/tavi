@@ -1,0 +1,7 @@
+import { files, provide, faultyFiles } from "effects"
+import { test, equal, throws } from "test"
+test("a failed save keeps the first version", () => provide({ files: faultyFiles({ failWrite: 2 }) }, () => {
+  files.write("note.md", "first")
+  throws(() => files.write("note.md", "second"), "I/O")
+  equal(files.read("note.md"), "first")
+}))

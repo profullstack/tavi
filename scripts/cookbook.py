@@ -144,7 +144,7 @@ section.denser { font-size: 9.4pt; line-height: 1.38; } section.denser h1 { font
 .cover .line { position: absolute; left: 38pt; right: 38pt; bottom: 96pt; font: 8pt "DejaVu Sans Mono", "Liberation Mono", monospace; color: #e7eddf; white-space: pre; }
 .cover .foot { position: absolute; left: 38pt; right: 38pt; bottom: 34pt; padding-top: 12pt; border-top: .6pt solid #3d5446; font: 7pt "DejaVu Sans Mono", "Liberation Mono", monospace; letter-spacing: .08em; color: #dcfa8c; display: flex; justify-content: space-between; }
 table { width: 100%%; border-collapse: collapse; }
-td { padding: 6.9pt 4pt; border-bottom: .6pt solid #d5dcd1; font-size: 10.5pt; }
+td { padding: 6.2pt 4pt; border-bottom: .6pt solid #d5dcd1; font-size: 10.5pt; }
 td.n, td.p { font: 7.5pt "DejaVu Sans Mono", "Liberation Mono", monospace; color: #3c6a48; width: 30pt; }
 td.p { text-align: right; }
 td.t a { color: #16261f; font-weight: 700; }

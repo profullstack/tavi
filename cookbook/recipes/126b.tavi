@@ -1,0 +1,10 @@
+import { test, equal } from "test"
+export const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi)
+test("clamp stays in range", t => {
+  const v = clamp(t.int(-1000, 1000), 0, 10)
+  equal(v >= 0 && v <= 10, true)
+})
+test("clamp keeps numbers in range", t => {
+  const n = t.int(0, 10)
+  equal(clamp(n, 0, 10), n)
+})
