@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         setTitle(Fields.title);
         if(Fields.page.length>0){
+            // Chrome DevTools can inspect the page of a debug build (chrome://inspect). Release builds stay closed.
+            android.webkit.WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0);
             android.webkit.WebView web=new android.webkit.WebView(this);
             web.getSettings().setAllowFileAccess(false);
             web.getSettings().setAllowContentAccess(false);
