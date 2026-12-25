@@ -124,3 +124,10 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run()}
 })
 reset()
+// The editor takes the keyboard at once, except on touch screens, where that would open the on-screen keyboard.
+if(!matchMedia('(pointer:coarse)').matches){
+  $('source').focus({preventScroll:true})
+  $('source').setSelectionRange($('source').value.length,$('source').value.length)
+}
+// A click anywhere on the dark card starts editing.
+document.querySelector('.code').onclick=e=>{if(!e.target.closest('button,label,textarea'))$('source').focus()}
