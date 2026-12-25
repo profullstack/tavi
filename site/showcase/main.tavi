@@ -16,6 +16,15 @@ type App = {
 
 const apps: App[] = [
   {
+    id: "signleaf",
+    name: "Signleaf",
+    what: "Edit PDFs on your own device, then send them to be signed. Change words, merge, fill, redact, protect, read scans, and make a graph from a document's numbers.",
+    tavi: "All of it is full-language Tavi: the page, the PDF engine around PDFium, the server and the command line share the same modules.",
+    tags: ["New", "Web", "CLI", "MCP", "API"],
+    links: [["Open Signleaf", "https://signleaf.pwa.pit.world/"], ["CLI, API and MCP", "https://signleaf.pwa.pit.world/docs.md"]],
+    alt: "Signleaf showing a rental agreement with a graph of its yearly costs beside it",
+  },
+  {
     id: "happy-hour",
     name: "Happy Hour",
     what: "A searchable directory of happy hours, food specials and buffets across 13 U.S. metro areas and New Jersey.",

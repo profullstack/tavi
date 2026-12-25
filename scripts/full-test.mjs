@@ -193,6 +193,9 @@ const stamp = () => clock.now()
     writeFileSync(source,first)
     ok(['sync','kit'])
     assert.ok(!existsSync(app('cli/engine.c'))&&!existsSync(app('pwa/app.mjs'))&&existsSync(app('pwa/app.wasm')))
+    // Names a browser has and Node does not.
+    save('canvas.tavi','const paint = (c: HTMLCanvasElement) => c.getContext("2d")!.putImageData(new ImageData(1, 1), 0, 0)\nprint(typeof paint)\n')
+    assert.match(ok(['check','canvas.tavi']),/OK/)
     // An npm package that loads its own files with require().
     mkdirSync(join(dir,'node_modules/old/lib'),{recursive:true})
     save('node_modules/old/package.json','{"name":"old","main":"lib/index.js"}')
