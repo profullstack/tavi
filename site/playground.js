@@ -94,24 +94,99 @@ function reset(){
   const item=examples[choices.selectedIndex]
   $('source').value=item.example
   $('input').value=item.input
-  run()
+  if(item.shared)waiting()
+  else run()
 }
 const drafts=new Map()
 let last=choices.selectedIndex
 choices.onchange=()=>{
   drafts.set(last,[$('source').value,$('input').value])
   last=choices.selectedIndex
-  if(last)query.set('package',examples[last].name)
+  showLink(null)
+  query.delete('s')
+  if(last&&!examples[last].shared)query.set('package',examples[last].name)
   else query.delete('package')
   history.replaceState(null,'',location.pathname+(query.size?'?'+query:''))
   if(!drafts.has(last))return reset()
   const [source,input]=drafts.get(last)
   $('source').value=source
   $('input').value=input
-  run()
+  if(examples[last].shared)waiting()
+  else run()
 }
 $('source').oninput=$('input').oninput=()=>{$('status').textContent='Edited'}
 $('reset').onclick=reset
+// Somebody else's program is shown first and runs only when you ask.
+function waiting(){
+  revision++
+  plots?.destroy()
+  plots=null
+  const panel=document.querySelector('.panel')
+  panel.classList.remove('previewing','plot-only')
+  panel.querySelector('iframe')?.remove()
+  $('status').textContent='Shared snippet'
+  $('output').className=''
+  $('output').textContent='Read the code, then choose Run.'
+}
+// Links this browser made, with the key that deletes each one.
+const store={
+  all(){try{return JSON.parse(localStorage.getItem('tavi-snippets'))||{}}catch{return {}}},
+  set(id,key){const all=this.all();if(key)all[id]=key;else delete all[id];try{localStorage.setItem('tavi-snippets',JSON.stringify(all))}catch{}}
+}
+let link=null
+function showLink(next,note=''){
+  link=next
+  $('shared').hidden=!next&&!note
+  for(const id of ['link','copy','raw'])$(id).hidden=!next
+  $('unshare').hidden=!next||!store.all()[next.id]
+  $('note').textContent=note
+  if(!next)return
+  $('link').value=location.origin+'/playground?s='+next.id
+  $('raw').href='/api/snippets/'+next.id+'/raw'
+}
+async function snippet(path,options){
+  const response=await fetch('/api/snippets'+path,options)
+  const data=await response.json().catch(()=>({}))
+  if(!response.ok)throw Error(data.error||'Sharing is unavailable. Try again in a minute.')
+  return data
+}
+async function copy(){
+  try{await navigator.clipboard.writeText($('link').value);return true}catch{$('link').select();return false}
+}
+$('share').onclick=async()=>{
+  const source=$('source').value,input=$('input').value
+  $('share').disabled=true
+  try{
+    if(!link||link.source!==source||link.input!==input){
+      const made=await snippet('',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({source,input})})
+      store.set(made.id,made.key)
+      showLink({id:made.id,source,input})
+      history.replaceState(null,'','/playground?s='+made.id)
+    }
+    showLink(link,(await copy()?'Link copied. ':'')+'Anyone with the link can read this code and its input.')
+  }catch(e){showLink(link,e.message)}
+  finally{$('share').disabled=false}
+}
+$('copy').onclick=async()=>{$('note').textContent=await copy()?'Link copied.':'Press Ctrl+C to copy.'}
+$('unshare').onclick=async()=>{
+  try{
+    await snippet('/'+link.id,{method:'DELETE',headers:{authorization:'Bearer '+store.all()[link.id]}})
+    store.set(link.id)
+    history.replaceState(null,'','/playground')
+    showLink(null,'Link deleted. Your code is still here.')
+  }catch(e){$('note').textContent=e.message}
+}
+async function openShared(id){
+  $('status').textContent='Opening snippet'
+  try{
+    const data=await snippet('/'+encodeURIComponent(id))
+    examples.push({name:'Shared snippet',example:data.source,input:data.input,shared:true})
+    choices.add(new Option('Shared snippet','Shared snippet'))
+    last=choices.selectedIndex=examples.length-1
+    reset()
+    showLink({id:data.id,source:data.source,input:data.input})
+  }catch(e){reset();showLink(null,e.message)}
+}
 $('run').onclick=run
 $('download').onclick=()=>{
   const link=document.createElement('a')
@@ -123,7 +198,8 @@ $('download').onclick=()=>{
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run()}
 })
-reset()
+if(query.has('s'))await openShared(query.get('s'))
+else reset()
 // The editor takes the keyboard at once, except on touch screens, where that would open the on-screen keyboard.
 if(!matchMedia('(pointer:coarse)').matches){
   $('source').focus({preventScroll:true})

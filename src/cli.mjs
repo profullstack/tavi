@@ -83,6 +83,7 @@ async function main(){
     return (await import('./registry.mjs')).publishModule(file,args,project().config)
   }
   if(command==='publish')return (await import('./publish.mjs')).publish(file,args)
+  if(command==='share')return (await import('./share.mjs')).share(file,args)
   if(command==='pay')return (await import('./pay.mjs')).main(file,args)
   if(['login','logout','whoami'].includes(command))return (await import('./login.mjs')).session(command,file,args)
   if(command==='upgrade'){
@@ -146,6 +147,7 @@ async function main(){
     console.log('Usage: tavi run|check|build|web|export FILE.tavi [--out DIR] [--static] [--native]')
     console.log('       tavi [run] FILE.js|FILE.ts [-- ARGS...] | tavi check|build|web|deploy FILE.js|FILE.ts')
     console.log('       tavi new js|ts [DIRECTORY] | tavi setup js | tavi export DEVICE.js|DEVICE.ts')
+    console.log('       tavi share FILE [--input TEXT]   (an unlisted Playground link, no account)')
     console.log('       tavi test [FILE | DIRECTORY]... [--filter TEXT] [--runs N] [--seed N]   (test() blocks and property tests)')
     console.log('       tavi check FILE.tavi [--effects] | tavi build FILE.tavi [--engine native|node]')
     console.log('       tavi build FILE.tavi [--ci | --local]   (c0mpute CI when c0mpute.toml has the tavi job)')

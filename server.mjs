@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto'
 import {compile} from './src/compiler.mjs'
 import {modules} from './src/modules.mjs'
 import {createRemote} from './src/remote.mjs'
+import {createSnippets} from './src/snippets.mjs'
 const remote=createRemote()
 // The download form uses POST. The Git release also includes the public cookbook.
 import http from 'node:http'
@@ -19,8 +20,9 @@ const db=new DatabaseSync(data+'/requests.sqlite')
 db.exec('CREATE TABLE IF NOT EXISTS requests(email TEXT PRIMARY KEY, requested TEXT NOT NULL)')
 const save=db.prepare("INSERT OR REPLACE INTO requests VALUES(?,datetime('now'))")
 const prune=db.prepare("DELETE FROM requests WHERE requested < datetime('now','-90 days')")
+const snippets=createSnippets(db,{origin:process.env.TAVI_ORIGIN||''})
 prune.run()
-setInterval(()=>prune.run(),24*3600*1000).unref()
+setInterval(()=>{prune.run();snippets.prune()},24*3600*1000).unref()
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.ttf':'font/ttf','.css':'text/css','.webp':'image/webp','.tavi':'text/plain;charset=utf-8','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.gz':'application/gzip','.sh':'text/plain;charset=utf-8','.zip':'application/zip','.bundle':'application/octet-stream','.pack':'application/octet-stream','.idx':'application/octet-stream'}
 const allow=new Set(['AGENTS.md','agent-release.sh','handoff.sh','claude.sh','examples/stl.tavi','examples/charts.tavi','examples/chart-input.tavi','charts/charts.js','charts/chart-view.mjs','examples/machine.tavi','examples/ui.tavi','examples/form.tavi','docs/index.html','docs.css','docs.js','starters/SHA256SUMS',...['js','ts','extension','watch','app','form','charts','ios','android','desktop','pwa','cli','mcp','c0mpute'].map(k=>'starters/'+k+'.zip'),...modules.map(m=>'modules/'+m.name+'.tavi'),'index.html','site.js','book.js','design.css','fonts/display.ttf','fonts/OFL.txt','cover.png','results.json','cli-results.json','http-results.json','device.mjs','tavi.zip','tavi-cli.tar.gz','install.sh','tavi.bundle','SHA256SUMS','compiler.mjs','footer.mjs','promo.mjs','modules.mjs','showcase/index.html','showcase/main.tavi',...readdirSync(resolve(process.env.PUBLIC_DIR||'out/site','showcase')).filter(f=>f.endsWith('.webp')).map(f=>'showcase/'+f),'modules.json','lib/index.html','playground/index.html','tools.css','playground.js','lib.js','stl.mjs','wasm.mjs',...['view.js','sw.js','app.json','index.html','icon192.png','icon512.png','app.webmanifest','app.wasm'].flatMap(x=>['app/'+x,'starter/'+x,'forms/'+x,'charts/'+x])])
 // The read-only Git mirror. Only the files a plain HTTP clone reads.
@@ -38,6 +40,7 @@ const server=http.createServer(async(req,res)=>{
     const path=req.url.split('?')[0]
     if(path==='/mcp'||path==='/.well-known/oauth-protected-resource/mcp')return remote?await remote(path,req,res,send):send(503,'MCP is not configured: set TAVI_ORIGIN with TAVI_MCP_PUBLIC=1 or an OAuth issuer')
     if(path==='/healthz')return send(200,'ok')
+    if(path==='/api/snippets'||path.startsWith('/api/snippets/'))return await snippets.handle(path,req,res,send)
     if(path==='/api/cookbook'){
       res.setHeader('Cache-Control','no-store')
       if(fromStatic){

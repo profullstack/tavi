@@ -689,6 +689,15 @@ tavi build main.tavi &amp;&amp; ./out/app Hello Tavi</pre>
 <p>Expect 2 words and 10 bytes. The executable joins positional arguments with spaces. Use <code>--input</code> for a literal value, <code>--file</code> for a path or <code>--</code> before a leading dash. Try the bundled example directly with <code>tavi -m cli Hello Tavi</code>.</p>
 </section>
 
+<section id="share">
+<h2>Share a snippet</h2>
+<p>Choose <strong>Share link</strong> in the <a href="/playground">Playground</a>, or share a file from a shell. No account is needed.</p>
+<pre data-label="Share a file">tavi share main.tavi
+tavi share --delete ID KEY</pre>
+<p>Anyone with the link can read the code and its input. A shared program is shown first and runs only when the visitor chooses Run. The Raw link gives plain text. The browser that made a link can delete it, and <code>tavi share</code> prints the delete command. Links nobody opens for a year are removed. Do not share passwords or keys.</p>
+<p>Over HTTP, send <code>{"source": "...", "input": "..."}</code> as JSON to <code>POST /api/snippets</code>. The answer has the link, the raw address and the delete key. Code and input can each have 16,384 characters. One address can make 10 links a minute and 100 a day.</p>
+</section>
+
 <section id="hqtui">
 <h2>HQTUI terminal dashboards</h2>
 <h3 id="stats">Watch live machine stats</h3>

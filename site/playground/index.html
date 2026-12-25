@@ -9,7 +9,8 @@
 <div class="tools"><div class="actions"><label for="examples">Example</label><select id="examples"></select></div><div class="actions"><a href="/lib">Browse modules</a><a href="/tavi.zip" download>Download Tavi</a></div></div>
 <div class="work"><section class="code"><div class="row"><label for="source">main.tavi <span class="hint">click to edit</span></label><button id="reset">Reset</button></div>
 <textarea id="source" aria-label="Tavi source" spellcheck="false" autocapitalize="off" autocorrect="off" rows="10"></textarea>
-<div class="row"><button id="run" class="primary">Run</button><button id="download">Save .tavi</button></div></section>
+<div class="row"><button id="run" class="primary">Run</button><div class="actions"><button id="share">Share link</button><button id="download">Save .tavi</button></div></div>
+<div id="shared" class="shared" hidden><input id="link" readonly aria-label="Link to this snippet"><button id="copy">Copy</button><a id="raw" target="_blank" rel="noopener">Raw</a><button id="unshare">Delete</button><p id="note" role="status"></p></div></section>
 <section class="panel"><label for="input">Input</label><textarea id="input" spellcheck="false" rows="4" placeholder="Programs can read this text with await readText()"></textarea>
 <div class="row"><label for="output">Output</label><span id="status" class="status"></span></div>
 <output id="output" aria-live="polite"></output></section></div>

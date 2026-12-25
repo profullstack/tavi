@@ -76,6 +76,16 @@ Where a full-language program runs: on Node with `tavi run`, on [QuickJS-ng](htt
 
 A watch app has no web view, so its program has to fit the kernel. The Playground and the hosted MCP tool run full-language programs in a sandbox: QuickJS compiled to WebAssembly, with no network and no files, at most 5 seconds and 64 KiB of output, and no code built from strings. Only Tavi's own packages can be imported there.
 
+## Share a snippet
+
+Choose **Share link** in the [Playground](https://tavi.pit.world/playground), or share a file from a shell. No account is needed.
+
+~~~sh
+tavi share main.tavi
+~~~
+
+Anyone with the link can read the code and its input, and nobody can find it without the link. A shared program is shown first and runs only when the visitor chooses Run. Add `/raw` to the snippet's API address for plain text. Whoever made the link can delete it: the Playground keeps the key in that browser, and `tavi share` prints it. Links nobody has opened for a year are removed. Each side holds up to 16,384 characters, and one address can make 10 links a minute and 100 a day.
+
 ## Install the CLI
 
 On Linux or macOS with Node.js 22.18+, curl and tar, run this from any directory.
