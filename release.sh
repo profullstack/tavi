@@ -73,3 +73,5 @@ PYZIP
 mv "$stage/tavi.zip" "$dest/"
 (cd "$dest" && sha256sum tavi.bundle tavi.zip tavi-cli.tar.gz install.sh > SHA256SUMS)
 node scripts/library.mjs
+node scripts/stamp.mjs "$dest"
+grep -q 'src="/playground.js?v=' "$dest/playground/index.html"

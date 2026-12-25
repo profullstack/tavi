@@ -74,7 +74,9 @@ if [ -n "$edge" ] && curl -fsS -m 5 -o /dev/null -H "Host: $site_domain" "$edge/
   if [ "$tries" -lt 60 ]; then
     # What an install reads, first.
     for file in install.sh tavi-cli.tar.gz tavi.git/info/refs tavi.git/packed-refs; do refresh "$file" || true; done
-    (cd "$work/site" && find . -type f ! -path './.c0mpute/*' | sed 's|^\./||' | sort) | while read -r file; do
+    # Pages last: a page that names a new script must find it here.
+    (cd "$work/site" && find . -type f ! -path './.c0mpute/*' ! -name '*.html' | sed 's|^\./||' | sort
+     cd "$work/site" && find . -type f ! -path './.c0mpute/*' -name '*.html' | sed 's|^\./||' | sort) | while read -r file; do
       refresh "$file" || echo "Edge refresh failed: $file" >&2
       case "$file" in
         index.html) refresh '' || true ;;
