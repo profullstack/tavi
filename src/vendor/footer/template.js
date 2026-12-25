@@ -8,8 +8,13 @@
 // Bump `renderer` only when the template needs placeholders an older
 // render.js does not fill; older installs then keep their bundled template.
 
+import directories from './directories.js';
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const directoryLinks = directories.map(([href, name]) => `<a href="${href}" rel="noopener">${esc(name)}</a>`).join('');
+
 export default {
-  version: '0.7.13',
+  version: '0.8.0',
   renderer: 1,
   css: [
     '.pfs-footer{--pfs-footer-muted:color-mix(in srgb,currentColor 62%,transparent);--pfs-footer-gap:.5rem 1.25rem;--pfs-footer-size:.875rem;',
@@ -31,7 +36,16 @@ export default {
     '.pfs-footer__badge--square img{width:32px;height:32px;max-width:none;object-fit:contain}',
     '.pfs-footer__badge--c0mpute img{width:136px;height:auto;aspect-ratio:170/36;max-width:none;opacity:.85}',
     '.pfs-footer__badge--c0mpute:hover img,.pfs-footer__badge--c0mpute:focus-visible img{opacity:1}',
-    '.pfs-footer__directories{margin-top:.4rem}',
+    // One scrolling strip: badges first, then a plain link to each launch directory. It drifts to its end and back
+    // (no duplicated copy, so every link is in the HTML once), stops on hover, press or keyboard focus, and
+    // becomes a normal swipeable row when the visitor asks for reduced motion.
+    '.pfs-footer__strip{align-self:stretch;container-type:inline-size;overflow:hidden;padding-block:3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 1.5rem calc(100% - 1.5rem),transparent)}',
+    '.pfs-footer__badges.pfs-footer__track{flex-wrap:nowrap;justify-content:flex-start;gap:.9rem;width:max-content;min-width:100%;box-sizing:border-box;padding-inline:1.5rem;animation:pfs-footer-scroll 1500s linear infinite alternate}',
+    '.pfs-footer__track>*{flex:none}',
+    '.pfs-footer__track>a:not(.pfs-footer__badge){font-size:.8125rem;white-space:nowrap}',
+    '.pfs-footer__strip:hover .pfs-footer__track,.pfs-footer__strip:active .pfs-footer__track,.pfs-footer__strip:focus-within .pfs-footer__track{animation-play-state:paused}',
+    '@keyframes pfs-footer-scroll{to{transform:translateX(min(0px,calc(100cqw - 100%)))}}',
+    '@media (prefers-reduced-motion:reduce){.pfs-footer__strip{overflow-x:auto}.pfs-footer__badges.pfs-footer__track{animation:none}}',
     '.pfs-footer__badge--directory img{width:auto;height:32px;max-width:none}',
     '@media (prefers-color-scheme:dark){.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}}',
     '.pfs-footer__news{display:flex;justify-content:center}',
@@ -76,7 +90,7 @@ export default {
     // They live in the template,
     // not the renderer, so every install gets them from the CDN with no redeploy. A site that passes its own
     // pwamartHref/builtIndieHref (renderer 0.6.5+) gets those instead: CSS hides these defaults then.
-    '<div class="pfs-footer__badges">',
+    '<nav class="pfs-footer__strip" aria-label="Badges and launch directories"><div class="pfs-footer__badges pfs-footer__track">',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://built.indie.pit.world/for?site={{site}}"><img src="https://built.indie.pit.world/favicon.svg" alt="Find this site on built.indie" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://pwamart.com/for?site={{site}}"><img src="https://pwamart.com/icon.svg" alt="Find this site on PwaMart" width="32" height="32" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--publisher pfs-footer__badge--default" href="https://saasrow.pwa.pit.world/for?site={{site}}"><img src="https://saasrow.pwa.pit.world/icon-192.png" alt="Find this site on SaaSRow" width="32" height="32" loading="lazy"></a>',
@@ -84,10 +98,9 @@ export default {
     // ?ref= down to the host (https://a.test/ counts as a.test), so {{site}} credits each site's own domain
     // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
     '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy"></a>',
-    '{{{badges}}}</div>',
+    '{{{badges}}}',
     // Profullstack's own directory listings. Their generic badges are shared with every fleet site; listings
     // that require a backlink stay live while the badge remains in this server-rendered row.
-    '<div class="pfs-footer__badges pfs-footer__directories">',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://twelve.tools" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy"></a>',
     // AI Directories' light-mode.png has white text (it is the badge for dark pages) and vanished on light
     // footers; dark-mode.png has black text. Dark color schemes invert it in CSS (the renderer allows no <picture>).
@@ -108,7 +121,9 @@ export default {
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://saaslineup.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://saaslineup.com/badge/c0mpute.svg" alt="Featured on SaaSLineup" width="160" height="44" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://theaitoolsdir.com/product/profullstack?ref=badge" rel="noopener"><img src="https://theaitoolsdir.com/badge/profullstack.svg" alt="Featured on TheAIToolsDir" width="160" height="44" loading="lazy"></a>',
     '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://indielineup.com/product/profullstack?ref=badge" rel="noopener"><img src="https://indielineup.com/badge/profullstack.svg" alt="Featured on IndieLineup" width="160" height="44" loading="lazy"></a>',
-    '</div>',
+    // Every launch directory we submit to (directories.js), as an ordinary followed link.
+    directoryLinks,
+    '</div></nav>',
     '<p class="pfs-footer__copy pfs-footer__contact"><a href="tel:+18885264640">Call +1-888-526-4640</a> &middot; <a href="sms:+19166599471">Text +1-916-659-9471</a></p>',
     '<p class="pfs-footer__copy">&copy; {{years}} <a class="pfs-footer__brand" href="https://profullstack.com/" title="Profullstack, Inc."><img src="https://profullstack.com/assets/logo.svg" alt="" width="20" height="11" loading="lazy"></a> <a href="{{owner_url}}">{{owner_name}}</a>{{#tagline}} <span class="pfs-footer__tagline">&middot; {{tagline}}</span>{{/tagline}}</p>',
     '</div>',

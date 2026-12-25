@@ -1,29 +1,29 @@
 {
-  "version": "0.1.0",
-  "tavi": "Tavi 0.3.3",
-  "measured": "2026-12-21",
+  "version": "0.2.0",
+  "tavi": "Tavi 0.4.5",
+  "measured": "2026-12-25",
   "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
   "cpus": 32,
-  "load": 37.5,
+  "load": 38.6,
   "rounds": 10,
   "check_ms": {
-    "median": 55.23,
-    "fastest": 37.421,
-    "spread": 0.115
+    "median": 66.987,
+    "fastest": 52.699,
+    "spread": 0.175
   },
   "build_ms": {
-    "median": 131.608,
-    "fastest": 114.045,
-    "spread": 0.109
+    "median": 179.964,
+    "fastest": 152.744,
+    "spread": 0.016
   },
   "run_ms": {
-    "median": 0.967,
-    "fastest": 0.525,
-    "spread": 0.158
+    "median": 1.089,
+    "fastest": 0.684,
+    "spread": 0.121
   },
-  "floor_ms": 0.46,
+  "floor_ms": 0.485,
   "tokens": 70,
-  "executable_bytes": 82448,
+  "executable_bytes": 115216,
   "wasm_bytes": 57,
   "outputs_verified": 0
 }

@@ -1,9 +1,9 @@
 {
   "name": "footer-tavi",
-  "version": "0.1.0",
-  "description": "Add the Profullstack house footer to an HTML page: your links, the copyright line, the newsletter form, directory badges and the Profullstack webring row. It is @profullstack/footer 0.7.13 rendered at build time from its bundled template, so the ring's verifier reads it in the page source.",
+  "version": "0.2.0",
+  "description": "Add the Profullstack house footer to an HTML page: your links, the copyright line, the newsletter form, a scrolling strip of badges and launch directories, and the Profullstack webring row. It is @profullstack/footer 0.8.0 rendered at build time from its bundled template, so the ring's verifier reads it in the page source.",
   "builtins": ["siteFooter"],
-  "upstream": {"@profullstack/footer": "0.7.13"},
+  "upstream": {"@profullstack/footer": "0.8.0"},
   "input": "",
   "expected": []
 }

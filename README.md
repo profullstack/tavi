@@ -212,7 +212,7 @@ main(h1("Field notes"))
 siteFooter({site: "https://example.com/", since: 2025}, {Docs: "/docs"})
 ~~~
 
-siteFooter ends the page with the Profullstack footer: your links, the house links, the webring row, the newsletter form and the copyright line. It is @profullstack/footer 0.7.13 rendered at build time from the bundled template, so the ring's verifier finds it in the page source. footer and @profullstack/footer are bundled aliases. tavi web also writes .well-known/openwebring.json for the ring.
+siteFooter ends the page with the Profullstack footer: your links, the house links, the webring row, the newsletter form and the copyright line. It is @profullstack/footer 0.8.0 rendered at build time from the bundled template, so the ring's verifier finds it in the page source. footer and @profullstack/footer are bundled aliases. tavi web also writes .well-known/openwebring.json for the ring.
 
 ### Server features in Tavi 0.3.4
 

@@ -29,10 +29,10 @@ Original registry tarball checksums (SHA-512)
 6b70c2c61859631b6bc89a0b93bd69c21c63b5332759e795383d7b7f22166aeb5a002f80fbffc4225c92856b436b5d63c95a82d2dd73a6bad6f233cee180097b  profullstack-css-0.6.3.tgz
 729ebb69de241f220a8e623af210b9cd3c9c21ebd2b15238ef304528f3b90c8b44d64c65f2a4d296b399f9561cad479fef524a6f376970aedb2bdc5cba219e82  profullstack-modern-css-0.2.0.tgz
 
-The footer package renders @profullstack/footer 0.7.13 (MIT) from https://github.com/profullstack/footer
-at 694281046c92daff2c33935bce2aa5633ebd1f7f. footer/ holds unmodified copies of src/render.js,
-src/subscribe.js, src/template.js and LICENSE. node scripts/modules.mjs joins them into src/footer.mjs,
-dropping the one local import and naming the template export. The CDN template fetch in index.js is
+The footer package renders @profullstack/footer 0.8.0 (MIT) from https://github.com/profullstack/footer
+at 8964dc750ce81a799baaafaf3d32caed830befe8. footer/ holds unmodified copies of src/render.js,
+src/subscribe.js, src/directories.js, src/template.js and LICENSE. node scripts/modules.mjs joins them into src/footer.mjs,
+dropping the local imports and naming the template export. The CDN template fetch in index.js is
 left out: Tavi renders the bundled template at build time.
 
 Server features copy these packages into a project's API target (apps/api/vendor) on tavi sync.
