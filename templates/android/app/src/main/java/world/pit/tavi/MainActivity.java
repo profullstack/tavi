@@ -116,11 +116,15 @@ public class MainActivity extends Activity {
         setTitle(Fields.title);
         if(Fields.page.length>0){
             host=new PageHost(this);
-            host.view.setOnApplyWindowInsetsListener((v,insets)->{
-                v.setPadding(0,insets.getSystemWindowInsetTop(),0,insets.getSystemWindowInsetBottom());
-                return insets;
+            // A WebView ignores its own padding, so a frame keeps the page clear of the system bars.
+            FrameLayout frame=new FrameLayout(this);
+            frame.setBackgroundColor(0xfff3f5ef);
+            frame.addView(host.view);
+            frame.setOnApplyWindowInsetsListener((v,insets)->{
+                v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+                return insets.consumeSystemWindowInsets();
             });
-            setContentView(host.view);
+            setContentView(frame);
             return;
         }
         ScrollView scroll=new ScrollView(this);

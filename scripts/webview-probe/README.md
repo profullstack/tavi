@@ -14,7 +14,8 @@ cp main.tavi probe-app/packages/shared/main.tavi && tavi sync probe-app
   writes down its argument shows which addresses leave the app.
 - iOS and macOS: put FileTests.swift in place of ../apple-probe/ProbeTests/ProbeTests.swift and follow the steps there. On macOS
   first run `defaults write world.pit.tavi NSNavLastRootDirectory /some/empty/folder`, where the test saves its files.
-- Android: install the debug APK and press the buttons with adb.
+- Android: install the debug APK on an emulator, push two PDF files to /sdcard/Download and press the buttons with
+  `adb shell input tap`. `adb shell sha256sum` checks the saved files.
 
 The request to tavi.pit.world/modules.json fails unless that server sends Access-Control-Allow-Origin. The one to jsDelivr, which
 does, answers 200.

@@ -105,10 +105,10 @@ final class PageHost {
     // another site has nothing to call.
     private void connect(){
         WebMessagePort[] ends=view.createWebMessageChannel();
-        port=ends[0];
-        port.setWebMessageCallback(new WebMessagePort.WebMessageCallback(){
+        WebMessagePort mine=port=ends[0];
+        mine.setWebMessageCallback(new WebMessagePort.WebMessageCallback(){
             @Override public void onMessage(WebMessagePort from,WebMessage message){
-                if(from==port||port!=null)receive(message.getData());
+                if(port==mine)receive(message.getData());
             }
         });
         view.postWebMessage(new WebMessage(token,new WebMessagePort[]{ends[1]}),HOME);
