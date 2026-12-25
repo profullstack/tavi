@@ -8,24 +8,188 @@ func inspectable(_ view: WKWebView) {
     #endif
 }
 
-#if os(iOS)
-struct HTMLScreen: UIViewRepresentable {
-    func makeUIView(context: Context) -> WKWebView {
-        let view = WKWebView()
+// The page has a fixed secure origin of its own. Nothing is fetched from it: .invalid never resolves.
+private let home = URL(string: "https://app.tavi.invalid/")!
+
+// What a browser does around a page: other sites, new windows, the file picker and saved files.
+final class PageHost: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+    private weak var view: WKWebView?
+    private var loading = false, posting = false
+    private var saving: [ObjectIdentifier: URL] = [:]
+    private var ready: [URL] = []
+    private var asking = false
+    #if os(iOS)
+    fileprivate var exported: URL?
+    #endif
+
+    func makeView() -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        let view = WKWebView(frame: .zero, configuration: config)
         inspectable(view)
-        view.loadHTMLString(String(cString: tavi_html()), baseURL: nil)
+        view.navigationDelegate = self
+        view.uiDelegate = self
+        self.view = view
+        load(home)
         return view
     }
+    private func load(_ url: URL) {
+        loading = true
+        view?.loadHTMLString(String(cString: tavi_html()), baseURL: url)
+    }
+    // Only these schemes ever leave the app.
+    private func openOutside(_ url: URL) {
+        guard ["https", "http", "mailto", "tel"].contains(url.scheme?.lowercased() ?? "") else { return }
+        #if os(iOS)
+        UIApplication.shared.open(url)
+        #else
+        NSWorkspace.shared.open(url)
+        #endif
+    }
+
+    func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url else { return decisionHandler(.cancel) }
+        let web = url.scheme == "https" || url.scheme == "http"
+        if action.shouldPerformDownload && !web { return decisionHandler(.download) }
+        // A new window goes to createWebViewWith. Frames may show other sites.
+        guard let frame = action.targetFrame else { return decisionHandler(.allow) }
+        if !frame.isMainFrame && web { return decisionHandler(.allow) }
+        if web && url.host == home.host {
+            // The page lives in this program, so a reload or a form without an action loads it again from here.
+            if loading || (url.fragment != nil && action.navigationType != .reload) { return decisionHandler(.allow) }
+            decisionHandler(.cancel)
+            if url.path.isEmpty || url.path == "/" { load(url) }
+            return
+        }
+        // The app's window does not show other sites, except to answer a form the page posted.
+        if web && (posting || action.request.httpMethod == "POST") { posting = true; return decisionHandler(.allow) }
+        if ["about", "blob", "data"].contains(url.scheme ?? "") { return decisionHandler(.allow) }
+        decisionHandler(.cancel)
+        openOutside(url)
+    }
+    func webView(_ view: WKWebView, didCommit navigation: WKNavigation!) { loading = false }
+    func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) { posting = false }
+    func webView(_ view: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { posting = false }
+    func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loading = false; posting = false }
+    func webViewWebContentProcessDidTerminate(_ view: WKWebView) { load(home) }
+    func webView(_ view: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = action.request.url, url.host != home.host { openOutside(url) }
+        return nil
+    }
+    #if os(macOS)
+    // iOS has a picker of its own for a file input.
+    func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.canChooseDirectories = parameters.allowsDirectories
+        panel.canChooseFiles = true
+        panel.begin { completionHandler($0 == .OK ? panel.urls : nil) }
+    }
+    #endif
+
+    // A download goes to a folder of its own first. Then the person chooses where the file goes.
+    func webView(_ view: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
+    func webView(_ view: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        catch { completionHandler(nil); return failed(error) }
+        let file = folder.appendingPathComponent(PageHost.fileName(suggestedFilename), isDirectory: false)
+        saving[ObjectIdentifier(download)] = file
+        completionHandler(file)
+    }
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let file = saving.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        ready.append(file)
+        askNext()
+    }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        if let file = saving.removeValue(forKey: ObjectIdentifier(download)) { discard(file) }
+        failed(error)
+    }
+    // A name from the page is only a suggestion for the last part of the path.
+    static func fileName(_ name: String) -> String {
+        let last = name.split(whereSeparator: { $0 == "/" || $0 == "\\" }).last.map(String.init) ?? ""
+        let clean = String(last.map { $0.unicodeScalars.allSatisfy { $0.value >= 32 && $0.value != 127 } ? $0 : "_" })
+        return ["", ".", ".."].contains(clean) ? "download" : clean
+    }
+    private func discard(_ file: URL) { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+    fileprivate func saved(_ file: URL) { discard(file); asking = false; askNext() }
+
+    #if os(iOS)
+    private var top: UIViewController? {
+        var at = view?.window?.rootViewController
+        while let next = at?.presentedViewController { at = next }
+        return at
+    }
+    private func askNext() {
+        guard !asking, let file = ready.first, let top else { return }
+        ready.removeFirst()
+        asking = true
+        let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+        picker.delegate = self
+        exported = file
+        top.present(picker, animated: true)
+    }
+    private func failed(_ error: Error) {
+        let alert = UIAlertController(title: "The file was not saved", message: error.localizedDescription, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        top?.present(alert, animated: true)
+    }
+    #else
+    private func askNext() {
+        guard !asking, let file = ready.first else { return }
+        ready.removeFirst()
+        asking = true
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = file.lastPathComponent
+        panel.begin { [self] answer in
+            if answer == .OK, let place = panel.url {
+                do { try PageHost.move(file, to: place) } catch { failed(error) }
+            }
+            saved(file)
+        }
+    }
+    // The panel has already asked about replacing a file. The old one stays until the new one is complete.
+    private static func move(_ file: URL, to place: URL) throws {
+        let files = FileManager.default
+        guard files.fileExists(atPath: place.path) else { return try files.moveItem(at: file, to: place) }
+        let folder = try files.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: place, create: true)
+        defer { try? files.removeItem(at: folder) }
+        let next = folder.appendingPathComponent(place.lastPathComponent)
+        try files.moveItem(at: file, to: next)
+        _ = try files.replaceItemAt(place, withItemAt: next)
+    }
+    private func failed(_ error: Error) {
+        let alert = NSAlert()
+        alert.messageText = "The file was not saved"
+        alert.informativeText = error.localizedDescription
+        alert.runModal()
+    }
+    #endif
+}
+
+#if os(iOS)
+extension PageHost: UIDocumentPickerDelegate {
+    // The picker closes itself. The next one waits until it is gone.
+    private func closed(_ picker: UIDocumentPickerViewController) {
+        guard let file = exported else { return }
+        exported = nil
+        picker.dismiss(animated: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.saved(file) }
+    }
+    func documentPicker(_ picker: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { closed(picker) }
+    func documentPickerWasCancelled(_ picker: UIDocumentPickerViewController) { closed(picker) }
+}
+struct HTMLScreen: UIViewRepresentable {
+    func makeCoordinator() -> PageHost { PageHost() }
+    func makeUIView(context: Context) -> WKWebView { context.coordinator.makeView() }
     func updateUIView(_ view: WKWebView, context: Context) {}
 }
 #else
 struct HTMLScreen: NSViewRepresentable {
-    func makeNSView(context: Context) -> WKWebView {
-        let view = WKWebView()
-        inspectable(view)
-        view.loadHTMLString(String(cString: tavi_html()), baseURL: nil)
-        return view
-    }
+    func makeCoordinator() -> PageHost { PageHost() }
+    func makeNSView(context: Context) -> WKWebView { context.coordinator.makeView() }
     func updateNSView(_ view: WKWebView, context: Context) {}
 }
 #endif

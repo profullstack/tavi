@@ -101,23 +101,26 @@ public class MainActivity extends Activity {
             if(bars[i]!=null)bars[i].setProgress((int)Math.round(Math.min(100,Math.max(0,values[i]))));
         }
     }
+    // An HTML screen. The other fields and methods are for native ones.
+    private PageHost host;
+    @Override protected void onActivityResult(int request,int code,android.content.Intent data){
+        super.onActivityResult(request,code,data);
+        if(host!=null)host.result(request,code,data);
+    }
+    @Override protected void onDestroy(){
+        if(host!=null)host.close();
+        super.onDestroy();
+    }
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         setTitle(Fields.title);
         if(Fields.page.length>0){
-            // Chrome DevTools can inspect the page of a debug build (chrome://inspect). Release builds stay closed.
-            android.webkit.WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0);
-            android.webkit.WebView web=new android.webkit.WebView(this);
-            web.getSettings().setAllowFileAccess(false);
-            web.getSettings().setAllowContentAccess(false);
-            web.getSettings().setJavaScriptEnabled(true);
-            web.setWebViewClient(new android.webkit.WebViewClient());
-            web.setOnApplyWindowInsetsListener((v,insets)->{
+            host=new PageHost(this);
+            host.view.setOnApplyWindowInsetsListener((v,insets)->{
                 v.setPadding(0,insets.getSystemWindowInsetTop(),0,insets.getSystemWindowInsetBottom());
                 return insets;
             });
-            setContentView(web);
-            web.loadData(String.join("",Fields.page),"text/html; charset=utf-8","base64");
+            setContentView(host.view);
             return;
         }
         ScrollView scroll=new ScrollView(this);

@@ -175,18 +175,154 @@ static void add_plots(GtkBox *box){
     }
 }
 // WebKitGTK 6 is loaded for HTML screens only, so other apps need just libadwaita.
-static GtkWidget *html_view(void){
+// The page has a fixed secure origin of its own. Nothing is fetched from it: .invalid never resolves.
+#define PAGE_ORIGIN "https://app.tavi.invalid"
+enum { NAVIGATE,NEW_WINDOW,RESPONSE }; // WebKitPolicyDecisionType
+enum { FORM_SUBMITTED=1,RELOAD=3 };    // WebKitNavigationType
+enum { LOAD_COMMITTED=2,LOAD_FINISHED };
+static struct {
+    GtkWidget *(*web_view_new)(void);
+    void (*web_view_load_html)(GtkWidget*,const char*,const char*);
+    GObject *(*web_view_get_network_session)(GtkWidget*);
+    void (*download_set_destination)(GObject*,const char*);
+    void (*download_set_allow_overwrite)(GObject*,gboolean);
+    void (*download_cancel)(GObject*);
+    void (*policy_decision_ignore)(GObject*);
+    void *(*navigation_policy_decision_get_navigation_action)(GObject*);
+    int (*navigation_action_get_navigation_type)(void*);
+    GObject *(*navigation_action_get_request)(void*);
+    GObject *(*response_policy_decision_get_request)(GObject*);
+    gboolean (*response_policy_decision_is_main_frame_main_resource)(GObject*);
+    const char *(*uri_request_get_uri)(GObject*);
+    const char *(*uri_request_get_http_method)(GObject*);
+} webkit;
+static gboolean loading,posting;
+static gboolean load_webkit(void){
     void *lib=dlopen("libwebkitgtk-6.0.so.4",RTLD_NOW);
-    GtkWidget *(*create)(void)=NULL;
-    void (*load)(GtkWidget*,const char*,const char*)=NULL;
-    if(lib){
-        *(void**)&create=dlsym(lib,"webkit_web_view_new");
-        *(void**)&load=dlsym(lib,"webkit_web_view_load_html");
+    if(!lib)return FALSE;
+#define FIND(name) if(!(*(void**)&webkit.name=dlsym(lib,"webkit_" #name)))return FALSE
+    FIND(web_view_new);FIND(web_view_load_html);FIND(web_view_get_network_session);
+    FIND(download_set_destination);FIND(download_set_allow_overwrite);FIND(download_cancel);
+    FIND(policy_decision_ignore);FIND(navigation_policy_decision_get_navigation_action);
+    FIND(navigation_action_get_navigation_type);FIND(navigation_action_get_request);
+    FIND(response_policy_decision_get_request);FIND(response_policy_decision_is_main_frame_main_resource);
+    FIND(uri_request_get_uri);FIND(uri_request_get_http_method);
+#undef FIND
+    return TRUE;
+}
+static gboolean own_page(const char *uri){
+    size_t n=strlen(PAGE_ORIGIN);
+    return uri&&g_str_has_prefix(uri,PAGE_ORIGIN)&&(!uri[n]||strchr("/?#",uri[n]));
+}
+static gboolean web_link(const char *uri){return g_str_has_prefix(uri,"https:")||g_str_has_prefix(uri,"http:");}
+// Other sites open in the system browser. Only these schemes ever leave the app.
+static void open_outside(const char *uri){
+    if(web_link(uri)||g_str_has_prefix(uri,"mailto:")||g_str_has_prefix(uri,"tel:"))
+        g_app_info_launch_default_for_uri_async(uri,NULL,NULL,NULL,NULL);
+}
+static void load_page(GtkWidget *view,const char *uri){
+    loading=TRUE;
+    webkit.web_view_load_html(view,tavi_html(),uri);
+}
+static gboolean decide(GtkWidget *view,GObject *decision,int type,gpointer data){
+    (void)data;
+    if(type==RESPONSE){
+        const char *uri=webkit.uri_request_get_uri(webkit.response_policy_decision_get_request(decision));
+        // Frames may show other sites. The app's own window does not, except to answer a form it posted.
+        if(posting||own_page(uri)||!web_link(uri)||!webkit.response_policy_decision_is_main_frame_main_resource(decision))return FALSE;
+        open_outside(uri);
+        webkit.policy_decision_ignore(decision);
+        return TRUE;
     }
-    if(!create||!load){fputs("Install WebKitGTK 6.0 to open HTML screens.\n",stderr);return NULL;}
-    GtkWidget *view=create();
+    void *action=webkit.navigation_policy_decision_get_navigation_action(decision);
+    GObject *request=webkit.navigation_action_get_request(action);
+    const char *uri=webkit.uri_request_get_uri(request);
+    int kind=webkit.navigation_action_get_navigation_type(action);
+    if(type==NEW_WINDOW){
+        if(!own_page(uri))open_outside(uri);
+        webkit.policy_decision_ignore(decision);
+        return TRUE;
+    }
+    if(own_page(uri)){
+        // The page lives in this program, so a reload or a form without an action loads it again from here.
+        if(loading||(strchr(uri,'#')&&kind!=RELOAD))return FALSE;
+        char *again=g_strdup(uri);
+        webkit.policy_decision_ignore(decision);
+        size_t n=strlen(PAGE_ORIGIN);
+        if(!again[n]||(again[n]=='/'&&(!again[n+1]||strchr("?#",again[n+1]))))load_page(view,again);
+        g_free(again);
+        return TRUE;
+    }
+    if(kind==FORM_SUBMITTED&&!g_strcmp0(webkit.uri_request_get_http_method(request),"POST")){posting=TRUE;return FALSE;}
+    // Type 0 is a clicked link. Anything else may be a frame, so the response decides.
+    if(web_link(uri)?kind>FORM_SUBMITTED:g_str_has_prefix(uri,"about:")||g_str_has_prefix(uri,"blob:")||g_str_has_prefix(uri,"data:"))return FALSE;
+    open_outside(uri);
+    webkit.policy_decision_ignore(decision);
+    return TRUE;
+}
+static GtkWidget *new_window(GtkWidget *view,void *action,gpointer data){
+    (void)view;(void)data;
+    const char *uri=webkit.uri_request_get_uri(webkit.navigation_action_get_request(action));
+    if(uri&&!own_page(uri))open_outside(uri);
+    return NULL;
+}
+static void load_changed(GtkWidget *view,int event,gpointer data){
+    (void)view;(void)data;
+    if(event==LOAD_COMMITTED)loading=FALSE;
+    if(event==LOAD_FINISHED)posting=FALSE;
+}
+// A name from the page is only a suggestion for the last part of the path.
+static char *file_name(const char *name){
+    const char *at=name?name:"";
+    for(const char *c=at;*c;c++)if(*c=='/'||*c=='\\')at=c+1;
+    char *out=g_utf8_make_valid(at,-1);
+    for(char *c=out;*c;c++)if((unsigned char)*c<32||*c==127)*c='_';
+    if(!*out||!strcmp(out,".")||!strcmp(out,"..")){g_free(out);out=g_strdup("download");}
+    return out;
+}
+static void save_failed(GObject *download,GError *error,gpointer window){
+    (void)download;
+    if(error->code==400)return; // The person pressed Cancel.
+    GtkAlertDialog *alert=gtk_alert_dialog_new("The file was not saved");
+    gtk_alert_dialog_set_detail(alert,"Choose another folder and save it again.");
+    gtk_alert_dialog_show(alert,GTK_WINDOW(window));
+    g_object_unref(alert);
+}
+static void save_chosen(GObject *dialog,GAsyncResult *result,gpointer download){
+    GFile *file=gtk_file_dialog_save_finish(GTK_FILE_DIALOG(dialog),result,NULL);
+    char *path=file?g_file_get_path(file):NULL;
+    if(path){
+        // The dialog has already asked about replacing a file.
+        webkit.download_set_allow_overwrite(download,TRUE);
+        webkit.download_set_destination(download,path);
+    }else webkit.download_cancel(download);
+    g_free(path);
+    g_clear_object(&file);
+    g_object_unref(download);
+}
+static gboolean choose_destination(GObject *download,const char *suggested,gpointer window){
+    GtkFileDialog *dialog=gtk_file_dialog_new();
+    char *name=file_name(suggested);
+    gtk_file_dialog_set_initial_name(dialog,name);
+    gtk_file_dialog_save(dialog,GTK_WINDOW(window),NULL,save_chosen,g_object_ref(download));
+    g_free(name);
+    g_object_unref(dialog);
+    return TRUE;
+}
+static void download_started(GObject *session,GObject *download,gpointer window){
+    (void)session;
+    g_signal_connect_object(download,"decide-destination",G_CALLBACK(choose_destination),window,0);
+    g_signal_connect_object(download,"failed",G_CALLBACK(save_failed),window,0);
+}
+static GtkWidget *html_view(GtkWidget *win){
+    if(!load_webkit()){fputs("Install WebKitGTK 6.0 to open HTML screens.\n",stderr);return NULL;}
+    GtkWidget *view=webkit.web_view_new();
     gtk_widget_set_vexpand(view,TRUE);
-    load(view,tavi_html(),NULL);
+    g_signal_connect(view,"decide-policy",G_CALLBACK(decide),NULL);
+    g_signal_connect(view,"create",G_CALLBACK(new_window),NULL);
+    g_signal_connect(view,"load-changed",G_CALLBACK(load_changed),NULL);
+    g_signal_connect_object(webkit.web_view_get_network_session(view),"download-started",G_CALLBACK(download_started),win,0);
+    load_page(view,PAGE_ORIGIN "/");
     return view;
 }
 static void print_results(void){
@@ -202,7 +338,7 @@ static void activate(GtkApplication *app){
     gtk_window_set_title(GTK_WINDOW(win),tavi_ui_title());
     adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(shell),adw_header_bar_new());
     if(*tavi_html()){
-        content=html_view();
+        content=html_view(win);
         if(!content){failed=2;gtk_window_destroy(GTK_WINDOW(win));return;}
         gtk_window_set_default_size(GTK_WINDOW(win),640,720);
     }else{

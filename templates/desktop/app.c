@@ -154,17 +154,182 @@ static void render(Widget buffer,void *ctx){
 }
 static void close_app(Widget w,void *ctx){(void)w;(void)ctx;gtk_main_quit();}
 // Load WebKit only for HTML screens. Metric-only binaries still need just GTK.
+// The page has a fixed secure origin of its own. Nothing is fetched from it: .invalid never resolves.
 #include <dlfcn.h>
-static int html_start(Widget win,int smoke){
+#define PAGE_ORIGIN "https://app.tavi.invalid"
+extern char *g_strdup(const char*),*g_utf8_make_valid(const char*,long);
+extern void *g_object_ref(void*);
+extern void g_object_unref(void*);
+extern int gtk_show_uri_on_window(Widget,const char*,unsigned,void*);
+extern Widget gtk_file_chooser_native_new(const char*,Widget,int,const char*,const char*);
+extern int gtk_native_dialog_run(Widget),gtk_dialog_run(Widget);
+extern void gtk_file_chooser_set_current_name(Widget,const char*),gtk_file_chooser_set_do_overwrite_confirmation(Widget,int);
+extern char *gtk_file_chooser_get_uri(Widget);
+extern Widget gtk_message_dialog_new(Widget,int,int,int,const char*,...);
+extern void gtk_widget_destroy(Widget);
+enum { NAVIGATE,NEW_WINDOW,RESPONSE }; // WebKitPolicyDecisionType
+enum { FORM_SUBMITTED=1,RELOAD=3 };    // WebKitNavigationType
+enum { LOAD_COMMITTED=2,LOAD_FINISHED };
+typedef struct { unsigned domain;int code;char *message; } Problem; // GError
+static struct {
+    Widget (*web_view_new)(void);
+    void (*web_view_load_html)(Widget,const char*,const char*);
+    const char *(*web_view_get_uri)(Widget);
+    void *(*web_view_get_context)(Widget);
+    void (*download_set_destination)(void*,const char*);
+    void (*download_set_allow_overwrite)(void*,int);
+    void (*download_cancel)(void*);
+    void (*policy_decision_ignore)(void*);
+    void *(*navigation_policy_decision_get_navigation_action)(void*);
+    int (*navigation_action_get_navigation_type)(void*);
+    void *(*navigation_action_get_request)(void*);
+    void *(*response_policy_decision_get_request)(void*);
+    int (*response_policy_decision_is_main_frame_main_resource)(void*);
+    const char *(*uri_request_get_uri)(void*);
+    const char *(*uri_request_get_http_method)(void*);
+} webkit;
+static int loading,posting;
+static int load_webkit(void){
     void *lib=dlopen("libwebkit2gtk-4.1.so.0",RTLD_NOW);
     if(!lib)lib=dlopen("libwebkit2gtk-4.0.so.37",RTLD_NOW);
-    Widget (*create)(void)=lib?dlsym(lib,"webkit_web_view_new"):NULL;
-    void (*load)(Widget,const char*,const char*)=lib?dlsym(lib,"webkit_web_view_load_html"):NULL;
-    if(!create||!load){fputs("Install WebKitGTK 4.1 to open HTML screens.\n",stderr);return 2;}
-    Widget view=create();
+    if(!lib)return 0;
+#define FIND(name) (*(void**)&webkit.name=dlsym(lib,"webkit_" #name))
+    // Before WebKitGTK 2.40 the main frame is told apart by the address of the view.
+    (void)FIND(response_policy_decision_is_main_frame_main_resource);
+    return FIND(web_view_new)&&FIND(web_view_load_html)&&FIND(web_view_get_uri)&&FIND(web_view_get_context)&&
+        FIND(download_set_destination)&&FIND(download_set_allow_overwrite)&&FIND(download_cancel)&&
+        FIND(policy_decision_ignore)&&FIND(navigation_policy_decision_get_navigation_action)&&
+        FIND(navigation_action_get_navigation_type)&&FIND(navigation_action_get_request)&&
+        FIND(response_policy_decision_get_request)&&FIND(uri_request_get_uri)&&FIND(uri_request_get_http_method);
+#undef FIND
+}
+static int starts(const char *text,const char *with){return !strncmp(text,with,strlen(with));}
+static int own_page(const char *uri){
+    size_t n=strlen(PAGE_ORIGIN);
+    return starts(uri,PAGE_ORIGIN)&&(!uri[n]||strchr("/?#",uri[n]));
+}
+static int web_link(const char *uri){return starts(uri,"https:")||starts(uri,"http:");}
+// Other sites open in the system browser. Only these schemes ever leave the app.
+static void open_outside(const char *uri){
+    if(web_link(uri)||starts(uri,"mailto:")||starts(uri,"tel:"))gtk_show_uri_on_window(NULL,uri,0,NULL);
+}
+static void load_page(Widget view,const char *uri){
+    loading=1;
+    webkit.web_view_load_html(view,tavi_html(),uri);
+}
+static int decide(Widget view,void *decision,int type,void *ctx){
+    (void)ctx;
+    if(type==RESPONSE){
+        const char *uri=webkit.uri_request_get_uri(webkit.response_policy_decision_get_request(decision));
+        // Frames may show other sites. The app's own window does not, except to answer a form it posted.
+        if(posting||own_page(uri)||!web_link(uri))return 0;
+        const char *shown=webkit.web_view_get_uri(view);
+        if(webkit.response_policy_decision_is_main_frame_main_resource
+            ?!webkit.response_policy_decision_is_main_frame_main_resource(decision):!shown||strcmp(shown,uri))return 0;
+        open_outside(uri);
+        webkit.policy_decision_ignore(decision);
+        return 1;
+    }
+    void *action=webkit.navigation_policy_decision_get_navigation_action(decision);
+    void *request=webkit.navigation_action_get_request(action);
+    const char *uri=webkit.uri_request_get_uri(request);
+    int kind=webkit.navigation_action_get_navigation_type(action);
+    if(type==NEW_WINDOW){
+        if(!own_page(uri))open_outside(uri);
+        webkit.policy_decision_ignore(decision);
+        return 1;
+    }
+    if(own_page(uri)){
+        // The page lives in this program, so a reload or a form without an action loads it again from here.
+        if(loading||(strchr(uri,'#')&&kind!=RELOAD))return 0;
+        char *again=g_strdup(uri);
+        webkit.policy_decision_ignore(decision);
+        size_t n=strlen(PAGE_ORIGIN);
+        if(!again[n]||(again[n]=='/'&&(!again[n+1]||strchr("?#",again[n+1]))))load_page(view,again);
+        g_free(again);
+        return 1;
+    }
+    const char *method=webkit.uri_request_get_http_method(request);
+    if(kind==FORM_SUBMITTED&&method&&!strcmp(method,"POST")){posting=1;return 0;}
+    // Type 0 is a clicked link. Anything else may be a frame, so the response decides.
+    if(web_link(uri)?kind>FORM_SUBMITTED:starts(uri,"about:")||starts(uri,"blob:")||starts(uri,"data:"))return 0;
+    open_outside(uri);
+    webkit.policy_decision_ignore(decision);
+    return 1;
+}
+static Widget new_window(Widget view,void *action,void *ctx){
+    (void)view;(void)ctx;
+    const char *uri=webkit.uri_request_get_uri(webkit.navigation_action_get_request(action));
+    if(uri&&!own_page(uri))open_outside(uri);
+    return NULL;
+}
+static void load_changed(Widget view,int event,void *ctx){
+    (void)view;(void)ctx;
+    if(event==LOAD_COMMITTED)loading=0;
+    if(event==LOAD_FINISHED)posting=0;
+}
+// A name from the page is only a suggestion for the last part of the path.
+static char *file_name(const char *name){
+    const char *at=name?name:"";
+    for(const char *c=at;*c;c++)if(*c=='/'||*c=='\\')at=c+1;
+    char *out=g_utf8_make_valid(at,-1);
+    for(char *c=out;*c;c++)if((unsigned char)*c<32||*c==127)*c='_';
+    if(!*out||!strcmp(out,".")||!strcmp(out,"..")){g_free(out);out=g_strdup("download");}
+    return out;
+}
+static void save_failed(void *download,Problem *error,void *win){
+    (void)download;
+    if(error->code==400)return; // The person pressed Cancel.
+    Widget box=gtk_message_dialog_new(win,1,3,2,"The file was not saved. Choose another folder and save it again.");
+    gtk_dialog_run(box);
+    gtk_widget_destroy(box);
+}
+static int choose_destination(void *download,const char *suggested,void *win){
+    Widget dialog=gtk_file_chooser_native_new("Save",win,1,NULL,NULL);
+    char *name=file_name(suggested),*uri=NULL;
+    gtk_file_chooser_set_current_name(dialog,name);
+    gtk_file_chooser_set_do_overwrite_confirmation(dialog,1);
+    g_object_ref(download);
+    if(gtk_native_dialog_run(dialog)==-3)uri=gtk_file_chooser_get_uri(dialog); // GTK_RESPONSE_ACCEPT
+    if(uri){
+        // The dialog has already asked about replacing a file.
+        webkit.download_set_allow_overwrite(download,1);
+        webkit.download_set_destination(download,uri);
+    }else webkit.download_cancel(download);
+    g_object_unref(download);
+    g_object_unref(dialog);
+    g_free(uri);
+    g_free(name);
+    return 1;
+}
+static void download_started(void *context,void *download,void *win){
+    (void)context;
+    g_signal_connect_data(download,"decide-destination",(Callback)choose_destination,win,NULL,0);
+    g_signal_connect_data(download,"failed",(Callback)save_failed,win,NULL,0);
+}
+static int html_start(Widget win,int smoke){
+    if(!load_webkit()){fputs("Install WebKitGTK 4.1 to open HTML screens.\n",stderr);return 2;}
+#ifndef TAVI_APP_ID
+    // WebKit keeps local storage in a folder with the program's name. Every plain build is
+    // called tavi-desktop, so use the title to keep two apps apart.
+    char id[80]="tavi-";
+    size_t used=5;
+    for(const char *c=tavi_ui_title();*c&&used<sizeof id-1;c++){
+        char low=*c>='A'&&*c<='Z'?*c+32:*c;
+        id[used++]=(low>='a'&&low<='z')||(low>='0'&&low<='9')||(low&128)?low:'-';
+    }
+    char *name=g_utf8_make_valid(id,-1);
+    g_set_prgname(name);
+    g_free(name);
+#endif
+    Widget view=webkit.web_view_new();
     gtk_container_add(win,view);
     g_signal_connect_data(win,"destroy",(Callback)close_app,NULL,NULL,0);
-    load(view,tavi_html(),NULL);
+    g_signal_connect_data(view,"decide-policy",(Callback)decide,NULL,NULL,0);
+    g_signal_connect_data(view,"create",(Callback)new_window,NULL,NULL,0);
+    g_signal_connect_data(view,"load-changed",(Callback)load_changed,NULL,NULL,0);
+    g_signal_connect_data(webkit.web_view_get_context(view),"download-started",(Callback)download_started,win,NULL,0);
+    load_page(view,PAGE_ORIGIN "/");
     gtk_widget_show_all(win);
     if(smoke){puts("WebKitGTK view created");return 0;}
     gtk_main();

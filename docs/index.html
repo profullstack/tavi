@@ -438,7 +438,23 @@ table({id: "tests"},
   tr(td("Forms"), td(12))
 )</pre>
 <h3 id="html-targets">How HTML runs on each platform</h3>
-<p>The PWA uses the browser. The Linux desktop and Xfce apps use GTK 3 with WebKitGTK 4.1, GNOME uses WebKitGTK 6.0 and KDE uses Qt WebEngine. Apple projects use WKWebView and Android uses WebView. The CLI binary writes a standalone HTML document to stdout. Use <code>tavi run signup.tavi &gt; signup.html</code> to save it. Native projects embed the page. Relative API paths, file pickers, permissions and network access can require platform code.</p>
+<p>The PWA uses the browser. The Linux desktop and Xfce apps use GTK 3 with WebKitGTK 4.1, GNOME uses WebKitGTK 6.0 and KDE uses Qt WebEngine. Apple projects use WKWebView and Android uses WebView. The CLI binary writes a standalone HTML document to stdout. Use <code>tavi run signup.tavi &gt; signup.html</code> to save it. Native projects embed the page. Relative API paths need a full address there, because the page is part of the app.</p>
+<h3 id="webview-files">Files, network and links in a native app</h3>
+<p>A page in a native app uses the same web features as in a browser, in both the kernel and the full language. <code>&lt;input type="file"&gt;</code>, with <code>multiple</code> and <code>accept</code>, opens the system's file picker. A click on a link with <code>download</code> and a <code>blob:</code> address opens the system's save dialog, and files of 50 MB work.</p>
+<pre data-label="save.tavi">import { main, button } from "ui"
+
+function save(name: string, bytes: Uint8Array) {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }))
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+main(button({ onclick: () =&gt; save("hello.pdf", new TextEncoder().encode("%PDF-1.4")) }, "Save"))</pre>
+<p>Start one download per click, or wait a second between two. WebKit, on GNOME, Xfce, macOS and iOS, keeps only the last of several started together.</p>
+<p><code>fetch</code> reaches https addresses. The page has a fixed secure origin, <code>https://app.tavi.invalid</code>, or <code>tavi://app</code> on KDE, so a server has to allow it with CORS, for example with <code>Access-Control-Allow-Origin: *</code>. WebAssembly works, and localStorage and IndexedDB keep their data between runs. Links to other sites, <code>target="_blank"</code> and <code>window.open</code> open the system browser. Only a form sent with POST shows its answer in the app.</p>
+<p>The Android project asks for the INTERNET permission. If you turn on App Sandbox for the macOS project, also allow outgoing connections and read and write access to files the user selects. On iOS a file input that accepts images can offer the camera, which needs a camera usage description in the project. macOS shows every file whatever <code>accept</code> says, so check what was picked.</p>
+<p><code>tavi sync</code> leaves the native shells alone. For a project made with an older Tavi, run <code>tavi new app</code> in a fresh folder and copy its <code>app.c</code>, <code>app.cpp</code> or <code>App.swift</code> over. For Android copy <code>AndroidManifest.xml</code>, the <code>assets</code> folder, <code>MainActivity.java</code> and <code>PageHost.java</code>.</p>
 <p>Use <code>screen</code> for a title and subtitle. HTML screens and the original single-input metric widgets use separate renderers. To supply your own document and skip Tavi’s theme and local form handler, use one top-level <code>html</code> call with <code>head</code> and <code>body</code>. In a trusted local build, <code>style</code> and <code>script</code> accept literal CSS and JavaScript. Treat these as executable source.</p>
 </section>
 

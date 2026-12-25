@@ -1,0 +1,65 @@
+import { main, h1, button, input, a, pre, div, state, screen } from "ui"
+screen("File probe")
+
+const log = state("log", {} as Record<string, unknown>)
+const note = (key: string, value: unknown) => { log.value = { ...log.value, [key]: value } }
+const hex = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, "0")).join("")
+const sha = async (bytes: Uint8Array) => hex(await crypto.subtle.digest("SHA-256", bytes as BufferSource))
+const started = state("started", false)
+const picked: { bytes: Uint8Array; name: string }[] = ((globalThis as any).__picked ??= [])
+
+async function open(e: any) {
+  picked.length = 0
+  for (const f of e.target.files as FileList) picked.push({ bytes: new Uint8Array(await f.arrayBuffer()), name: f.name })
+  const out: string[] = []
+  for (const f of picked) out.push(f.name + " " + f.bytes.length + " " + (await sha(f.bytes)))
+  note("picked", out)
+}
+// The usual way: an anchor that is never in the page, revoked at once.
+function save(name: string, bytes: Uint8Array, type = "application/pdf") {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type }))
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+function copy() {
+  for (const f of picked) save("copy-" + f.name, new Uint8Array([...f.bytes, 33]))
+}
+async function big() {
+  const bytes = new Uint8Array(50 * 1024 * 1024)
+  for (let i = 0; i < bytes.length; i += 4) { const v = Math.imul(i, 2654435761) >>> 0; bytes[i] = v; bytes[i + 1] = v >>> 8; bytes[i + 2] = v >>> 16; bytes[i + 3] = v >>> 24 }
+  note("big", await sha(bytes))
+  save("big.bin", bytes, "application/octet-stream")
+}
+function report(e: any) {
+  const link = e.currentTarget as HTMLAnchorElement
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(log.value, null, 1)], { type: "application/json" }))
+}
+async function probe() {
+  note("origin", location.origin + " secure=" + (globalThis as any).isSecureContext)
+  try { const n = Number(localStorage.getItem("runs") ?? 0) + 1; localStorage.setItem("runs", String(n)); note("runs", n) } catch (e) { note("runs", String(e)) }
+  try {
+    note("idb", await new Promise((ok, no) => { const r = indexedDB.open("probe", 1); r.onupgradeneeded = () => r.result.createObjectStore("s"); r.onsuccess = () => ok("open"); r.onerror = () => no(r.error) }))
+  } catch (e) { note("idb", String(e)) }
+  const code = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 7, 1, 96, 2, 127, 127, 1, 127, 3, 2, 1, 0, 7, 7, 1, 3, 97, 100, 100, 0, 0, 10, 9, 1, 7, 0, 32, 0, 32, 1, 106, 11])
+  try { const { instance } = await WebAssembly.instantiate(code); note("wasm", (instance.exports.add as any)(40, 2)) } catch (e) { note("wasm", String(e)) }
+  for (const url of ["https://tavi.pit.world/modules.json", "https://cdn.jsdelivr.net/npm/left-pad/package.json"]) {
+    try { const r = await fetch(url); note(url, r.status + " " + (await r.arrayBuffer()).byteLength) } catch (e) { note(url, String(e)) }
+  }
+  try { note("no-cors", (await fetch("https://tavi.pit.world/modules.json", { mode: "no-cors" })).type) } catch (e) { note("no-cors", String(e)) }
+}
+if (!started.value) { started.value = true; setTimeout(probe, 50) }
+
+const row = (n: number) => ({ style: `position:absolute;left:10px;top:${10 + 50 * n}px;width:260px;height:40px;box-sizing:border-box;display:block;margin:0;padding:8px;background:#ddd;color:#000;font:16px sans-serif` })
+main(
+  input({ type: "file", multiple: true, accept: ".pdf,application/pdf", onchange: open, "aria-label": "Pick", ...row(0) }),
+  button({ onclick: copy, ...row(1) }, "Save copy"),
+  a({ href: "#", download: "report.json", onclick: report, ...row(2) }, "Save report"),
+  a({ href: "https://example.com/blank", target: "_blank", ...row(3) }, "Blank link"),
+  button({ onclick: () => { window.open("https://example.com/opened") }, ...row(4) }, "Window open"),
+  a({ href: "https://example.com/plain", ...row(5) }, "Plain link"),
+  button({ onclick: big, ...row(6) }, "Save 50 MB"),
+  button({ onclick: () => save("../../etc/evil name.pdf", new TextEncoder().encode("evil")), ...row(7) }, "Evil name"),
+  button({ onclick: () => location.reload(), ...row(8) }, "Reload"),
+  pre({ style: "position:absolute;left:290px;top:10px;width:320px;white-space:pre-wrap;word-break:break-all;font:11px monospace;margin:0" }, JSON.stringify(log.value, null, 1)))

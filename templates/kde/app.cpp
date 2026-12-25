@@ -18,9 +18,21 @@
 #include <cstring>
 #include <vector>
 #ifdef TAVI_WEBENGINE
+#include <QBuffer>
+#include <QDesktopServices>
 #include <QDir>
-#include <QTemporaryFile>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QMessageBox>
+#include <QStandardPaths>
 #include <QUrl>
+#include <QWebEngineDownloadRequest>
+#include <QWebEngineNewWindowRequest>
+#include <QWebEnginePage>
+#include <QWebEngineProfile>
+#include <QWebEngineUrlRequestJob>
+#include <QWebEngineUrlScheme>
+#include <QWebEngineUrlSchemeHandler>
 #include <QWebEngineView>
 #endif
 extern "C" {
@@ -115,8 +127,89 @@ static QLabel *plain(const QString &text,bool selectable=false){
     return label;
 }
 
+#ifdef TAVI_WEBENGINE
+// The page has a fixed secure origin of its own, tavi://app. setHtml would stop at 2 MB, and Qt does not
+// let a program answer for an https address, so the page has its own scheme.
+static const QUrl home(QStringLiteral("tavi://app/"));
+
+class PageSource:public QWebEngineUrlSchemeHandler{
+public:
+    using QWebEngineUrlSchemeHandler::QWebEngineUrlSchemeHandler;
+    void requestStarted(QWebEngineUrlRequestJob *job)override{
+        const QUrl url=job->requestUrl();
+        if(url.host()!=home.host()||url.path()!=home.path()){job->fail(QWebEngineUrlRequestJob::UrlNotFound);return;}
+        auto *body=new QBuffer(job);
+        body->setData(tavi_html());
+        job->reply("text/html; charset=utf-8",body);
+    }
+};
+
+class Page:public QWebEnginePage{
+public:
+    Page(QWebEngineProfile *profile,QWidget *window):QWebEnginePage(profile,window),window(window){
+        // A new window has no place in the app, so its address opens in the browser.
+        connect(this,&QWebEnginePage::newWindowRequested,this,[](QWebEngineNewWindowRequest &request){
+            if(request.isUserInitiated())openOutside(request.requestedUrl());
+        });
+        connect(this,&QWebEnginePage::loadFinished,this,[this]{posting=false;});
+        connect(profile,&QWebEngineProfile::downloadRequested,this,&Page::save);
+    }
+protected:
+    bool acceptNavigationRequest(const QUrl &url,NavigationType type,bool mainFrame)override{
+        const QString scheme=url.scheme();
+        const bool web=scheme==QLatin1String("https")||scheme==QLatin1String("http");
+        // Frames may show other sites. The app's own window does not, except to answer a form.
+        if(scheme==home.scheme())return url.host()==home.host()&&url.path()==home.path();
+        if(!mainFrame&&web)return true;
+        if(web&&type==NavigationTypeFormSubmitted)return posting=true;
+        if(web&&posting&&type==NavigationTypeRedirect)return true;
+        if(scheme==QLatin1String("about")||scheme==QLatin1String("blob")||scheme==QLatin1String("data"))return true;
+        openOutside(url);
+        return false;
+    }
+private:
+    QWidget *window;
+    bool posting=false;
+    // Only these schemes ever leave the app.
+    static void openOutside(const QUrl &url){
+        static const QStringList allowed{QStringLiteral("https"),QStringLiteral("http"),QStringLiteral("mailto"),QStringLiteral("tel")};
+        if(allowed.contains(url.scheme()))QDesktopServices::openUrl(url);
+    }
+    // A name from the page is only a suggestion for the last part of the path.
+    static QString fileName(QString name){
+        name=name.section(QLatin1Char('/'),-1).section(QLatin1Char('\\'),-1);
+        for(QChar &c:name)if(c.category()==QChar::Other_Control)c=QLatin1Char('_');
+        return name.isEmpty()||name==QLatin1String(".")||name==QLatin1String("..")?QStringLiteral("download"):name;
+    }
+    void save(QWebEngineDownloadRequest *download){
+        static QString folder=QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+        if(!QDir(folder).exists())folder=QDir::homePath();
+        const QString path=QFileDialog::getSaveFileName(window,QString(),QDir(folder).filePath(fileName(download->suggestedFileName())));
+        if(path.isEmpty()){download->cancel();return;}
+        const QFileInfo file(path);
+        folder=file.absolutePath();
+        download->setDownloadDirectory(folder);
+        download->setDownloadFileName(file.fileName());
+        connect(download,&QWebEngineDownloadRequest::stateChanged,this,[this,download](QWebEngineDownloadRequest::DownloadState state){
+            if(state==QWebEngineDownloadRequest::DownloadInterrupted)
+                QMessageBox::warning(window,QString(),QStringLiteral("The file was not saved: ")+download->interruptReasonString());
+        });
+        download->accept();
+    }
+};
+#endif
+
 int main(int argc,char **argv){
     const bool smoke=argc==2&&!std::strcmp(argv[1],"--smoke");
+#ifdef TAVI_WEBENGINE
+    if(*tavi_html()){
+        // A scheme is declared before the application exists.
+        QWebEngineUrlScheme scheme(home.scheme().toLatin1());
+        scheme.setSyntax(QWebEngineUrlScheme::Syntax::Host);
+        scheme.setFlags(QWebEngineUrlScheme::SecureScheme|QWebEngineUrlScheme::CorsEnabled);
+        QWebEngineUrlScheme::registerScheme(scheme);
+    }
+#endif
     QApplication app(argc,argv);
     // The desktop file name is the app id on Wayland, and the program name is WM_CLASS on X11.
     // Matching the launcher is how the Plasma task manager finds this window's icon and groups it.
@@ -128,12 +221,13 @@ int main(int argc,char **argv){
     win.setWindowTitle(utf8(tavi_ui_title()));
     if(*tavi_html()){
 #ifdef TAVI_WEBENGINE
-        auto *view=new QWebEngineView;
-        // setHtml stops at 2 MB once the page is percent-encoded. A larger program is shown from a file.
-        QTemporaryFile file(QDir::tempPath()+QStringLiteral("/tavi-XXXXXX.html"));
-        const qsizetype size=qsizetype(std::strlen(tavi_html()));
-        if(size>600000&&file.open()&&file.write(tavi_html(),size)==size&&file.flush())view->load(QUrl::fromLocalFile(file.fileName()));
-        else view->setHtml(utf8(tavi_html()));
+        // A named profile keeps local storage between runs, under the app's own data folder.
+        auto *profile=new QWebEngineProfile(QStringLiteral("app"),&app);
+        profile->installUrlSchemeHandler(home.scheme().toLatin1(),new PageSource(profile));
+        auto *view=new QWebEngineView(&win);
+        auto *page=new Page(profile,view);
+        view->setPage(page);
+        page->load(home);
         win.setCentralWidget(view);
         win.resize(640,720);
         if(smoke){std::puts("Qt WebEngine view created");return 0;}

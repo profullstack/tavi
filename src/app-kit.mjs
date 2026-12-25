@@ -96,6 +96,8 @@ export async function createKit(type,dir){
       copy('android','watch/wear')
       const edit=(path,change)=>writeFileSync(join(dir,'apps/watch/wear',path),change(readFileSync(join(dir,'apps/watch/wear',path),'utf8')))
       edit('app/src/main/AndroidManifest.xml',xml=>xml
+        // A watch app has no HTML screen, so it needs no network.
+        .replace(/ <uses-permission android:name="android.permission.INTERNET"\/>\n/,'')
         .replace(' <application ',' <uses-feature android:name="android.hardware.type.watch"/>\n <application ')
         .replace('Theme.Material.Light.NoActionBar','Theme.DeviceDefault')
         .replace('  <activity ','  <meta-data android:name="com.google.android.wearable.standalone" android:value="true"/>\n  <activity '))

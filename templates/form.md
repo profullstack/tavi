@@ -7,7 +7,7 @@ tavi sync
 tavi -m http-server 0 -d apps/pwa
 ~~~
 
-Required fields, email format and the seat range use browser validation. Review signup displays named fields as JSON locally. Reset clears the report. To connect to a backend, give form an explicit action and method. Validate again on the server. Use HTTPS and add platform network permissions as needed. Use the PWA for file uploads. Embedded views depend on platform support.
+Required fields, email format and the seat range use browser validation. Review signup displays named fields as JSON locally. Reset clears the report. To connect to a backend, give form an explicit action and method. Validate again on the server. Use HTTPS. In the native apps a file field opens the system's file picker.
 
 ## Targets
 
