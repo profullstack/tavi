@@ -441,7 +441,9 @@ export function hookNode(){
       }
       if(parent&&isLocal(spec)){
         const path=local(spec,parent)
-        if(path&&/\.(tavi|ts|js|mjs)$/.test(path))return path.endsWith('.tavi')?{url:pathToFileURL(path).href,format:'module',shortCircuit:true}:next(pathToFileURL(path).href,context)
+        if(path&&/\.(tavi|ts|js|mjs)$/.test(path))return path.endsWith('.tavi')?{url:pathToFileURL(path).href,format:'module',shortCircuit:true}:next(
+          // require() inside a CommonJS package takes a path, not an address.
+          [...context.conditions??[]].includes('require')?path:pathToFileURL(path).href,context)
       }
       return next(spec,context)
     },

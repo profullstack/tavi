@@ -193,6 +193,13 @@ const stamp = () => clock.now()
     writeFileSync(source,first)
     ok(['sync','kit'])
     assert.ok(!existsSync(app('cli/engine.c'))&&!existsSync(app('pwa/app.mjs'))&&existsSync(app('pwa/app.wasm')))
+    // An npm package that loads its own files with require().
+    mkdirSync(join(dir,'node_modules/old/lib'),{recursive:true})
+    save('node_modules/old/package.json','{"name":"old","main":"lib/index.js"}')
+    save('node_modules/old/lib/index.js','module.exports={answer:require("./deep.js").answer}\n')
+    save('node_modules/old/lib/deep.js','exports.answer=42\n')
+    save('old.tavi','import old from "old"\nprint(old.answer)\n')
+    assert.equal(ok(['run','old.tavi']),'42\n')
     // Size: more modules, functions and output than the kernel allows by orders of magnitude.
     mkdirSync(join(dir,'lib'))
     for(let i=0;i<120;i++)save('lib/m'+i+'.tavi',(i?'import { f0 as before } from "./m'+(i-1)+'.tavi"\n':'')+Array.from({length:60},(_,j)=>'export function f'+j+'(n: number): number {\n  let t = n\n  for (let k = 0; k < 3; k++) t += k * '+j+'\n  return t\n}\n').join('')+(i?'export const chain = before\n':''))
