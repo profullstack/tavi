@@ -157,7 +157,7 @@ def document(edition, chapters, pages, tight={}):
     out = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Tavi Cookbook • ' + html.escape(words[2]) + '</title><meta name="author" content="Tavi">'
            '<style>' + CSS % dict(display=(root / 'site/fonts/display.ttf').as_uri(), inter=(book / 'fonts/Inter.ttf').as_uri(), version=version) + '</style></head><body>']
     rows = []
-    pattern = [10, 11, 12, 13, 12, 11, 10, 8]
+    pattern = [5, 7, 9, 11, 13, 11, 9, 7, 5]
     for r, count in enumerate(pattern):
         rows.append('<div>' + ''.join('<i' + (' class="dim"' if (r * 7 + c * 5) % 4 == 0 else '') + '></i>' for c in range(count)) + '</div>')
     out.append('<div class="cover"><div class="top">Tavi   /   Language preview ' + version + '</div><h1>The Tavi <span>Cookbook</span></h1><p class="sub">' + html.escape(words[2]) +
