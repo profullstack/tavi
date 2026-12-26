@@ -164,7 +164,7 @@ The first command serves IPv6 loopback only. The second forwards /api and its ch
 tavi export hello.tavi
 ```
 
-Export can overwrite generated files. To keep custom shells, use tavi new app and tavi sync as described in chapter 17. Use GTK3 for Linux, Xcode for macOS and iOS, and Android Studio for Android. Distribution may require signing.
+Export can overwrite generated files. To keep custom shells, use tavi new app and tavi sync as described in chapter 17. The native desktops use their own toolkits: GTK 3 for a plain Linux window or Xfce, Qt 6 for KDE and GTK 4 with libadwaita for GNOME. macOS, iOS and the Apple Watch build in Xcode, and Android and Wear OS in Android Studio. install.sh adds a Linux app to the menu; store uploads use tavi publish, and distribution may require signing.
 
 ### Check your results
 
@@ -8331,6 +8331,102 @@ Enter Café with a precomposed é. Expect one word, four code points and five UT
 
 [Online reference](https://tavi.pit.world/docs#platforms)
 
+### Install a native Linux app
+
+The plain desktop target opens a window to try the program. The KDE, GNOME and Xfce targets go further: each builds a native app in that desktop's own toolkit and installs it into the application menu, with no root. Add them to a project with tavi new app, which generates all ten targets, or one at a time with tavi new kde, tavi new gnome or tavi new xfce. Run tavi sync after editing packages/shared/main.tavi.
+
+#### KDE Plasma
+
+```sh
+sh apps/kde/build.sh
+sh apps/kde/install.sh
+```
+
+A Qt 6 Widgets app in C++. Plasma supplies its Breeze style, colours, icons and title bar. Building needs a C++ compiler, pkg-config and the Qt 6 base development files: qt6-base-dev on Debian and Ubuntu, qt6-qtbase-devel on Fedora, qt6-base on Arch. An HTML screen also needs Qt WebEngine (qt6-webengine-dev, qt6-qtwebengine-devel or qt6-webengine).
+
+#### GNOME
+
+```sh
+sh apps/gnome/build.sh
+sh apps/gnome/install.sh
+```
+
+A GTK 4 and libadwaita app in C, with a header bar and rows that follow the light or dark style. Building needs a C compiler, pkg-config and libadwaita 1.4 or newer (libadwaita-1-dev on Ubuntu 24.04 or later). An HTML screen also needs WebKitGTK 6.0.
+
+#### Xfce
+
+```sh
+sh apps/xfce/build.sh
+sh apps/xfce/install.sh
+```
+
+A GTK 3 app in C, the toolkit Xfce itself uses. It needs a C11 compiler and the GTK 3 runtime.
+
+#### What install.sh does
+
+Nothing here needs root. The script puts the executable in ~/.local/bin, a .desktop launcher in ~/.local/share/applications and the icon under ~/.local/share/icons/hicolor. Each launcher names its desktop in OnlyShowIn, so the KDE entry shows in a Plasma session, the GNOME entry in a GNOME session and the Xfce entry in an Xfce session; install one from a different session and the script says so. Look for the app by name in the menu. Run the same script with --remove to take the binary, launcher and icon back out.
+
+```sh
+sh apps/kde/install.sh --remove
+```
+
+[Online reference](https://tavi.pit.world/docs#desktop)
+
+### Make a watch app
+
+A watch screen is the same shared program with a compact layout. Add it with tavi new watch.
+
+#### Apple Watch
+
+Open apps/watch/apple/Tavi.xcodeproj in Xcode 15 or newer, select a watchOS 10 or newer simulator and run. For a watch, select your team and a unique bundle identifier under Signing & Capabilities. The app runs without a companion iPhone app.
+
+#### Wear OS
+
+For Samsung Galaxy Watch, Google Pixel Watch and other Wear OS 3 or newer watches, open apps/watch/wear in Android Studio with JDK 17, SDK 35, NDK and CMake, then choose a Wear OS emulator or a watch.
+
+```sh
+(cd apps/watch/wear && ./gradlew :app:assembleDebug)
+```
+
+Both apps take input by dictation, handwriting or the on-watch keyboard.
+
+[Online reference](https://tavi.pit.world/docs#platforms)
+
+### Package a browser extension
+
+Add the target with tavi new extension. The extension asks for no permissions and loads no remote code.
+
+#### Load it unpacked
+
+Chrome and Edge: open chrome://extensions, turn on Developer mode, choose Load unpacked and select apps/extension. Firefox: open about:debugging, choose This Firefox, then Load Temporary Add-on and select apps/extension/manifest.json. Click the toolbar button for the popup. Run tavi sync after edits and reload the extension.
+
+#### Zip it for a store
+
+```sh
+(cd apps/extension && zip -qr ../../extension.zip .)
+```
+
+Upload extension.zip to the Chrome Web Store, Edge Add-ons or addons.mozilla.org.
+
+[Online reference](https://tavi.pit.world/docs#platforms)
+
+### Publish to a store
+
+tavi publish sends a target to a store with that store's own upload tool. Credentials come from the environment and are read only for this command. Add --dry-run to print the command and see which variables are set, without uploading.
+
+```sh
+tavi publish chrome --dry-run
+tavi publish firefox --unlisted
+```
+
+Chrome uses the Chrome Web Store and needs EXTENSION_ID, PUBLISHER_ID, CLIENT_ID, CLIENT_SECRET and REFRESH_TOKEN; --upload-only uploads a draft without publishing. Firefox uses addons.mozilla.org and needs WEB_EXT_API_KEY and WEB_EXT_API_SECRET; --unlisted signs for self-distribution. tavi publish runs tavi sync first, so it ships what the source says now.
+
+#### The other surfaces
+
+Google Play and the App Store are not driven by tavi publish: those uploads need your own signing keys and, for Apple, a Mac, so build and submit them from Android Studio and Xcode. The cli, api and mcp targets ship as a standalone binary or a server rather than a store package; apps/api/Dockerfile builds a container for c0mpute apps or any Docker host.
+
+[Online reference](https://tavi.pit.world/docs#platforms)
+
 ### Choose the right web folder
 
 A web build and a monorepo put their files in different places. Pick the path that matches what you created. Each server stays active until you press Ctrl+C.
@@ -8356,7 +8452,7 @@ An ENOENT message for out/web means that folder was missing. Installing a packag
 
 #### Check offline use
 
-Open the printed address. Wait for Offline ready and reload offline. The cache belongs to that origin, including the port. Pick an unused fixed port for repeat visits to the same installation. Use HTTPS for a remote PWA.
+Open the printed address. Wait for Offline ready and reload offline. The cache belongs to that origin, including the port. Pick an unused fixed port for repeat visits to the same installation. Use HTTPS for a remote PWA: served over an HTTPS origin, the browser offers Install or Add to Home Screen, and the installed app opens in its own window.
 
 [Online reference](https://tavi.pit.world/docs#missing-web)
 
