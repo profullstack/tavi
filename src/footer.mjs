@@ -164,7 +164,7 @@ export function siteBadges(badges, kind = 'site') {
         .join('');
       return (
         `<a class="pfs-footer__badge pfs-footer__badge--${badgeClass}" href="${escapeHtml(b.href)}">` +
-        `<img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt ?? '')}"${size} loading="lazy"></a>`
+        `<img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt ?? '')}"${size} loading="eager"></a>`
       );
     })
     .join('');
@@ -206,7 +206,7 @@ export function c0mputeBadge(site, option = true) {
   const src = `https://c0mpute.com/badge.svg?url=${enc}${dark ? '&theme=dark' : ''}`;
   return (
     `<a class="pfs-footer__badge pfs-footer__badge--c0mpute" href="${escapeHtml(href)}" rel="noopener" data-c0mpute-badge>` +
-    `<img src="${escapeHtml(src)}" alt="Listed on the c0mpute gallery" width="170" height="36" loading="lazy" decoding="async"></a>`
+    `<img src="${escapeHtml(src)}" alt="Listed on the c0mpute gallery" width="170" height="36" loading="eager" decoding="async"></a>`
   );
 }
 
@@ -1136,7 +1136,24 @@ const directories = [
 
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const directoryLinks = directories.map(([href, name]) => `<a href="${href}" rel="noopener">${esc(name)}</a>`).join('');
+// Each launch directory shows its own favicon beside its name (Google's favicon service keyed on the
+// host, same source SubmitFleet uses; always 200 with a globe fallback so no broken-image glyph shows).
+// loading="eager": the strip is overflow-hidden and transform-animated, so a lazy image clipped off to
+// the right never intersects the viewport and never loads.
+const dirIcon = (href) => {
+  try {
+    return `https://www.google.com/s2/favicons?domain=${new URL(href).host.replace(/^www\./, '')}&sz=64`;
+  } catch {
+    return '';
+  }
+};
+const directoryLinks = directories
+  .map(([href, name]) => {
+    const icon = dirIcon(href);
+    const img = icon ? `<img class="pfs-footer__dir-ico" src="${esc(icon)}" alt="" width="16" height="16" loading="eager" decoding="async">` : '';
+    return `<a class="pfs-footer__dir" href="${href}" rel="noopener">${img}${esc(name)}</a>`;
+  })
+  .join('');
 
 export const template = {
   version: '0.8.0',
@@ -1172,6 +1189,8 @@ export const template = {
     '@keyframes pfs-footer-scroll{to{transform:translateX(min(0px,calc(100cqw - 100%)))}}',
     '@media (prefers-reduced-motion:reduce){.pfs-footer__strip{overflow-x:auto}.pfs-footer__badges.pfs-footer__track{animation:none}}',
     '.pfs-footer__badge--directory img{width:auto;height:32px;max-width:none}',
+    '.pfs-footer__track>a.pfs-footer__dir{display:inline-flex;align-items:center;gap:.3rem}',
+    '.pfs-footer__dir-ico{width:16px;height:16px;flex:none;border-radius:3px;object-fit:contain}',
     '@media (prefers-color-scheme:dark){.pfs-footer__badge--aidir img{filter:invert(1) hue-rotate(180deg)}}',
     '.pfs-footer__news{display:flex;justify-content:center}',
     '.pfs-footer__sub{display:flex;align-items:center;gap:.35rem;margin:0;flex-wrap:wrap;justify-content:center}',
@@ -1222,30 +1241,30 @@ export const template = {
     // The holi.days Advent calendar badge (2026-12-03), tagged with the site it is shown on. holi.days cuts
     // ?ref= down to the host (https://a.test/ counts as a.test), so {{site}} credits each site's own domain
     // on the referral leaderboard with no new placeholder, and it is the badge link a free door needs.
-    '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--holidays" href="https://holi.days.pit.world/c/advent/2026?ref={{site}}"><img src="https://holi.days.pit.world/badge/advent.svg" alt="On the holi.days Advent calendar" width="200" height="44" loading="eager"></a>',
     '{{{badges}}}',
     // Profullstack's own directory listings. Their generic badges are shared with every fleet site; listings
     // that require a backlink stay live while the badge remains in this server-rendered row.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://twelve.tools" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://twelve.tools" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="148" height="40" loading="eager"></a>',
     // AI Directories' light-mode.png has white text (it is the badge for dark pages) and vanished on light
     // footers; dark-mode.png has black text. Dark color schemes invert it in CSS (the renderer allows no <picture>).
-    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--aidir" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/dark-mode.png" alt="Featured on AI Directories" width="200" height="42" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://aiagentsdirectory.com/agent/profullstack" rel="noopener" title="Discover Profullstack on AI Agents Directory"><img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Profullstack - Featured on AI Agents Directory" width="200" height="50" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://nextbigproduct.com/product/profullstack" rel="noopener"><img src="https://nextbigproduct.com/assets/badge/profullstack.svg?theme=light" alt="Featured on NextBigProduct" width="250" height="54" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory pfs-footer__badge--aidir" href="https://www.aidirectori.es/ai-tools/profullstack" rel="noopener"><img src="https://cdn.aidirectori.es/ai-tools/badges/dark-mode.png" alt="Featured on AI Directories" width="200" height="42" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://aiagentsdirectory.com/agent/profullstack" rel="noopener" title="Discover Profullstack on AI Agents Directory"><img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Profullstack - Featured on AI Agents Directory" width="200" height="50" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://nextbigproduct.com/product/profullstack" rel="noopener"><img src="https://nextbigproduct.com/assets/badge/profullstack.svg?theme=light" alt="Featured on NextBigProduct" width="250" height="54" loading="eager"></a>',
     // Viesearch has email-verified Profullstack in its free review queue; Viesearch publishes no badge image, so we ship our own badge SVGs in this package (badges/, served from jsDelivr at a pinned version).
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-profullstack.svg" alt="Profullstack on Viesearch" width="182" height="46" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=profullstack" rel="noopener" title="Find Profullstack on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-profullstack.svg" alt="Profullstack on Viesearch" width="182" height="46" loading="eager"></a>',
     // c0mpute also has an email-verified free listing; same badge style with a generic search link.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-c0mpute.svg" alt="c0mpute on Viesearch" width="182" height="46" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://viesearch.com/?q=c0mpute" rel="noopener" title="Find c0mpute on Viesearch"><img src="https://cdn.jsdelivr.net/npm/@profullstack/footer@0.7.12/badges/viesearch-c0mpute.svg" alt="c0mpute on Viesearch" width="182" height="46" loading="eager"></a>',
     // Badge-verified free listings (2026-12-06, mail UID 1049): these sister directories publish a free listing
     // once their dofollow badge is found on the listed homepage (matched by directory domain) and drop it after
     // 21 days without it. Keep these in the server-rendered row or the listings come down.
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsdir.com/badge/c0mpute.svg" alt="Featured on TheDevToolsDir" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsindex.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsindex.com/badge/c0mpute.svg" alt="Featured on TheDevToolsIndex" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolslist.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolslist.com/badge/c0mpute.svg" alt="Featured on TheDevToolsList" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thesaasdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thesaasdir.com/badge/c0mpute.svg" alt="Featured on TheSaaSDir" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://saaslineup.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://saaslineup.com/badge/c0mpute.svg" alt="Featured on SaaSLineup" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://theaitoolsdir.com/product/profullstack?ref=badge" rel="noopener"><img src="https://theaitoolsdir.com/badge/profullstack.svg" alt="Featured on TheAIToolsDir" width="160" height="44" loading="lazy"></a>',
-    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://indielineup.com/product/profullstack?ref=badge" rel="noopener"><img src="https://indielineup.com/badge/profullstack.svg" alt="Featured on IndieLineup" width="160" height="44" loading="lazy"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsdir.com/badge/c0mpute.svg" alt="Featured on TheDevToolsDir" width="160" height="44" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolsindex.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolsindex.com/badge/c0mpute.svg" alt="Featured on TheDevToolsIndex" width="160" height="44" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thedevtoolslist.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thedevtoolslist.com/badge/c0mpute.svg" alt="Featured on TheDevToolsList" width="160" height="44" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://thesaasdir.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://thesaasdir.com/badge/c0mpute.svg" alt="Featured on TheSaaSDir" width="160" height="44" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://saaslineup.com/product/c0mpute?ref=badge" rel="noopener"><img src="https://saaslineup.com/badge/c0mpute.svg" alt="Featured on SaaSLineup" width="160" height="44" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://theaitoolsdir.com/product/profullstack?ref=badge" rel="noopener"><img src="https://theaitoolsdir.com/badge/profullstack.svg" alt="Featured on TheAIToolsDir" width="160" height="44" loading="eager"></a>',
+    '<a class="pfs-footer__badge pfs-footer__badge--directory" href="https://indielineup.com/product/profullstack?ref=badge" rel="noopener"><img src="https://indielineup.com/badge/profullstack.svg" alt="Featured on IndieLineup" width="160" height="44" loading="eager"></a>',
     // Every launch directory we submit to (directories.js), as an ordinary followed link.
     directoryLinks,
     '</div></nav>',

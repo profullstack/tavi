@@ -868,7 +868,7 @@ export const modules = [
   },
   {
     "name": "footer-tavi",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Add the Profullstack house footer to an HTML page: your links, the copyright line, the newsletter form, a scrolling strip of badges and launch directories, and the Profullstack webring row. It is @profullstack/footer 0.8.0 rendered at build time from its bundled template, so the ring's verifier reads it in the page source.",
     "builtins": [
       "siteFooter"
@@ -884,7 +884,7 @@ export const modules = [
     "source": "// Built into Tavi 0.3.3. siteFooter adds the house footer after the page content.\n// siteFooter({site: \"https://example.com/\"})\n// siteFooter({site: \"https://example.com/\", since: 2025, tagline: \"MIT licensed\"}, {Docs: \"/docs\"})\n// Settings: site (required), name, since, tagline, houseLinks, subscribe, c0mputeBadge.\n// The second argument lists your own links as label: address.\n// See https://tavi.pit.world/docs#footer for every setting and the webring descriptor.\n",
     "example": "import { main, h1, p } from \"ui\"\nimport { look } from \"css-tavi\"\nimport { siteFooter } from \"footer-tavi\"\n\nlook(\"swiss\")\nmain({class: \"container section stack\"},\n  h1(\"Field notes\"),\n  p(\"A small site with the house footer and the webring row.\"))\nsiteFooter({site: \"https://example.com/\", since: 2025, tagline: \"MIT licensed\"},\n  {Docs: \"/docs\", Pricing: \"/pricing\"})\n",
     "benchmark": {
-      "version": "0.2.0",
+      "version": "0.3.0",
       "tavi": "Tavi 0.4.5",
       "measured": "2026-12-25",
       "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
