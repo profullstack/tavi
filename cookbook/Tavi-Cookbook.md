@@ -1,6 +1,6 @@
 # The Tavi Cookbook
 
-**Tavi 0.4.5 · Sixth edition · 132 recipes and 132 worked exercises**
+**Tavi 0.4.6 · Sixth edition · 132 recipes and 132 worked exercises**
 
 [Read the documentation](https://tavi.pit.world/docs) · [Open the Playground](https://tavi.pit.world/playground) · [Browse modules](https://tavi.pit.world/lib)
 
@@ -8,7 +8,7 @@
 
 ### A first run
 
-On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.4.5. Start in a new working folder.
+On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native runs need a C11 compiler. This edition covers Tavi 0.4.6. Start in a new working folder.
 
 ```sh
 curl -fsSL https://tavi.pit.world/install.sh | sh
@@ -168,7 +168,7 @@ Export can overwrite generated files. To keep custom shells, use tavi new app an
 
 ### Check your results
 
-All 264 numbered programs were run again with Tavi 0.4.5, and each output matches the page. The programs in chapters 1 to 15 fit the kernel and run natively. The ones in chapter 16 use the full language. Earlier programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
+All 264 numbered programs were run again with Tavi 0.4.6, and each output matches the page. The programs in chapters 1 to 15 fit the kernel and run natively. The ones in chapter 16 use the full language. Earlier programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI examples render bars in the terminal. Compare their numeric results in the browser.
 
 ```sh
 tavi test --bundled
@@ -6138,7 +6138,7 @@ tavi build 104b.tavi
 
 ## 14. One app, five targets
 
-Build a CLI and a shared screen. Reuse a known input to compare native and browser output. For platform builds, follow the field guide in chapter 16.
+Build a CLI and a shared screen. Reuse a known input to compare native and browser output. For platform builds, follow the field guide in chapter 17.
 
 ### 105. Read a command line
 
@@ -7911,7 +7911,7 @@ Run the commands in each section from the directory specified there. The links p
 
 ### Start with the right executable
 
-A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.4.5 for Linux or macOS.
+A working command can still point to an old release. If the compiler rejects an import, check the executable before editing your program. The commands in this chapter use Tavi 0.4.6 for Linux or macOS.
 
 ```sh
 type -a tavi
@@ -8301,6 +8301,10 @@ On macOS 13 or newer, open apps/desktop/macos/Tavi.xcodeproj in Xcode. Select My
 
 The CLI prints 5 as the last value. Native windows display 5 percent. The shared program calculates the number. Each host decides how to present it. Apple project builds still require verification on a Mac.
 
+#### What a native page can do
+
+Since Tavi 0.4.6 a page in a native app uses the same web features as in a browser. `<input type="file">` opens the system file picker, and a click on `<a download="report.pdf" href="blob:...">` asks where to save a file of up to 50 MB. `fetch` reaches https addresses, localStorage and IndexedDB keep their data between runs, and WebAssembly works. Links to other sites, `target="_blank"` and `window.open` open the system browser. The page's origin is `https://app.tavi.invalid`, or `tavi://app` on KDE, so a remote server must allow it with CORS, for example `Access-Control-Allow-Origin: *`. Start one download per click, or wait a second between two: WebKit on GNOME, Xfce, macOS and iOS keeps only the last of several started together. `tavi sync` leaves the native shells alone, so to add these to a project made before 0.4.6, run `tavi new app` in a fresh folder and copy its app.c, app.cpp or App.swift over; for Android copy AndroidManifest.xml, the assets folder, MainActivity.java and PageHost.java.
+
 [Online reference](https://tavi.pit.world/docs#desktop)
 
 ### Prepare iOS and Android builds
@@ -8652,7 +8656,7 @@ The stylesheet is inlined with only the look the page names, about 51 KB. The pa
 
 ### End a page with the house footer
 
-siteFooter adds the Profullstack footer after the page content: your links, the house links, the webring row, the newsletter form and the copyright line. Save this as footer.tavi.
+siteFooter adds the Profullstack footer after the page content: your links, the house links, the webring row, a scrolling strip of launch-directory badges with their favicons, the newsletter form and the copyright line. Save this as footer.tavi.
 
 ```tavi
 import { main, h1, p } from "ui"

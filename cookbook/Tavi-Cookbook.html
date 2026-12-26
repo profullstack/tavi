@@ -245,7 +245,7 @@
 <p class="author">Tavi</p>
 </header>
 <h1 id="the-tavi-cookbook">The Tavi Cookbook</h1>
-<p><strong>Tavi 0.4.5 · Sixth edition · 132 recipes and 132 worked
+<p><strong>Tavi 0.4.6 · Sixth edition · 132 recipes and 132 worked
 exercises</strong></p>
 <p><a href="https://tavi.pit.world/docs">Read the documentation</a> · <a
 href="https://tavi.pit.world/playground">Open the Playground</a> · <a
@@ -253,7 +253,7 @@ href="https://tavi.pit.world/lib">Browse modules</a></p>
 <h2 id="getting-started">Getting started</h2>
 <h3 id="a-first-run">A first run</h3>
 <p>On Linux or macOS, use Node.js 22.18 or newer, curl and tar. Native
-runs need a C11 compiler. This edition covers Tavi 0.4.5. Start in a new
+runs need a C11 compiler. This edition covers Tavi 0.4.6. Start in a new
 working folder.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tavi.pit.world/install.sh <span class="kw">|</span> <span class="fu">sh</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
@@ -377,7 +377,7 @@ new app and tavi sync as described in chapter 17. Use GTK3 for Linux,
 Xcode for macOS and iOS, and Android Studio for Android. Distribution
 may require signing.</p>
 <h3 id="check-your-results">Check your results</h3>
-<p>All 264 numbered programs were run again with Tavi 0.4.5, and each
+<p>All 264 numbered programs were run again with Tavi 0.4.6, and each
 output matches the page. The programs in chapters 1 to 15 fit the kernel
 and run natively. The ones in chapter 16 use the full language. Earlier
 programs were also checked in WebAssembly with Tavi 0.2.8. The HQTUI
@@ -3783,7 +3783,7 @@ class="sourceCode sh"><code class="sourceCode bash"><span id="cb651-1"><a href="
 <h2 id="one-app-five-targets">14. One app, five targets</h2>
 <p>Build a CLI and a shared screen. Reuse a known input to compare
 native and browser output. For platform builds, follow the field guide
-in chapter 16.</p>
+in chapter 17.</p>
 <h3 id="read-a-command-line">105. Read a command line</h3>
 <p>A notes utility should accept a title without asking twice. The CLI
 module joins words after the separator into one string. The separator
@@ -4928,7 +4928,7 @@ documentation.</p>
 executable</h3>
 <p>A working command can still point to an old release. If the compiler
 rejects an import, check the executable before editing your program. The
-commands in this chapter use Tavi 0.4.5 for Linux or macOS.</p>
+commands in this chapter use Tavi 0.4.6 for Linux or macOS.</p>
 <div class="sourceCode" id="cb821"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb821-1"><a href="#cb821-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> <span class="at">-a</span> tavi</span>
 <span id="cb821-2"><a href="#cb821-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tavi</span> <span class="at">--version</span></span>
@@ -5267,6 +5267,25 @@ and clear buttons. Use your own signing identity for distribution.</p>
 The shared program calculates the number. Each host decides how to
 present it. Apple project builds still require verification on a
 Mac.</p>
+<h4 id="what-a-native-page-can-do">What a native page can do</h4>
+<p>Since Tavi 0.4.6 a page in a native app uses the same web features as
+in a browser. <code>&lt;input type="file"&gt;</code> opens the system
+file picker, and a click on
+<code>&lt;a download="report.pdf" href="blob:..."&gt;</code> asks where
+to save a file of up to 50 MB. <code>fetch</code> reaches https
+addresses, localStorage and IndexedDB keep their data between runs, and
+WebAssembly works. Links to other sites, <code>target="_blank"</code>
+and <code>window.open</code> open the system browser. The page’s origin
+is <code>https://app.tavi.invalid</code>, or <code>tavi://app</code> on
+KDE, so a remote server must allow it with CORS, for example
+<code>Access-Control-Allow-Origin: *</code>. Start one download per
+click, or wait a second between two: WebKit on GNOME, Xfce, macOS and
+iOS keeps only the last of several started together.
+<code>tavi sync</code> leaves the native shells alone, so to add these
+to a project made before 0.4.6, run <code>tavi new app</code> in a fresh
+folder and copy its app.c, app.cpp or App.swift over; for Android copy
+AndroidManifest.xml, the assets folder, MainActivity.java and
+PageHost.java.</p>
 <p><a href="https://tavi.pit.world/docs#desktop">Online
 reference</a></p>
 <h3 id="prepare-ios-and-android-builds">Prepare iOS and Android
@@ -5599,7 +5618,8 @@ are aliases for css-tavi.</p>
 <h3 id="end-a-page-with-the-house-footer">End a page with the house
 footer</h3>
 <p>siteFooter adds the Profullstack footer after the page content: your
-links, the house links, the webring row, the newsletter form and the
+links, the house links, the webring row, a scrolling strip of
+launch-directory badges with their favicons, the newsletter form and the
 copyright line. Save this as footer.tavi.</p>
 <pre class="tavi"><code>import { main, h1, p } from &quot;ui&quot;
 import { look } from &quot;css-tavi&quot;
