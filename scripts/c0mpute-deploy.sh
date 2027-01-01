@@ -32,6 +32,10 @@ if [ -n "$crawlproof" ]; then
     sed -i "s|</body>|$tag</body>|" "$work/site/$page"
     test "$(grep -c "data-site=\"$crawlproof\"" "$work/site/$page")" = 1 || { echo "No CrawlProof tag in $page" >&2; exit 1; }
   done
+  # Somebody who reached the end of the guide may see one offer there (CrawlProof decides; an empty
+  # div otherwise). Like the tag, it is only in the copy we publish.
+  sed -i 's|</main>|<div data-cp-slot="guide-end"></div></main>|' "$work/site/docs/index.html"
+  test "$(grep -c 'data-cp-slot="guide-end"' "$work/site/docs/index.html")" = 1 || { echo 'No guide-end slot in docs' >&2; exit 1; }
 fi
 # The site and the service share one host. The edge sends /api/ and /mcp to the app
 # (cli-tools dev2/edge/edge.json app_paths), so book.js posts to ./api/cookbook as written.
